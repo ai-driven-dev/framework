@@ -86,8 +86,10 @@ done
 MCP="$TMP/generated-mcp"
 mkdir -p "$MCP"
 translate "$ROOT/tests/fixtures/framework" "$MCP"
-check "fixture agent is listed" '(cd "$MCP" && kilo agent list) | grep -q aidd-test-code-reviewer'
-check "fixture MCP server is listed" '(cd "$MCP" && kilo mcp list) | grep -q aidd-test-aidd-test-server'
+FIXTURE_AGENTS="$(cd "$MCP" && kilo agent list)"
+FIXTURE_MCP="$(cd "$MCP" && kilo mcp list 2>&1)"
+check "fixture agent is listed" 'grep -q aidd-test-code-reviewer <<<"$FIXTURE_AGENTS"'
+check "fixture MCP server is listed" 'grep -q aidd-test-aidd-test-server <<<"$FIXTURE_MCP"'
 
 # A memory block to fill, and a plugin whose hooks record every payload they receive.
 mkdir -p "$GEN/aidd_docs/memory"

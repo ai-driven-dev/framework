@@ -59,10 +59,10 @@ describe("placeBuiltTreePlugin - opencode (integration)", () => {
   it("copies only this plugin's flat files into the project, byte-for-byte", async () => {
     const fs = new InMemoryFileAdapter();
     const skill = "Load [assets/x.md](../assets/x.md)";
-    // Skills nest under the plugin's segment, agents stay hyphen-prefixed; ignore other plugins.
-    fs.setFile(`${BUILT}/.opencode/skills/aidd-vcs/01-commit/SKILL.md`, skill);
+    // Skills and agents are hyphen-prefixed with the plugin; ignore other plugins.
+    fs.setFile(`${BUILT}/.opencode/skills/aidd-vcs-01-commit/SKILL.md`, skill);
     fs.setFile(`${BUILT}/.opencode/agents/aidd-vcs-helper.md`, "agent body");
-    fs.setFile(`${BUILT}/.opencode/skills/aidd-dev/00-sdlc/SKILL.md`, "OTHER PLUGIN");
+    fs.setFile(`${BUILT}/.opencode/skills/aidd-dev-00-sdlc/SKILL.md`, "OTHER PLUGIN");
     fs.setFile(`${BUILT}/.build-version`, "5.0.0:1.0.0");
 
     const manifest = Manifest.create();
@@ -87,9 +87,9 @@ describe("placeBuiltTreePlugin - opencode (integration)", () => {
       translator
     );
 
-    expect(fs.getFile(`${PROJECT_ROOT}/.opencode/skills/aidd-vcs/01-commit/SKILL.md`)).toBe(skill);
+    expect(fs.getFile(`${PROJECT_ROOT}/.opencode/skills/aidd-vcs-01-commit/SKILL.md`)).toBe(skill);
     expect(fs.getFile(`${PROJECT_ROOT}/.opencode/agents/aidd-vcs-helper.md`)).toBe("agent body");
-    expect(fs.has(`${PROJECT_ROOT}/.opencode/skills/aidd-dev/00-sdlc/SKILL.md`)).toBe(false);
+    expect(fs.has(`${PROJECT_ROOT}/.opencode/skills/aidd-dev-00-sdlc/SKILL.md`)).toBe(false);
     expect(fs.has(`${PROJECT_ROOT}/.build-version`)).toBe(false);
     const installed = manifest
       .getRecordedPlugins(TOOL.opencode)
@@ -207,7 +207,7 @@ describe("placeBuiltTreePlugin - kilo (integration)", () => {
     const configPath = `${PROJECT_ROOT}/.kilo/kilo.jsonc`;
     const baseConfig = '{\n  "$schema": "https://app.kilo.ai/config.json"\n}';
     fs.setFile(configPath, baseConfig);
-    fs.setFile(`${KILO_BUILT}/.kilo/skills/aidd-vcs/01-commit/SKILL.md`, "skill");
+    fs.setFile(`${KILO_BUILT}/.kilo/skills/aidd-vcs-01-commit/SKILL.md`, "skill");
     fs.setFile(`${KILO_BUILT}/.kilo/agents/aidd-vcs-helper.md`, "agent");
     fs.setFile(`${KILO_BUILT}/.kilo/hooks/aidd-vcs/update_memory.js`, "hook");
     fs.setFile(`${KILO_BUILT}/.kilo/plugin/aidd-vcs-hooks.js`, "bridge");
@@ -264,7 +264,7 @@ describe("placeBuiltTreePlugin - kilo (integration)", () => {
       translator
     );
 
-    expect(fs.getFile(`${PROJECT_ROOT}/.kilo/skills/aidd-vcs/01-commit/SKILL.md`)).toBe("skill");
+    expect(fs.getFile(`${PROJECT_ROOT}/.kilo/skills/aidd-vcs-01-commit/SKILL.md`)).toBe("skill");
     expect(fs.getFile(`${PROJECT_ROOT}/.kilo/agents/aidd-vcs-helper.md`)).toBe("agent");
     expect(fs.getFile(`${PROJECT_ROOT}/.kilo/hooks/aidd-vcs/update_memory.js`)).toBe("hook");
     expect(fs.getFile(`${PROJECT_ROOT}/.kilo/plugin/aidd-vcs-hooks.js`)).toBe("bridge");

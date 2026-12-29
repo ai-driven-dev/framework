@@ -16,6 +16,7 @@ import {
 import { type CatalogRequest, guardAgainstConflict } from "./catalog-source-guard.js";
 import { followsRequestedSource, untouchedReason } from "./marketplace-registration-guard.js";
 import { reclaimOrReport, replaceRegistration } from "./reclaim-dead-registration.js";
+import { switchCatalog } from "./switch-catalog.js";
 
 /** A marketplace the host holds and this project may claim; its absence is a refusal. */
 export interface MarketplaceClaim {
@@ -54,6 +55,7 @@ export async function registerMarketplace(
     hostName,
     target.catalogClaims.find((claim) => claim.hostName === hostName)
   );
+  if (proof.source?.kind === "git") return switchedToBuild(run, request, hostName);
   const untouched = await untouchedReason(run, request, proof);
   if (untouched !== undefined) {
     warnRegistration(run, untouched);
@@ -72,6 +74,17 @@ export async function registerMarketplace(
   return source === undefined ? undefined : { hostName, provenance: source, addedThisRun: true };
 }
 
+/** A host this project put on a hosted catalog moves back to the local build. */
+async function switchedToBuild(
+  run: RegistrationRun,
+  { marketplace, builtDir }: CatalogRequest,
+  hostName: string
+): Promise<MarketplaceClaim | undefined> {
+  if (!(await switchCatalog(run, { marketplace, hostName, location: builtDir }))) return undefined;
+  const source = await proveAddedSource(run, hostName, builtDir);
+  return source === undefined ? undefined : { hostName, provenance: source, addedThisRun: true };
+}
+
 /** Whether the host now holds the catalogue: added, moved off an older build, or reclaimed. */
 async function addedOrReclaimed(
   run: RegistrationRun,
@@ -79,7 +92,8 @@ async function addedOrReclaimed(
   { hostName, decision }: { readonly hostName: string; readonly decision: "repoint" | undefined }
 ): Promise<boolean> {
   const { builtDir, marketplace } = request;
-  if (decision === "repoint") return replaceRegistration(run, { marketplace, hostName, builtDir });
+  if (decision === "repoint")
+    return replaceRegistration(run, { marketplace, hostName, location: builtDir });
   const refusal = run.activator.addMarketplace(builtDir, marketplace.scope);
   if (refusal === undefined) return true;
   return reclaimOrReport(run, { marketplace, hostName, builtDir }, refusal);

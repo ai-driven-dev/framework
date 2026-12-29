@@ -11,20 +11,18 @@ const ENTRY = "spec-lock.cjs";
 const SPEC = "aidd_docs/tasks/2026_01/2026_01_02_export/spec.md";
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 
-// A stand-in for the neutral interface: reads the event on stdin, denies with exit 2 and a reason.
+// A stand-in for an adapter: reads the neutral event on stdin, denies a PreToolUse refusal with
+// exit 2 and the verdict's text, unresolved, on standard error.
 const NEUTRAL_HOST = `"use strict";
 const fs = require("node:fs");
-let current;
-function readEvent() {
-  try { current = JSON.parse(fs.readFileSync(0, "utf8")); } catch { current = undefined; }
-  return current;
-}
-function refuse(reason) {
-  if (current?.event !== "PreToolUse") return;
-  process.stderr.write(reason);
+function run(hook) {
+  const event = JSON.parse(fs.readFileSync(0, "utf8"));
+  const verdict = hook(event);
+  if (event.event !== "PreToolUse" || verdict?.kind !== "refuse") return;
+  process.stderr.write(JSON.stringify(verdict.text));
   process.exitCode = 2;
 }
-module.exports = { readEvent, refuse, answer() {}, continueTurn() {} };
+module.exports = { run };
 `;
 
 const made = [];
@@ -153,4 +151,14 @@ test("does nothing under an adapter that does not report the moment before a too
   const payload = { ...rebase(post.payload, root), hook_event_name: "preToolUse", tool_input: { file_path: path.join(root, SPEC) } };
   const result = run(hooksWith(adapter("cursor")), root, payload);
   assert.deepEqual([result.status, result.stdout, result.stderr], [0, "", ""]);
+});
+
+test("answers nothing, exits 0 and says why on one line when its messages fail to load", () => {
+  const [refused] = captured("claude-PreToolUse.json");
+  const root = project({ [SPEC]: spec("locked") });
+  const hooks = hooksWith(adapter("claude"));
+  fs.rmSync(path.join(hooks, "spec-lock.messages.json"));
+  const result = run(hooks, root, rebase(refused.payload, root));
+  assert.deepEqual([result.status, result.stdout, result.stderr.split("\n").length], [0, "", 2]);
+  assert.match(result.stderr, /^aidd hook failed: Cannot find module/u);
 });

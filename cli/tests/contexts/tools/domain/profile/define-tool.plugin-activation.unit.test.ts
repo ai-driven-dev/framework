@@ -74,7 +74,7 @@ describe("a profile that declares no plugin layout and no mcp", () => {
 
   it("builds as a marketplace and shares no flat plugin mcp", () => {
     expect(bare.frameworkBuildMode()).toBe("marketplace");
-    expect([bare.mcpConfig(), bare.flatPluginMcp()]).toStrictEqual([null, null]);
+    expect(bare.flatPluginMcp()).toBeNull();
   });
 
   it("places and owns a native tool's skills as nested ones", () => {

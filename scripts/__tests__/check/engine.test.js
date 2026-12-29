@@ -39,7 +39,7 @@ describe("engine", () => {
   });
 
   it("lets a crash in a custom check show its stack instead of exit 2", () => {
-    contract({ "DEMO-01": { op: "custom", in: "*.md", check: "boom", why: "w" } });
+    contract({ "DEMO-01": { op: "custom", in: "*.md", check: "boom", why: "w", fix: "f" } });
     write("custom/boom.cjs", "module.exports = () => null.crash;\n");
     write("a.md", "x\n");
     const out = validate("a.md");
@@ -148,7 +148,7 @@ describe("engine", () => {
     write("a.md", "x\n");
     contract({ "DEMO-01": { op: "template", in: "*.md", template: "none.md", fix: "f" } });
     assert.match(validate("a.md").err, /DEMO-01: .*none\.md/u);
-    contract({ "DEMO-01": { op: "custom", in: "*.md", check: "none" } });
+    contract({ "DEMO-01": { op: "custom", in: "*.md", check: "none", fix: "f" } });
     assert.match(validate("a.md").err, /DEMO-01: .*none\.cjs/u);
     contract({ "DEMO-01": { op: "json", in: "*.md", schema: "none.json", fix: "f" } });
     assert.equal(validate("a.md").status, 2);
@@ -158,8 +158,68 @@ describe("engine", () => {
     write("a.md", "x\n");
     contract({ "DEMO-01": { op: "template", in: "*.md", optional: ["A"], fix: "f" } });
     assert.match(validate("a.md").err, /DEMO-01: template is required/u);
-    contract({ "DEMO-01": { op: "custom", in: "*.md" } });
+    contract({ "DEMO-01": { op: "custom", in: "*.md", fix: "f" } });
     assert.match(validate("a.md").err, /DEMO-01: check is required/u);
+  });
+
+  describe("a custom check's message lives in the contract", () => {
+    const run = (fix, hit) => {
+      contract({ "DEMO-01": { op: "custom", in: "*.md", check: "c", fix } });
+      write("custom/c.cjs", `module.exports = () => [${hit}];\n`);
+      write("a.md", "x\n");
+      return validate("a.md");
+    };
+
+    it("requires fix on a custom rule", () => {
+      contract({ "DEMO-01": { op: "custom", in: "*.md", check: "c" } });
+      write("a.md", "x\n");
+      assert.match(validate("a.md").err, /DEMO-01: fix is required/u);
+    });
+
+    it("fills a string fix from the hit's values", () => {
+      const out = run("name {who}", "{ line: 1, values: { who: 'it' } }");
+      assert.match(out.out, /DEMO-01 name it/u);
+    });
+
+    it("picks the message of the hit's case", () => {
+      const out = run({ a: "first", b: "second {x}" }, "{ line: 1, case: 'b', values: { x: 2 } }");
+      assert.match(out.out, /DEMO-01 second 2/u);
+    });
+
+    it("refuses a hit that carries its own fix", () => {
+      const out = run("f", "{ line: 1, fix: 'mine' }");
+      assert.equal(out.status, 2);
+      assert.match(out.err, /DEMO-01: .*fix/u);
+    });
+
+    it("refuses a case on a string fix", () => {
+      const out = run("f", "{ line: 1, case: 'a' }");
+      assert.equal(out.status, 2);
+      assert.match(out.err, /DEMO-01: .*case/u);
+    });
+
+    it("refuses an unknown case", () => {
+      const out = run({ a: "first" }, "{ line: 1, case: 'zz' }");
+      assert.equal(out.status, 2);
+      assert.match(out.err, /DEMO-01: unknown case zz/u);
+    });
+
+    it("refuses a hit without the case an object fix needs", () => {
+      const out = run({ a: "first" }, "{ line: 1 }");
+      assert.equal(out.status, 2);
+      assert.match(out.err, /DEMO-01: .*case is required/u);
+    });
+
+    it("keeps the fix object for custom rules", () => {
+      contract({ "DEMO-01": { op: "forbidden", in: "*.md", regex: "x", fix: { a: "first" } } });
+      write("a.md", "x\n");
+      assert.match(validate("a.md").err, /DEMO-01: fix must be a string/u);
+    });
+
+    it("refuses an empty fix object or a non-string message", () => {
+      assert.match(run({}, "{ line: 1 }").err, /DEMO-01: fix is required/u);
+      assert.match(run({ a: 1 }, "{ line: 1, case: 'a' }").err, /DEMO-01: fix a must be a string/u);
+    });
   });
 
   it("exits 2 on extraKeys that is not a list of names, or names a key the template already holds", () => {

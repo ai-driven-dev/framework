@@ -14,4 +14,15 @@ describe("the model table", () => {
         expect(AGENT_MODELS.providers).toHaveProperty(provider);
     }
   });
+
+  it("names each anthropic tier by alias, and no other provider", () => {
+    const aliases = (provider: string) =>
+      Object.values(AGENT_MODELS.providers[provider]).map((profile) => profile.alias);
+    expect(AGENT_MODELS.providers.anthropic).toMatchObject({
+      light: { alias: "haiku" },
+      standard: { alias: "sonnet" },
+      smart: { alias: "opus" },
+    });
+    expect([...aliases("openai"), ...aliases("mistral")]).toStrictEqual(Array(6).fill(undefined));
+  });
 });

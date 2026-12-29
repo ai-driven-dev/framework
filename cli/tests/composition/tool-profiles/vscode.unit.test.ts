@@ -4,20 +4,15 @@ import { vscode } from "../../../src/composition/tool-profiles/vscode.js";
 describe("vscode profile", () => {
   const declared = vscode.section("config");
   const settings = Array.isArray(declared) ? declared : [declared];
-  const consuming = (name: string) => settings.find((s) => s.consumes(name));
 
   it.each([
-    ["vscodeExtensions", ".vscode/extensions.json", "user-prime"],
-    ["vscodeKeybindings", ".vscode/keybindings.json", "none"],
-    ["vscodeSettings", ".vscode/settings.json", "user-prime"],
-  ])("writes %s to %s and merges it as %s", (name, path, strategy) => {
-    expect(consuming(name)?.fileOf("{}")).toMatchObject({
+    [".vscode/extensions.json", "user-prime"],
+    [".vscode/keybindings.json", "user-prime"],
+    [".vscode/settings.json", "user-prime"],
+  ])("writes %s and merges it as %s", (path, strategy) => {
+    expect(settings.find((s) => s.outputPath() === path)?.fileOf("{}")).toMatchObject({
       relativePath: path,
       mergeStrategy: strategy,
     });
-  });
-
-  it("writes no file for a config name it does not know", () => {
-    expect(consuming("unknown")).toBeUndefined();
   });
 });

@@ -11,6 +11,7 @@ import type { SourceMarketplaceRef } from "../../../../src/shared/domain/plugin/
 import type { AssetProvider } from "../../../../src/shared/ports/asset-provider.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import type { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { aDiskSink } from "./disk-sink.builder.js";
 
 const NO_ASSETS: AssetProvider = {
@@ -67,7 +68,7 @@ export function sinkFor(
   } = {}
 ) {
   const sink = aDiskSink(
-    fs,
+    mergingFiles(fs),
     options.validator ?? passingValidator,
     NO_ASSETS,
     new CapturingLogger(),

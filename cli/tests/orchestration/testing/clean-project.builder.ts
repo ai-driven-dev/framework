@@ -255,6 +255,9 @@ export class CrashingUninstallActivator implements HostActions {
   addMarketplace(): HostRefusal {
     return undefined;
   }
+  addGitMarketplace(): HostRefusal {
+    return undefined;
+  }
   removeMarketplace(): HostRefusal {
     return undefined;
   }
@@ -288,6 +291,9 @@ export class OrderRecordingActivator implements HostActions {
     return true;
   }
   addMarketplace(): HostRefusal {
+    return undefined;
+  }
+  addGitMarketplace(): HostRefusal {
     return undefined;
   }
   removeMarketplace(name: string): HostRefusal {
@@ -325,6 +331,9 @@ export class AssertingActivator implements HostActions {
     return true;
   }
   addMarketplace(): HostRefusal {
+    return undefined;
+  }
+  addGitMarketplace(): HostRefusal {
     return undefined;
   }
   removeMarketplace(): HostRefusal {

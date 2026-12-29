@@ -1,10 +1,13 @@
 /** A renamed script or a `node_modules` import fails in CI and hooks while local checks pass. */
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { wireTools } from "../../src/composition/contexts/tools.js";
 import { buildTargetModesOf } from "../../src/contexts/translate/contract/build-targets.js";
 import { present } from "../shared/testing/present.builder.js";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { CLI_ROOT } from "./source-graph.js";
 import {
   jobsOf,
@@ -40,11 +43,16 @@ const PNPM_BUILTINS = new Set([
   "--filter",
 ]);
 
+function manifestScriptBodies(): Record<string, string> {
+  return (
+    JSON.parse(readFileSync(join(CLI_ROOT, "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+    }
+  ).scripts;
+}
+
 function manifestScripts(): Set<string> {
-  const manifest = JSON.parse(readFileSync(join(CLI_ROOT, "package.json"), "utf8")) as {
-    scripts: Record<string, string>;
-  };
-  return new Set(Object.keys(manifest.scripts));
+  return new Set(Object.keys(manifestScriptBodies()));
 }
 
 function automationFiles(): string[] {
@@ -128,6 +136,95 @@ describe("the automation lists the tools the catalog registers", () => {
 
     expect(listed("AI_TOOLS")).toEqual([...catalog.inHelpOrder("ai")]);
     expect(listed("IDE_TOOLS")).toEqual([...catalog.inHelpOrder("ide")]);
+  });
+});
+
+describe("the upgrade smoke", () => {
+  it("installs only tools the catalog registers", () => {
+    const script = readFileSync(join(CLI_ROOT, "scripts", "smoke-upgrade.sh"), "utf8");
+    const listed = /^TOOLS="([^"]*)"/m.exec(script)?.[1]?.split(",");
+    const catalog = wireTools();
+    const registered: readonly string[] = [
+      ...catalog.inHelpOrder("ai"),
+      ...catalog.inHelpOrder("ide"),
+    ];
+
+    expect(listed, "smoke-upgrade.sh declares no TOOLS list").toBeDefined();
+    expect((listed ?? []).filter((tool) => !registered.includes(tool))).toEqual([]);
+  });
+});
+
+describe("the gate before a push", () => {
+  it("runs the smoke CI runs, through the witness", () => {
+    const hooks = readFileSync(join(REPO_ROOT, "lefthook.yml"), "utf8");
+    const prePush = hooks.slice(hooks.indexOf("\npre-push:"), hooks.indexOf("\ncommit-msg:"));
+    const script = /gate-witness\.js cli-smoke -- pnpm --dir cli (\S+)/.exec(prePush)?.[1];
+
+    expect(script, "pre-push lacks the smoke gate CI's `cli / Smoke` runs").toBeDefined();
+    expect(manifestScriptBodies()[script ?? ""]).toContain("scripts/smoke-tools.sh");
+  });
+});
+
+describe("the gate before a commit", () => {
+  const hooks = readFileSync(join(REPO_ROOT, "lefthook.yml"), "utf8");
+  const preCommit = hooks.slice(hooks.indexOf("pre-commit:"), hooks.indexOf("\npre-push:"));
+  const scriptsTests = /\n {4}scripts-tests:\n([\s\S]*?)(?=\n {4}\S)/.exec(preCommit)?.[1] ?? "";
+
+  it("runs the scripts specs on every commit, never behind a file glob", () => {
+    expect(scriptsTests, "pre-commit lacks the scripts-tests command").not.toBe("");
+    expect(
+      scriptsTests,
+      "a glob here is a hand-kept list of inputs: the specs also read workflows, lefthook.yml and cli sources, and a commit touching only those ran no guard"
+    ).not.toMatch(/^ {6}(glob|files):/m);
+  });
+
+  it("takes no file list, which lefthook splits into chunks that each replay the suite", () => {
+    expect(scriptsTests).not.toMatch(/\{(staged|all|push)_files\}/);
+  });
+
+  it("picks the specs by the paths their text names", () => {
+    expect(scriptsTests).toContain("scripts/test-changed.mjs --specs-only");
+  });
+});
+
+describe("the smoke script run from a git hook", () => {
+  it("leaves the repository a hook exports untouched when it sets up its scratch repos", () => {
+    const script = readFileSync(join(CLI_ROOT, "scripts", "smoke-tools.sh"), "utf8");
+    const environmentReset = script
+      .split("\n")
+      .filter((line) => /^unset\b.*\bGIT_DIR\b/.test(line));
+    const hooked = mkdtempSync(join(tmpdir(), "hooked-"));
+    const scratch = mkdtempSync(join(tmpdir(), "scratch-"));
+    const unhooked = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_"))
+    );
+    const git = (args: string[], cwd: string, env: NodeJS.ProcessEnv = unhooked) =>
+      execFileSync("git", args, { cwd, env, encoding: "utf8" });
+    try {
+      git(["init", "-q"], hooked);
+      const exported = { ...unhooked, GIT_DIR: join(hooked, ".git"), GIT_WORK_TREE: hooked };
+      execFileSync(
+        "bash",
+        [
+          "-c",
+          `${environmentReset.join("\n")}\ncd "$1" && git init -q && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m first`,
+          "bash",
+          scratch,
+        ],
+        { env: exported }
+      );
+
+      expect(
+        git(["rev-list", "--all", "--count"], hooked, {
+          ...unhooked,
+          GIT_DIR: join(hooked, ".git"),
+        }),
+        "under pre-push GIT_DIR points at this repository: the script's git init and commit landed in it"
+      ).toBe("0\n");
+    } finally {
+      removeTreeSync(hooked);
+      removeTreeSync(scratch);
+    }
   });
 });
 

@@ -76,6 +76,14 @@ export class InputRequiredError extends AiddError {
   }
 }
 
+/** A file aidd alone owns, changed since it wrote it, met by a run that cannot ask. */
+export function changedFileNeedsForce(relativePath: string): InputRequiredError {
+  return new InputRequiredError(
+    `${relativePath} was changed since aidd wrote it. Run again with --force to overwrite it ` +
+      "with the shipped version, or in a terminal to choose."
+  );
+}
+
 export class InvalidInstallScopeError extends AiddError {
   readonly code = "invalid-install-scope";
   constructor(readonly value: string) {

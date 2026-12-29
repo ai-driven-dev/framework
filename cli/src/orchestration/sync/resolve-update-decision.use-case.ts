@@ -1,4 +1,4 @@
-import { InputRequiredError } from "../../shared/domain/shared.error.js";
+import { changedFileNeedsForce } from "../../shared/domain/shared.error.js";
 import type { Prompter } from "../ports/prompter.js";
 import type { BulkConflictState } from "./bulk-conflict-state.model.js";
 
@@ -16,9 +16,7 @@ export class ResolveUpdateDecision {
   async execute(options: ResolveUpdateDecisionRequest): Promise<boolean> {
     const { relativePath, userForce, interactive, bulkState } = options;
     if (!userForce && !interactive) {
-      throw new InputRequiredError(
-        `Use --force to overwrite modified files in non-interactive mode.`
-      );
+      throw changedFileNeedsForce(relativePath);
     }
     if (userForce) return true;
     return this.resolveInteractive(relativePath, bulkState);

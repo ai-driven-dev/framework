@@ -12,6 +12,7 @@ import { BundledAssetProviderAdapter } from "../../src/shared/infrastructure/ass
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { catalogOf } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
@@ -23,7 +24,7 @@ const STALE_CONTENT = "stale content from a previous build";
 
 function makeDeps(fs: InMemoryFileAdapter): FrameworkBuildDeps {
   return {
-    fs,
+    fs: mergingFiles(fs),
     assetProvider: new BundledAssetProviderAdapter(wireTools()),
     logger: new CapturingLogger(),
   };

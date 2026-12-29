@@ -2,6 +2,7 @@ import type {
   PluginInstallNotice,
   ReadonlyNoticeList,
 } from "../../../../shared/domain/materialization/plugin-install-notice.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type {
   PluginComponentFile,
   PluginDistribution,
@@ -11,7 +12,6 @@ import {
   type ReadonlySkipList,
 } from "../../../../shared/domain/plugin/plugin-translation-skip.js";
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
-import { PLUGIN_HOOKS_RELATIVE } from "../canon-format.js";
 import { isProse, PLUGIN_HOOKS_DIR, parentDirOf, pathBelowHooks } from "../plugin-paths.js";
 import { presenceOf } from "../plugin-presence.js";
 import type { ComponentPlan } from "../rules/component-pipeline.js";
@@ -27,7 +27,6 @@ interface HooksTarget {
 type HooksAt = HooksTarget & {
   readonly pluginRoot: string;
   readonly pluginName: string;
-  readonly carriesRelease: boolean;
 };
 
 export function nativeHooksPlans(
@@ -58,7 +57,7 @@ export function nativeHooksPlans(
 function manifestConversion(file: PluginComponentFile, at: HooksAt) {
   const hooks = at.tool.buildContract("marketplace")?.artifacts.hooks;
   return hooks?.supported
-    ? convertedHooksFile(hooks, file, { plugin: at.pluginName, carriesRelease: at.carriesRelease })
+    ? convertedHooksFile(hooks, file, at.pluginName)
     : { content: file.content, shape: undefined, warnings: [] };
 }
 

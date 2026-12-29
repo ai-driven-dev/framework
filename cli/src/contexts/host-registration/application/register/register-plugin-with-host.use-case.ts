@@ -15,6 +15,7 @@ import type {
 } from "./registration-outcome.js";
 import {
   type CatalogReaders,
+  type CatalogSwitchConsent,
   type RegistrationRun,
   type RegistrationSubject,
   warnRegistration,
@@ -32,6 +33,7 @@ export interface RegisterPluginWithHostRequest<M extends RegistrationSubject> {
   /** The refs this run enables, given the host name each proven marketplace answers to. */
   readonly refsToEnable: (hostNameByAlias: ReadonlyMap<string, string>) => string[];
   readonly userCacheRoot: () => string;
+  readonly consentToSwitch: CatalogSwitchConsent;
   /** Every warning goes to the logger and is kept, in order, for the caller's result. */
   readonly sink: {
     readonly logger: RegistrationLogger;
@@ -92,6 +94,7 @@ export class RegisterPluginWithHost {
       platform,
       logger: sink.logger,
       warnings: sink.warnings,
+      consentToSwitch: command.consentToSwitch,
     };
   }
 }

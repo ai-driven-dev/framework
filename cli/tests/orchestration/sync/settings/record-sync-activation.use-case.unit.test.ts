@@ -52,15 +52,9 @@ async function requestOf(
   };
 }
 
-function depsOver(wrote?: "settings-written-by-host" | "native-registrations") {
+function depsOver(wroteRegistrations = false) {
   const calls: string[] = [];
   const deps: RecordSyncActivationDeps = {
-    recordActivation: {
-      execute: async (request) => {
-        calls.push(`activation:${request.kind}`);
-        return request.kind === wrote;
-      },
-    },
     machineClaims: {
       execute: async (request) => {
         calls.push(`claims:${request.scope}:${request.projectRoot ?? "-"}`);
@@ -75,7 +69,7 @@ function depsOver(wrote?: "settings-written-by-host" | "native-registrations") {
     recordRegistrations: {
       execute: () => {
         calls.push("activation:native-registrations");
-        return wrote === "native-registrations";
+        return wroteRegistrations;
       },
     },
   };
@@ -83,14 +77,13 @@ function depsOver(wrote?: "settings-written-by-host" | "native-registrations") {
 }
 
 describe("recording what a sync activated", () => {
-  it("records the shared reference, the hashes, the registrations and the machine claims for a project run", async () => {
+  it("records the shared reference, the registrations and the machine claims for a project run", async () => {
     const { deps, calls } = depsOver();
 
     await new RecordSyncActivation(deps).execute(await requestOf("project"));
 
     expect(calls).toStrictEqual([
       "shared:record-reference",
-      "activation:settings-written-by-host",
       "activation:native-registrations",
       `claims:project:${PROJECT_ROOT}`,
     ]);
@@ -101,11 +94,7 @@ describe("recording what a sync activated", () => {
 
     await new RecordSyncActivation(deps).execute(await requestOf("user"));
 
-    expect(calls).toStrictEqual([
-      "activation:settings-written-by-host",
-      "activation:native-registrations",
-      "claims:user:-",
-    ]);
+    expect(calls).toStrictEqual(["activation:native-registrations", "claims:user:-"]);
   });
 
   it("purges the stale project cache only when the run recreates the framework at project scope", async () => {
@@ -118,22 +107,19 @@ describe("recording what a sync activated", () => {
     expect(calls.at(-1)).toBe("shared:purge-stale-project-cache");
   });
 
-  it.each(["settings-written-by-host", "native-registrations"] as const)(
-    "saves the manifest when %s changed a record",
-    async (kind) => {
-      const { deps } = depsOver(kind);
-      const request = await requestOf("project");
-      let saved = 0;
-      const context = {
-        ...request.context,
-        save: async () => {
-          saved += 1;
-        },
-      };
+  it("saves the manifest when the registrations changed a record", async () => {
+    const { deps } = depsOver(true);
+    const request = await requestOf("project");
+    let saved = 0;
+    const context = {
+      ...request.context,
+      save: async () => {
+        saved += 1;
+      },
+    };
 
-      await new RecordSyncActivation(deps).execute({ ...request, context });
+    await new RecordSyncActivation(deps).execute({ ...request, context });
 
-      expect(saved).toBe(1);
-    }
-  );
+    expect(saved).toBe(1);
+  });
 });

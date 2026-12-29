@@ -11,7 +11,11 @@ import { ConfigSection } from "../../../../../src/contexts/tools/domain/sections
 import { anEmptyContract } from "../../../../shared/testing/empty-build-contract.builder.js";
 import { flatPlugins, nativePlugins, sectionsOf } from "../../testing/plugin-mode.builder.js";
 
-const settings = new ConfigSection({ outputPath: ".x/settings.json", mergeStrategy: "none" });
+const settings = new ConfigSection({
+  outputPath: ".x/settings.json",
+  mergeStrategy: "none",
+  staticContent: "{}",
+});
 
 function refusalOf(refuse: () => void): InvalidToolProfileError {
   try {

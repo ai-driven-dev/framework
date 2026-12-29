@@ -20,7 +20,7 @@ module.exports = (ctx) => {
     } catch {
       continue; // unreadable or unparsable: REPO-05 says so
     }
-    for (const problem of validateJson(data, SCHEMA)) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: 1, offending: problem.at, fix: problem.say });
+    for (const problem of validateJson(data, SCHEMA)) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: 1, offending: problem.at, values: { message: problem.say } });
   }
   return found;
 };

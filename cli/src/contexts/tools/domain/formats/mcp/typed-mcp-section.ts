@@ -1,10 +1,6 @@
-import { errorMessage } from "../../../../../shared/domain/describe-error.js";
+import { asPlainObject } from "../../../../../shared/domain/reading/plain-object.js";
 import { McpConfigError } from "../../../../../shared/domain/shared.error.js";
 import { InvalidMcpServerConfigError } from "../../../contract/errors/tools.error.js";
-
-type RawServer =
-  | { command: string; args?: string[]; env?: Record<string, string>; disabled?: boolean }
-  | { url: string; disabled?: boolean };
 
 interface TypedLocalServer {
   type: "local";
@@ -21,32 +17,39 @@ interface TypedRemoteServer {
 
 type TypedServer = TypedLocalServer | TypedRemoteServer;
 
-function convertRawServer(name: string, server: RawServer): TypedServer {
+function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isStringMap(value: unknown): value is Record<string, string> {
+  const map = asPlainObject(value);
+  return map !== null && Object.values(map).every((item) => typeof item === "string");
+}
+
+function convertRawServer(name: string, value: unknown): TypedServer {
+  const server = asPlainObject(value);
+  if (server === null) throw new InvalidMcpServerConfigError(name);
   const enabled = server.disabled !== true;
-  if ("command" in server) {
-    const { command, args = [], env } = server;
-    const local: TypedLocalServer = { type: "local", command: [command, ...args], enabled };
-    if (env && Object.keys(env).length > 0) local.environment = env;
+  if (typeof server.command === "string") {
+    const { args = [], env = {} } = server;
+    if (!isStringList(args) || !isStringMap(env)) throw new InvalidMcpServerConfigError(name);
+    const local: TypedLocalServer = { type: "local", command: [server.command, ...args], enabled };
+    if (Object.keys(env).length > 0) local.environment = env;
     return local;
   }
-  if ("url" in server) {
+  if (typeof server.url === "string") {
     return { type: "remote", url: server.url, enabled };
   }
   throw new InvalidMcpServerConfigError(name);
 }
 
 function typedServers(content: string): Record<string, TypedServer> {
-  let parsed: { mcpServers?: Record<string, RawServer> };
-  try {
-    parsed = JSON.parse(content);
-  } catch (err) {
-    throw new McpConfigError(`Cannot parse MCP config: ${errorMessage(err)}`);
-  }
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new McpConfigError("MCP config must be a JSON object");
-  }
+  const config = asPlainObject(JSON.parse(content));
+  if (config === null) throw new McpConfigError("MCP config must be a JSON object");
+  const servers = config.mcpServers === undefined ? {} : asPlainObject(config.mcpServers);
+  if (servers === null) throw new McpConfigError("MCP config's mcpServers must be a JSON object");
   const mcp: Record<string, TypedServer> = {};
-  for (const [name, server] of Object.entries(parsed.mcpServers ?? {})) {
+  for (const [name, server] of Object.entries(servers)) {
     mcp[name] = convertRawServer(name, server);
   }
   return mcp;

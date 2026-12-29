@@ -7,7 +7,7 @@ const { engine, makeTmp, removeTmp, writeProject, put, validate, UI, LIB, ENGINE
 // The engine documents its commands once: `help` is the only text a skill points at.
 const { COMMANDS } = require(ENGINE);
 const cli = require(path.join(LIB, "cli.cjs"));
-const { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE, GROUPED_LINE } = require(path.join(LIB, "help.cjs"));
+const { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE } = require(path.join(LIB, "help.cjs"));
 
 const MAX_WORDS = 12;
 const TASK = "aidd_docs/tasks/help";
@@ -54,7 +54,6 @@ describe("aidd-ui engine help", () => {
     const runs = {
       validate: { 0: ["validate", tmp], 1: () => (withoutTokens(), ["validate", tmp]), 2: ["validate", empty] },
       tokens: { 0: ["tokens", tmp], 1: () => (withoutTokens(), ["tokens", tmp]), 2: ["tokens", empty] },
-      hook: { 0: ["hook"] },
       impact: { 0: ["impact", "color.action.default", "--root", tmp], 2: ["impact", "no.such.token", "--root", tmp] },
       extract: { 0: ["extract", "--force", "--root", tmp], 2: ["extract", "--root", tmp] },
       bump: { 0: ["bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp], 2: ["bump", "--root", tmp] },
@@ -125,15 +124,6 @@ describe("aidd-ui engine help", () => {
     assert.ok(output.includes('A verdict is "keep", "revise", "discard", or null if undecided.'));
     assert.ok(effects.includes("The review is remembered across reloads, until the set changes."));
     assert.doesNotMatch(engine("help", "showcase").stdout, /rating|discarded/);
-  });
-
-  it("has no compare command: its help exits 2", () => {
-    assert.equal("compare" in HELP, false);
-    assert.equal(engine("help", "compare").status, 2);
-  });
-
-  it("shows the grouped line of the hook alone", () => {
-    for (const name of Object.keys(HELP)) assert.equal(engine("help", name).stdout.includes(GROUPED_LINE), name === "hook", name);
   });
 
   it("shows in its usage lines the flags the engine parses, and no other", () => {

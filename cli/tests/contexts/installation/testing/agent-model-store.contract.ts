@@ -23,28 +23,47 @@ export function describeAgentModelStoreContract(
     });
 
     it("reads nothing as empty", async () => {
-      expect(await subject.store.loadProviders()).toStrictEqual({});
+      expect(await subject.store.loadChoices()).toStrictEqual({ providers: {}, overrides: {} });
       expect(await subject.store.loadMainModels()).toStrictEqual({});
     });
 
     it("reads back the providers saved", async () => {
-      await subject.store.saveProviders({ claude: "anthropic" });
+      await subject.store.saveChoices({
+        providers: { claude: "anthropic", cursor: null },
+        overrides: {},
+      });
 
-      expect(await subject.store.loadProviders()).toStrictEqual({ claude: "anthropic" });
+      expect(await subject.store.loadChoices()).toStrictEqual({
+        providers: { claude: "anthropic", cursor: null },
+        overrides: {},
+      });
     });
 
     it("reads back the main models saved, apart from the providers", async () => {
       await subject.store.saveMainModels({ claude: RECORD });
 
       expect(await subject.store.loadMainModels()).toStrictEqual({ claude: RECORD });
-      expect(await subject.store.loadProviders()).toStrictEqual({});
+      expect(await subject.store.loadChoices()).toStrictEqual({ providers: {}, overrides: {} });
+    });
+
+    it("reads back the tier overrides saved with the provider they apply to", async () => {
+      const choices = {
+        providers: { claude: "anthropic", cursor: "anthropic" },
+        overrides: { claude: { smart: "claude-opus-9" } },
+      };
+      await subject.store.saveChoices(choices);
+
+      expect(await subject.store.loadChoices()).toStrictEqual(choices);
     });
 
     it("reads back nothing once an empty set is saved over what was held", async () => {
-      await subject.store.saveProviders({ claude: "anthropic" });
-      await subject.store.saveProviders({});
+      await subject.store.saveChoices({
+        providers: { claude: "anthropic" },
+        overrides: { claude: { smart: "x" } },
+      });
+      await subject.store.saveChoices({ providers: {}, overrides: {} });
 
-      expect(await subject.store.loadProviders()).toStrictEqual({});
+      expect(await subject.store.loadChoices()).toStrictEqual({ providers: {}, overrides: {} });
     });
   });
 }

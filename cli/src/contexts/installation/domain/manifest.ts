@@ -12,12 +12,14 @@ import {
 import { type Ownership, ownerOf } from "./manifest/ownership.js";
 import {
   addPluginToEntry,
+  type CoOwned,
   createToolEntry,
   removePluginFromEntry,
   type ToolEntry,
   updatePluginInEntry,
+  withCoOwnedAdopted,
+  withRecordedHash,
 } from "./manifest/tool-entry.js";
-import { withUpdatedHash } from "./manifest/tracked-files.js";
 import {
   MANIFEST_VERSION,
   type ManifestData,
@@ -86,8 +88,13 @@ export class Manifest {
   /** Tracked files, merge files and plugin files alike, across every tool. */
   recordFileHash(toolId: ToolId, relativePath: string, hash: FileHash): void {
     const entry = this._tools.get(toolId);
-    if (!entry) return;
-    this._tools.set(toolId, { ...entry, files: withUpdatedHash(entry.files, relativePath, hash) });
+    if (entry) this._tools.set(toolId, withRecordedHash(entry, relativePath, hash));
+  }
+
+  /** An earlier release tracked a co-owned file whole: it is read as merged, nothing recorded. */
+  adoptCoOwned(isCoOwned: CoOwned): void {
+    for (const [key, entry] of this._tools)
+      this._tools.set(key, withCoOwnedAdopted(entry, isCoOwned));
   }
 
   updateToolMergeFiles(toolId: ToolId, mergeFiles: MergeFileEntry[]): void {
@@ -156,13 +163,8 @@ export class Manifest {
   }
 
   getInstalledDirectories(): Set<string> {
-    const dirs = new Set<string>();
-    for (const entry of this._tools.values()) {
-      for (const file of entry.files) {
-        dirs.add(`${file.relativePath.split("/")[0]}/`);
-      }
-    }
-    return dirs;
+    const files = [...this._tools.values()].flatMap((entry) => entry.files);
+    return new Set(files.map((file) => `${file.relativePath.split("/")[0]}/`));
   }
 
   toJSON(): ManifestData {

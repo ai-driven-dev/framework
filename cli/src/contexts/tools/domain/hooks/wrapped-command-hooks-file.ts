@@ -1,4 +1,5 @@
 import type { ProjectHookEntry } from "../../contract/tool-vocabulary.js";
+import { holdsKeyBesides } from "./hooks-file-keys.js";
 import type { HandlerGroup, WrappedCommandHooksTarget } from "./wrapped-command-hooks-convert.js";
 import { readNamedHooks, serialize, withoutPlugin } from "./wrapped-command-hooks-merge.js";
 
@@ -25,5 +26,5 @@ export function wrappedCommandHookEntries(
 }
 
 export function isWrappedCommandHooksFileEmpty(content: string): boolean {
-  return Object.keys(readNamedHooks(content)).length === 0;
+  return !holdsKeyBesides(content, []);
 }

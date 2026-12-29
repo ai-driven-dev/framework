@@ -26,7 +26,7 @@ describe("what a flat layout writes once every plugin is built", () => {
 
   it("hands the layout's own step what it names, then writes what it returns", async () => {
     const memFs = new InMemoryFileAdapter({
-      [`${STUB_OUT}/kept.json`]: "kept",
+      [`${STUB_OUT}/kept.json`]: '{"kept":true}',
       [`${STUB_OUT}/probed.js`]: "probed",
     });
     const seen: ConfigArtifactInput[] = [];
@@ -62,7 +62,7 @@ describe("what a flat layout writes once every plugin is built", () => {
         builtPlugins: ["aidd-test", "aidd-bare"],
         pluginMcp: new Map([["aidd-test", '{"mcpServers":{}}']]),
         rulesGlobs: [".stub/rules/aidd-test-*.md"],
-        existing: new Map([["kept.json", "kept"]]),
+        existing: new Map([["kept.json", '{"kept":true}']]),
         present: new Set(["probed.js"]),
         assets: new Map([["opencode-events.js", "export async function setupOpencodeEvents() {}"]]),
       },

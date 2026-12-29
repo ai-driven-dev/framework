@@ -4,6 +4,7 @@ import type { ToolCatalog } from "../../tools/contract/tool-catalog.js";
 import { ToolNotInstalledError } from "../contract/installation.error.js";
 import type { Manifest } from "../domain/manifest.js";
 import { recordedHooksLocation } from "../domain/project-hooks.model.js";
+import type { FileMerger } from "../ports/file-merger.js";
 import type { ManifestRepository } from "../ports/manifest-repository.js";
 import type { ReportedTool } from "../ports/tool-sections.js";
 import type { DetectPluginDrift } from "./shared/detect-plugin-drift.use-case.js";
@@ -50,7 +51,7 @@ export interface StatusQuery {
 
 /** What ReportStatus is built from. */
 export interface ReportStatusDeps {
-  readonly fs: FileReader;
+  readonly fs: FileReader & FileMerger;
   readonly manifestRepo: ManifestRepository;
   readonly detectPluginDrift: DetectPluginDrift;
 }

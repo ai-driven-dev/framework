@@ -1,4 +1,5 @@
 import { asPlainObject } from "../../../shared/domain/reading/plain-object.js";
+import type { EnabledPluginRefs } from "../contract/native-registration-spec.js";
 import { refOnHostName } from "./record/host-ref.js";
 
 /** What a tool's settings answer about how its plugins register. */
@@ -37,32 +38,38 @@ export function withoutMarketplaces(
   return rest;
 }
 
-/** `null` when there is nothing to add; the file the caller holds is left as it was. */
+/** The refs a catalog's alias keyed before its host name did: left behind, they name nothing. */
+export function supersededSettingsRefs(
+  recorded: readonly { readonly plugin: string; readonly marketplace?: string | null }[],
+  hostNames: ReadonlyMap<string, string>
+): string[] {
+  return recorded.flatMap(({ plugin, marketplace }) => {
+    const hostName = marketplace == null ? undefined : hostNames.get(marketplace);
+    return marketplace == null || hostName === undefined || hostName === marketplace
+      ? []
+      : [refOnHostName(plugin, marketplace)];
+  });
+}
+
+/** `null` when nothing changes; a superseded ref is dropped only while aidd's own `true` holds it. */
 export function withEnabledPlugins(
   shared: Record<string, unknown>,
   enabledPluginsKey: string | null,
-  refs: readonly string[]
+  refs: EnabledPluginRefs
 ): Record<string, unknown> | null {
   if (enabledPluginsKey === null) return null;
   const existing = asPlainObject(shared[enabledPluginsKey]) ?? {};
+  const kept = Object.fromEntries(
+    Object.entries(existing).filter(([ref, value]) => !(refs.drop.includes(ref) && value === true))
+  );
   const toAdd: Record<string, boolean> = {};
-  for (const ref of refs) if (!(ref in existing)) toAdd[ref] = true;
-  if (Object.keys(toAdd).length === 0) return null;
-  return { ...shared, [enabledPluginsKey]: { ...existing, ...toAdd } };
+  for (const ref of refs.add) if (!(ref in kept)) toAdd[ref] = true;
+  if (Object.keys(toAdd).length === 0 && Object.keys(kept).length === Object.keys(existing).length)
+    return null;
+  return { ...shared, [enabledPluginsKey]: { ...kept, ...toAdd } };
 }
 
-/** A tool that enables only proven refs gets the host's ref or none; others get the key. */
-export function enabledEntryRef(
-  settings: ProofAnswering,
-  plugin: { readonly name: string; readonly marketplace: string },
-  provenRef: string | undefined
-): string | undefined {
-  return registersByProvenRefs(settings)
-    ? provenRef
-    : refOnHostName(plugin.name, plugin.marketplace);
-}
-
-/** The file the caller holds is left as it was. */
+/** An emptied key goes too; the file the caller holds is left as it was. */
 export function withoutEnabledPlugin(
   shared: Record<string, unknown>,
   enabledPluginsKey: string | null,
@@ -71,5 +78,7 @@ export function withoutEnabledPlugin(
   if (enabledPluginsKey === null) return null;
   const { [entry]: removed, ...rest } = asPlainObject(shared[enabledPluginsKey]) ?? {};
   if (removed === undefined) return null;
-  return { ...shared, [enabledPluginsKey]: rest };
+  if (Object.keys(rest).length > 0) return { ...shared, [enabledPluginsKey]: rest };
+  const { [enabledPluginsKey]: _emptied, ...others } = shared;
+  return others;
 }

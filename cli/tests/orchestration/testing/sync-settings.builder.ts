@@ -8,6 +8,7 @@ import { Manifest } from "../../../src/contexts/installation/domain/manifest.js"
 import { PluginDistribution } from "../../../src/shared/domain/plugin/plugin-distribution.js";
 import { parsePluginName } from "../../../src/shared/domain/plugin/plugin-name.js";
 import type { PluginSource } from "../../../src/shared/domain/plugin/source.js";
+import { stripJsonComments } from "../../../src/shared/domain/reading/jsonc.js";
 import type { AiToolId } from "../../../src/shared/domain/tool.js";
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
@@ -232,7 +233,7 @@ function nativeSourcesOf(
 
 async function writtenSettings(fs: InMemoryFileAdapter) {
   if (!(await fs.fileExists(SHARED_SETTINGS))) return undefined;
-  return parseJsonRecord(await fs.readFile(SHARED_SETTINGS));
+  return parseJsonRecord(stripJsonComments(await fs.readFile(SHARED_SETTINGS)));
 }
 
 async function syncWith(setup: SyncSetup) {

@@ -2,7 +2,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   buildInstallationDeps,
-  FIXTURE_DIR,
   initAndInstall,
   initProject,
   installTool,
@@ -25,7 +24,6 @@ describe("restoring a project on disk", () => {
 
     await expect(
       useCase.execute({
-        frameworkPath: FIXTURE_DIR,
         version: "test",
         projectRoot: PROJECT_ROOT,
       })
@@ -37,7 +35,6 @@ describe("restoring a project on disk", () => {
     await initAndInstall(deps, PROJECT_ROOT, TOOL.claude);
 
     const result = await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
     });
@@ -45,86 +42,23 @@ describe("restoring a project on disk", () => {
     expect(result.tools.every((t) => t.nothingToRestore)).toBe(true);
   });
 
-  it("restores a modified file with --force", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
-
-    const result = await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
-      version: "test",
-      projectRoot: PROJECT_ROOT,
-      force: true,
-    });
-
-    const contentAfter = deps.fs.getFile(settingsPath) ?? "{}";
-    const parsed = JSON.parse(contentAfter) as Record<string, unknown>;
-    expect(parsed["editor.formatOnSave"]).toBe(true);
-    expect(result.tools[0].restored.length).toBeGreaterThan(0);
-  });
-
-  it("restores a deleted file", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.deleteFile(settingsPath);
-
-    const result = await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
-      version: "test",
-      projectRoot: PROJECT_ROOT,
-      force: true,
-    });
-
-    expect(deps.fs.has(settingsPath)).toBe(true);
-    expect(result.tools[0].restored.length).toBeGreaterThan(0);
-  });
-
   it("keeps file when prompter returns keep", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "// changed");
 
     const result = await makeRestoreUseCase(deps, new KeepPrompter()).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       interactive: true,
     });
 
-    expect(deps.fs.getFile(settingsPath)).toBe('{"modified": true}');
-    expect(result.tools[0].kept.length).toBeGreaterThan(0);
-  });
-
-  it("toolIds filter limits restore to specific tool", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initProject(deps, PROJECT_ROOT);
-    await installTool(deps, PROJECT_ROOT, TOOL.vscode);
-    await installTool(deps, PROJECT_ROOT, TOOL.cursor);
-
-    const vscodePath = join(PROJECT_ROOT, ".vscode/settings.json");
-    const cursorPath = join(PROJECT_ROOT, ".cursor/settings.json");
-    await deps.fs.writeFile(vscodePath, '{"modified": true}');
-    await deps.fs.writeFile(cursorPath, '{"modified": true}');
-
-    await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
-      version: "test",
-      projectRoot: PROJECT_ROOT,
-      toolIds: [TOOL.vscode],
-      force: true,
-    });
-
-    const vscodeContent = deps.fs.getFile(vscodePath) ?? "{}";
-    const cursorContent = deps.fs.getFile(cursorPath) ?? "{}";
-    const parsedVscode = JSON.parse(vscodeContent) as Record<string, unknown>;
-    expect(parsedVscode["editor.formatOnSave"]).toBe(true);
-    expect(cursorContent).toBe('{"modified": true}');
+    expect(deps.fs.getFile(runtimePath)).toBe("// changed");
+    expect(result.tools.find((t) => t.toolId === TOOL.opencode)?.kept).toContain(
+      ".opencode/hooks/opencode-events.js"
+    );
   });
 
   it("toolIds filter also scopes plugin restore - does not leak to other AI tools", async () => {
@@ -144,7 +78,6 @@ describe("restoring a project on disk", () => {
     await deps.fs.writeFile(codexPluginFile, "CORRUPTED CODEX");
 
     await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       toolIds: [TOOL.claude],
@@ -166,7 +99,6 @@ describe("restoring a project on disk", () => {
     await deps.fs.writeFile(claudePluginFile, "CORRUPTED CLAUDE");
 
     await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       toolIds: [TOOL.vscode],
@@ -193,7 +125,6 @@ describe("restoring a project on disk", () => {
     await deps.fs.writeFile(codexPluginFile, "CORRUPTED CODEX");
 
     await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       force: true,
@@ -211,7 +142,6 @@ describe("restoring a project on disk", () => {
     await deps.fs.writeFile(untrackedPath, "user added content");
 
     await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       force: true,
@@ -220,35 +150,15 @@ describe("restoring a project on disk", () => {
     expect(deps.fs.has(untrackedPath)).toBe(true);
   });
 
-  it("restores deleted files in non-interactive mode without --force", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.deleteFile(settingsPath);
-
-    const result = await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
-      version: "test",
-      projectRoot: PROJECT_ROOT,
-      interactive: false,
-      force: false,
-    });
-
-    expect(deps.fs.has(settingsPath)).toBe(true);
-    expect(result.tools[0].restored.length).toBeGreaterThan(0);
-  });
-
   it("aborts in non-interactive mode when modified files exist and --force is not set", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "// changed");
 
     await expect(
       makeRestoreUseCase(deps).execute({
-        frameworkPath: FIXTURE_DIR,
         version: "test",
         projectRoot: PROJECT_ROOT,
         interactive: false,
@@ -257,41 +167,23 @@ describe("restoring a project on disk", () => {
     ).rejects.toThrow(saying("--force"));
   });
 
-  it("restores deleted files without prompting the user", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.deleteFile(settingsPath);
-
-    const prompter = new RecordingPrompter("overwrite");
-    await makeRestoreUseCase(deps, prompter).execute({
-      frameworkPath: FIXTURE_DIR,
-      version: "test",
-      projectRoot: PROJECT_ROOT,
-    });
-
-    const call = prompter.calls.find((c) => c.relativePath === ".vscode/settings.json");
-    expect(call).toBeUndefined();
-    expect(deps.fs.has(settingsPath)).toBe(true);
-  });
-
   it("passes reason 'modified' to prompter when file is changed on disk", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
 
-    const settingsPath = join(PROJECT_ROOT, ".vscode/settings.json");
-    await deps.fs.writeFile(settingsPath, '{"modified": true}');
+    const runtimePath = join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js");
+    await deps.fs.writeFile(runtimePath, "// changed");
 
     const prompter = new RecordingPrompter("overwrite");
     await makeRestoreUseCase(deps, prompter).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       interactive: true,
     });
 
-    const call = prompter.calls.find((c) => c.relativePath === ".vscode/settings.json");
+    const call = prompter.calls.find(
+      (c) => c.relativePath === ".opencode/hooks/opencode-events.js"
+    );
     expect(call).toBeDefined();
     expect(call?.reason).toBe("modified");
   });

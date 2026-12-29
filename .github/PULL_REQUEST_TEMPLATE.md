@@ -8,6 +8,12 @@
 
 <!-- One or two sentences: what this changes and the problem it solves. -->
 
+## 📌 Main changes
+
+<!-- Concise bullet points, one change each. -->
+
+-
+
 ## 🛠️ How it works
 
 <!--
@@ -20,9 +26,9 @@ re-assert them here. Spend your words on the *how*.
 
 ## 🧪 How to verify
 
-<!-- Concrete steps, commands, or screenshots a reviewer can run to see it work. -->
+<!-- One unchecked checkbox per observable outcome, its steps or commands nested under it. -->
 
--
+- [ ]
 
 ## ⚠️ Heads-up
 

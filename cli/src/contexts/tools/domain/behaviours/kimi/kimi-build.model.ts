@@ -19,6 +19,7 @@ import { AGENTS_FILE, agentsIndexFiles } from "../../formats/agents-rules-index.
 import type { HookEventMap, HooksRouting } from "../../formats/hooks/descriptor.js";
 import { pluginTreeHooksArtifact } from "../../formats/hooks/routes.js";
 import { hostToolNames } from "../../formats/host-tool-names.js";
+import { commandsFolder } from "../../formats/plugin-tree-contract.js";
 import { shapeEntries } from "../../hooks/hooks-entry-shape.js";
 import { routeEvents } from "../../hooks/hooks-route.js";
 import { unmappedEventWarning } from "../../hooks/hooks-warnings.js";
@@ -140,7 +141,7 @@ function manifestHooks(shipped: Readonly<Record<string, unknown>>, { eventMap }:
 function kimiPluginManifest(hooks: KimiHooks) {
   return (
     source: Record<string, unknown>,
-    { skillsList, mcpServers, hooks: shipped }: PluginPresence,
+    { skillsList, hasCommands, mcpServers, hooks: shipped }: PluginPresence,
     warn?: (warning: string) => void
   ): Record<string, unknown> => {
     const { repository: _repository, ...identity } = identityFields(source);
@@ -149,6 +150,7 @@ function kimiPluginManifest(hooks: KimiHooks) {
     return {
       ...identity,
       ...(skillsList.length > 0 && { skills: "./skills/" }),
+      ...(hasCommands && { commands: "./commands/" }),
       ...(Object.keys(mcpServers).length > 0 && {
         mcpServers: rewritePluginRootInJson(mcpServers),
       }),
@@ -178,6 +180,7 @@ export function buildKimiPluginContract({
         placement: { kind: "relative" },
         agentMarkdown: kimiAgentMarkdown(agentTools),
       },
+      commands: commandsFolder,
       mcp: { supported: false, reason: "Kimi reads a plugin's servers from its manifest" },
       hooks: pluginTreeHooksArtifact(hooks),
     },

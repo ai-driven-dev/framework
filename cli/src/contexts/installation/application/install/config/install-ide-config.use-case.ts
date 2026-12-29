@@ -1,5 +1,5 @@
-import { basename } from "node:path";
 import type { InstallationFile } from "../../../../../shared/domain/installation-file.js";
+import { mergesIntoFile } from "../../../../../shared/domain/merge.js";
 import type { IdeToolId } from "../../../../../shared/domain/tool.js";
 import type { AssetProvider } from "../../../../../shared/ports/asset-provider.js";
 import type { ToolCatalog } from "../../../../tools/contract/tool-catalog.js";
@@ -55,6 +55,7 @@ export class InstallIdeConfig {
       kind: "merge-and-track",
       files: mergeFiles,
       projectRoot: options.projectRoot,
+      recorded: manifest.getMergeFiles(toolId),
     });
     const allFiles = [...regularFiles, ...mergeFiles];
     manifest.addTool(toolId, options.version, allTracked);
@@ -81,7 +82,7 @@ export class InstallIdeConfig {
     for (const capability of capabilities) {
       const file = await this.buildSettingsFile(capability, options);
       if (file === null) continue;
-      if (file.mergeStrategy !== "none") mergeFiles.push(file);
+      if (mergesIntoFile(file.mergeStrategy)) mergeFiles.push(file);
       else regularFiles.push(file);
     }
     return { regularFiles, mergeFiles };
@@ -99,9 +100,9 @@ export class InstallIdeConfig {
       manifest: options.manifest,
     });
     if (userOwned) return null;
-    const fileName = basename(outputPath);
-    const asset = this.deps.assets.loadConfigAsset(options.toolId, fileName);
-    const content = typeof asset === "string" ? asset : JSON.stringify(asset, null, 2);
-    return capability.fileOf(content);
+    const content = capability.resolveStaticContent((fileName) =>
+      this.deps.assets.loadConfigAsset(options.toolId, fileName)
+    );
+    return content === null ? null : capability.fileOf(content);
   }
 }

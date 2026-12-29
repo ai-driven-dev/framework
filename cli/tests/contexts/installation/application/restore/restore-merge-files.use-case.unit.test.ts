@@ -7,6 +7,7 @@ import { InstallationFile } from "../../../../../src/shared/domain/installation-
 import type { MergeFileEntry } from "../../../../../src/shared/domain/merge.js";
 import { InputRequiredError } from "../../../../../src/shared/domain/shared.error.js";
 import { buildInstallationDeps } from "../../../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../../../../shared/testing/registered-tools.builder.js";
 import {
   KeepPrompter,
@@ -27,7 +28,10 @@ describe("restoring the merge files", () => {
     await deps.fs.writeFile(settingsPath, JSON.stringify({ a: "1" }));
     const prompter = new OverwritePrompter();
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         {
           relativePath: "settings.json",
@@ -62,7 +66,10 @@ describe("restoring the merge files", () => {
     const distContent = JSON.stringify({ a: "framework-a" });
 
     await expect(
-      new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(new OverwritePrompter())).execute({
+      new RestoreMergeFiles(
+        mergingFiles(deps.fs),
+        new RestoreDriftEntries(new OverwritePrompter())
+      ).execute({
         mergeFiles: [
           {
             relativePath: "settings.json",
@@ -95,7 +102,10 @@ describe("restoring the merge files", () => {
     const prompter = new OverwritePrompter();
     const distContent = JSON.stringify({ a: "framework-a" });
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         {
           relativePath: "settings.json",
@@ -134,7 +144,7 @@ describe("restoring the merge files", () => {
     const distContent = JSON.stringify({ a: "framework-a" });
 
     await expect(
-      new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+      new RestoreMergeFiles(mergingFiles(deps.fs), new RestoreDriftEntries(prompter)).execute({
         mergeFiles: [
           {
             relativePath: "settings.json",
@@ -170,7 +180,10 @@ describe("restoring the merge files", () => {
     const prompter = new KeepPrompter();
     const distContent = JSON.stringify({ a: "framework-a" });
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         {
           relativePath: "settings.json",
@@ -211,7 +224,10 @@ describe("restoring the merge files", () => {
       { relativePath: "b.json", sectionKey: null, entries: { x: FileHash.of('"orig"') } },
     ];
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles,
       distMap: new Map([
         [
@@ -248,7 +264,10 @@ describe("restoring the merge files", () => {
     await deps.fs.writeFile(join(PROJECT_ROOT, "a.json"), JSON.stringify({ x: "disk" }));
     const prompter = new OverwritePrompter();
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         { relativePath: "a.json", sectionKey: null, entries: { x: FileHash.of('"orig"') } },
       ],
@@ -281,7 +300,10 @@ describe("restoring the merge files", () => {
     await deps.fs.writeFile(join(PROJECT_ROOT, "a.json"), distContent);
     const prompter = new OverwritePrompter();
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         {
           relativePath: "a.json",
@@ -321,7 +343,10 @@ describe("restoring the merge files", () => {
     const distContentA = JSON.stringify({ x: "framework-a" });
     const distContentB = JSON.stringify({ x: "framework-b" });
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         { relativePath: "a.json", sectionKey: null, entries: { x: FileHash.of('"orig-a"') } },
         { relativePath: "b.json", sectionKey: null, entries: { x: FileHash.of('"orig-b"') } },
@@ -357,7 +382,7 @@ describe("restoring the merge files", () => {
     expect(deps.fs.getFile(join(PROJECT_ROOT, "b.json"))).toBe(JSON.stringify({ x: "disk-b" }));
   });
 
-  it("merges only the drifted tracked key, leaving an undrifted tracked key and an untracked key untouched", async () => {
+  it("merges only the drifted tracked key, leaving an undrifted tracked key untouched and an untracked key untracked", async () => {
     const deps = await buildDeps();
     const configPath = join(PROJECT_ROOT, "config.json");
     // toolPath drifted, timeout matches, sideNote is a user key the framework never mentions.
@@ -369,7 +394,10 @@ describe("restoring the merge files", () => {
     // A merge restore must not behave as a whole-file replace.
     const distContent = JSON.stringify({ toolPath: "/usr/local/new-tool", timeout: 30 });
 
-    const result = await new RestoreMergeFiles(deps.fs, new RestoreDriftEntries(prompter)).execute({
+    const result = await new RestoreMergeFiles(
+      mergingFiles(deps.fs),
+      new RestoreDriftEntries(prompter)
+    ).execute({
       mergeFiles: [
         {
           relativePath: "config.json",
@@ -404,5 +432,9 @@ describe("restoring the merge files", () => {
       timeout: 30,
       sideNote: "keep-me",
     });
+    expect(Object.keys(result?.updatedMergeFiles[0]?.entries ?? {}).sort()).toEqual([
+      "timeout",
+      "toolPath",
+    ]);
   });
 });

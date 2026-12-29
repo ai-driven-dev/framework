@@ -8,7 +8,9 @@ export type NativeMarketplaceSource =
       readonly root: string;
       readonly sourceType: string;
       readonly source: string;
-    };
+    }
+  /** A catalog the host clones from its URL, `source`, at the ref it was added at, when it says. */
+  | { readonly kind: "git"; readonly source: string; readonly ref?: string };
 
 export function sameNativeMarketplaceSource(
   recorded: NativeMarketplaceSource,
@@ -17,11 +19,17 @@ export function sameNativeMarketplaceSource(
   return JSON.stringify(identityOf(recorded)) === JSON.stringify(identityOf(current));
 }
 
-/** A registry source is its source alone; an effective list adds its root and kind. */
+/** A registry source is its source alone; an effective list adds its root and kind, a Git
+ * catalog its ref. */
 function identityOf(source: NativeMarketplaceSource): readonly string[] {
-  return source.kind === "registry"
-    ? [source.kind, source.source]
-    : [source.kind, source.source, source.root, source.sourceType];
+  switch (source.kind) {
+    case "registry":
+      return [source.kind, source.source];
+    case "effective-list":
+      return [source.kind, source.source, source.root, source.sourceType];
+    case "git":
+      return [source.kind, source.source, source.ref ?? ""];
+  }
 }
 
 /** `alias` is aidd's local name, `hostName` the catalog's declared one every host call uses. */
@@ -52,6 +60,7 @@ function validProvenance(value: unknown): value is NativeMarketplaceSource {
   if (data === null) return false;
   if (typeof data.source !== "string" || data.source === "") return false;
   if (data.kind === "registry") return true;
+  if (data.kind === "git") return data.ref === undefined || typeof data.ref === "string";
   return (
     data.kind === "effective-list" &&
     typeof data.root === "string" &&

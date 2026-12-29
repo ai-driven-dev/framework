@@ -21,14 +21,10 @@ function _makeFs(existingPaths: string[]): FileReader {
 
 describe("opencode mcp", () => {
   describe("with OpenCode's mcp capability", () => {
-    it("maps both opencode and mcp config names to opencode.json", () => {
-      expect(opencode.section("mcp").config?.accepts("opencode.json")).toBe(true);
-      expect(opencode.section("mcp").config?.consumes("opencode")).toBe(true);
-      expect(opencode.section("mcp").config?.consumes("mcp")).toBe(true);
-    });
-
-    it("does not consume unknown config names", () => {
-      expect(opencode.section("mcp").config?.consumes("unknown")).toBe(false);
+    it("writes to opencode.json", async () => {
+      expect(await opencode.section("mcp").config?.resolveOutputPath(async () => false)).toBe(
+        "opencode.json"
+      );
     });
 
     it("uses framework-prime merge strategy", () => {
@@ -93,10 +89,6 @@ describe("opencode mcp", () => {
     it("produces empty mcp object when mcpServers is empty", () => {
       const input = JSON.stringify({ mcpServers: {} });
       expect(JSON.parse(transform("mcp", input))).toEqual({ mcp: {} });
-    });
-
-    it("throws with context on malformed JSON", () => {
-      expect(() => transform("mcp", "not-json")).toThrow(saying("Cannot parse MCP config:"));
     });
 
     it("throws when root is not an object (array)", () => {

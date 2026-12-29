@@ -9,16 +9,21 @@ const ROOT = "/project";
 
 function fixture() {
   const { deps, tools, ...doubles } = userScopeParts();
-  const { userManifestRepo, claims, purgeMachineState, homeDir, userScopePluginFiles } = deps;
+  const { userManifestRepo, claims, purgeMachineState, location, userScopePluginFiles } = deps;
   const purge = new PurgeUserScopeFiles({
     userManifestRepo,
     inspection: new InspectUserScopeFiles({ userManifestRepo, claims, purgeMachineState }, tools),
     withdrawals: new ProveUserScopeWithdrawals(
-      { userManifestRepo, claims, homeDir, userScopePluginFiles },
+      {
+        userManifestRepo,
+        claims,
+        location,
+        userScopePluginFiles,
+      },
       tools
     ),
     machinePurge: new PurgeUserScopeMachine(
-      { userManifestRepo, purgeMachineState, homeDir, userScopePluginFiles },
+      { userManifestRepo, purgeMachineState, location, userScopePluginFiles },
       tools
     ),
   });

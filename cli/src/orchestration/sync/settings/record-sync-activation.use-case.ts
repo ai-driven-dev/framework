@@ -1,6 +1,5 @@
 import type { RecordNativeRegistrations } from "../../../contexts/host-registration/application/register/record-native-registrations.use-case.js";
 import type { LoadSyncContext } from "../../../contexts/installation/application/sync/load-sync-context.use-case.js";
-import type { RecordActivation } from "../../../contexts/installation/application/sync/record-activation.use-case.js";
 import type { SharedFrameworkSource } from "../../../contexts/machine-claims/application/shared-source/shared-framework-source.use-case.js";
 import type { MachineClaimsRecording } from "../../../contexts/machine-claims/contract/machine-claims-recording.js";
 import type { Scope } from "../../../shared/domain/scope.js";
@@ -17,7 +16,6 @@ export interface RecordSyncActivationRequest {
 }
 
 export interface RecordSyncActivationDeps {
-  readonly recordActivation: Pick<RecordActivation, "execute">;
   readonly machineClaims: MachineClaimsRecording;
   readonly sharedSource: Pick<SharedFrameworkSource, "execute">;
   readonly recordRegistrations: Pick<RecordNativeRegistrations, "execute">;
@@ -29,7 +27,7 @@ export class RecordSyncActivation {
   async execute(run: RecordSyncActivationRequest): Promise<void> {
     const { options, scope, context, activation } = run;
     const { projectRoot } = options;
-    const { manifest, marketplaces } = context;
+    const { marketplaces } = context;
     // A refused or unproven registration makes no claim; user scope has no manifest to decrement.
     if (scope !== "user") {
       await this.deps.sharedSource.execute({
@@ -39,18 +37,12 @@ export class RecordSyncActivation {
         outcomes: activation.outcomes,
       });
     }
-    const wroteHashes = await this.deps.recordActivation.execute({
-      kind: "settings-written-by-host",
-      projectRoot,
-      manifest,
-      activated: [...activation.outcomes.keys()],
-    });
     const wroteRegistrations = this.deps.recordRegistrations.execute({
       records: context.records,
       activated: activation.outcomes,
       narrowed: options.marketplaceNames !== undefined,
     });
-    if (wroteHashes || wroteRegistrations) await context.save();
+    if (wroteRegistrations) await context.save();
     await this.recordMachineClaims(run);
   }
 

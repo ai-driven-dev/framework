@@ -18,7 +18,7 @@ module.exports = (ctx) => {
       throw error;
     }
     const at = bytes.indexOf(0);
-    if (at >= 0) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: bytes.subarray(0, at).toString("utf8").split("\n").length, fix: "raw NUL byte, write the \\u0000 escape instead" });
+    if (at >= 0) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: bytes.subarray(0, at).toString("utf8").split("\n").length });
   }
   return found;
 };

@@ -1,3 +1,7 @@
+import {
+  type CatalogHostName,
+  enabledEntryOf,
+} from "../../contexts/host-registration/application/catalog-host-name.js";
 import type { RegistrationRecordRules } from "../../contexts/host-registration/contract/registration-record-rules.js";
 import { mergeCatalogueMarketplaces } from "../../contexts/host-registration/domain/record/catalogue-marketplaces.js";
 import {
@@ -17,10 +21,7 @@ import {
   withoutMarketplace,
   withoutRef,
 } from "../../contexts/host-registration/domain/record/registration-record.js";
-import {
-  enabledEntryRef,
-  withoutEnabledPlugin,
-} from "../../contexts/host-registration/domain/settings-declaration.js";
+import { withoutEnabledPlugin } from "../../contexts/host-registration/domain/settings-declaration.js";
 import { AssertProjectMcpEntriesRemovable } from "../../contexts/installation/application/assert-project-mcp-entries-removable.use-case.js";
 import { ReadMachineInstallation } from "../../contexts/installation/application/doctor/read-machine-installation.use-case.js";
 import { InstallIdeConfig } from "../../contexts/installation/application/install/config/install-ide-config.use-case.js";
@@ -29,10 +30,8 @@ import { TrackedConfigFiles } from "../../contexts/installation/application/inst
 import { PropagateAiSettingsToIde } from "../../contexts/installation/application/install/propagate-ai-settings-to-ide.use-case.js";
 import { RunPostInstallPipeline } from "../../contexts/installation/application/install/run-post-install-pipeline.use-case.js";
 import { ListInstalledRules } from "../../contexts/installation/application/list-installed-rules.use-case.js";
-import {
-  CacheBuiltMarketplace,
-  type FrameworkBuilds,
-} from "../../contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import { CacheBuiltMarketplace } from "../../contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import type { FrameworkBuilds } from "../../contexts/installation/application/marketplace/framework-builds.js";
 import { ProjectHooksMaterializer } from "../../contexts/installation/application/materialize/project-hooks-materializer.use-case.js";
 import { AssertProjectPathWithinRoot } from "../../contexts/installation/application/ownership/assert-project-path-within-root.use-case.js";
 import type { BuiltMaterializationDeps } from "../../contexts/installation/application/plugin/files/built-materialization-deps.js";
@@ -72,7 +71,7 @@ import type { FileReader } from "../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../shared/ports/file-writer.js";
 import type { Logger } from "../../shared/ports/logger.js";
 import type { Base } from "../shared.js";
-import { userConfigDir } from "../user-config-dir.js";
+import { catalogHostNamesOf } from "./host-registration.js";
 import type { RegisteredCatalog } from "./tools.js";
 import {
   createFrameworkBuildUseCase,
@@ -119,13 +118,14 @@ export function cacheBuildFor(
   tools: RegisteredCatalog,
   deps: FrameworkBuildDeps
 ): FrameworkBuilds["buildFor"] {
-  return ({ target, mode, outDir, variant }) =>
+  return ({ target, mode, outDir, variant, overrides }) =>
     createFrameworkBuildUseCase(tools, deps, {
       target,
       mode,
       outDir,
       force: true,
       ...(variant === undefined ? {} : { provider: variant }),
+      ...(overrides === undefined ? {} : { overrides }),
     });
 }
 
@@ -139,8 +139,10 @@ export function frameworkBuildsOf(
     variant: async (target) => {
       const id = tools.aiToolId(target);
       if (id === null || tools.aiProfile(id).agentModels() === null) return undefined;
-      return (await store.loadProviders())[id] ?? undefined;
+      return (await store.loadChoices()).providers[id] ?? undefined;
     },
+    tiers: tools.agentTiers(),
+    overrides: async (target) => (await store.loadChoices()).overrides[target],
     buildFor,
   };
 }
@@ -173,16 +175,20 @@ export function userScopePluginFilesOf(
   return new UserScopePluginFiles({ fs, platform: process.platform }, proven);
 }
 
-export function removeEnabledPluginOf(settings: TrackedSharedSettings) {
-  return new RemoveEnabledPlugin(settings, withoutEnabledPlugin, enabledEntryRef);
+export function removeEnabledPluginOf(settings: TrackedSharedSettings, hostName: CatalogHostName) {
+  return new RemoveEnabledPlugin(settings, withoutEnabledPlugin, enabledEntryOf(hostName));
 }
 
-export function projectIntegrationOf(fs: FileReader & FileWriter, settings: TrackedSharedSettings) {
+export function projectIntegrationOf(
+  fs: FileReader & FileWriter,
+  settings: TrackedSharedSettings,
+  hostName: CatalogHostName
+) {
   const { withinRoot, unchanged, removeRecorded, materializer } = projectHooksOf(fs);
   const removeHooks = new RemoveProjectHooks(removeRecorded);
   const assertHooksRemovable = new AssertProjectHooksRemovable(unchanged);
   const plan = new PlanProjectMcpRemoval(fs, withinRoot);
-  const enablement = removeEnabledPluginOf(settings);
+  const enablement = removeEnabledPluginOf(settings, hostName);
   const unlistRules = new UnlistProjectRules(fs, withinRoot);
   const assertMcpRemovable = new AssertProjectMcpEntriesRemovable(plan);
   return {
@@ -241,25 +247,26 @@ function wireBuiltMarketplace(base: Base, assetProvider: BundledAssetProviderAda
     assetProvider,
     logger: debugOnly(logger),
   });
-  const agentModelStore = new AgentModelStoreAdapter(fs, userConfigDir);
+  const agentModelStore = new AgentModelStoreAdapter(fs, base.userConfigDir);
+  const frameworkBuilds = frameworkBuildsOf(tools, frameworkBuildFor, agentModelStore);
   const cacheBuiltMarketplace = new CacheBuiltMarketplace({
     fs,
-    builds: frameworkBuildsOf(tools, frameworkBuildFor, agentModelStore),
+    builds: frameworkBuilds,
     version: currentVersion,
-    userCacheRoot: userConfigDir,
+    userCacheRoot: base.userConfigDir,
     createStagingDirectory: async () => (await makeTemporaryDirectory("aidd-built-")).path,
   });
   const ensureBuiltMarketplaceUseCase = new EnsureBuiltMarketplace(
     resolveMarketplaceUseCase,
     cacheBuiltMarketplace
   );
-  return { agentModelStore, ensureBuiltMarketplaceUseCase };
+  return { agentModelStore, ensureBuiltMarketplaceUseCase, frameworkBuilds };
 }
 
 export function wireInstallation(base: Base) {
   const { tools, fs, manifestRepo, userManifestRepo, marketplaceRegistry } = base;
   const assetProvider = new BundledAssetProviderAdapter(tools);
-  const { agentModelStore, ensureBuiltMarketplaceUseCase } = wireBuiltMarketplace(
+  const { agentModelStore, ensureBuiltMarketplaceUseCase, frameworkBuilds } = wireBuiltMarketplace(
     base,
     assetProvider
   );
@@ -267,23 +274,24 @@ export function wireInstallation(base: Base) {
   const builtMaterializationDeps: BuiltMaterializationDeps = {
     ensureBuilt: ensureBuiltMarketplaceUseCase,
     marketplaceRegistry,
-    homedir: base.homedir,
+    homedir: base.location.home,
     translate: createPluginTranslation(tools),
     platform: process.platform,
   };
-  const sharedSettings = trackedSharedSettings({ fs, logger: base.logger });
+  const sharedSettings = trackedSharedSettings({ fs });
   return {
     assetProvider,
     agentModelStore,
     sharedSettings,
     ensureBuiltMarketplaceUseCase,
+    frameworkBuilds,
     ...wireConfigInstallation(base, assetProvider),
     listInstalledRules: new ListInstalledRules(fs, process.platform, tools),
     readMachineInstallation: new ReadMachineInstallation(userManifestRepo),
     listPlugins: new ListPlugins(manifestRepo, tools),
     builtMaterializationDeps,
-    projectIntegration: projectIntegrationOf(fs, sharedSettings),
-    detectPluginDriftUseCase: new DetectPluginDrift(fs, tools, base.homedir),
+    projectIntegration: projectIntegrationOf(fs, sharedSettings, catalogHostNamesOf(fs, tools)),
+    detectPluginDriftUseCase: new DetectPluginDrift(fs, tools, base.location.home),
     registrationRecordRules,
   };
 }

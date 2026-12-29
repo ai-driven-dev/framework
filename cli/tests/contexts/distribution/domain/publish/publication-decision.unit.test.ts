@@ -31,9 +31,9 @@ function remote(
 }
 
 const tagging = (refs: CatalogRefs, version = "v1.1.0", tree = NEW_TREE) =>
-  tagDecision({ tool: "claude", refs, tree, version });
+  tagDecision({ channel: "claude", refs, tree, version });
 const advancing = (refs: CatalogRefs, version = "v1.1.0") =>
-  advanceDecision({ tool: "claude", refs, version });
+  advanceDecision({ channel: "claude", refs, version });
 
 describe("when a release is tagged", () => {
   it("makes a root commit when nothing is served yet", () => {

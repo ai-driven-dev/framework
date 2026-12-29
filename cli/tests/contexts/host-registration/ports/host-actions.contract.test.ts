@@ -67,6 +67,11 @@ describe.skipIf(process.platform === "win32")("on a POSIX machine", () => {
           upgradeVerb: "update",
           enableVerb: "install",
           disableVerb: "uninstall",
+          unattendedGitCatalog: {
+            ref: { form: "url-fragment" },
+            catalogFormat: "typed-source",
+            stateVariables: [],
+          },
         }),
         dispose: scratch.dispose,
       };

@@ -8,7 +8,7 @@ import {
   type Node,
   NodeFlags,
   type SourceFile,
-} from "typescript/unstable/ast";
+} from "typescript/ast";
 import { present } from "../shared/testing/present.builder.js";
 import { literalsOf, readEach, violation } from "./kind-rule-support.js";
 import { kindsOf, type Violation } from "./kinds.js";

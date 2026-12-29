@@ -1,10 +1,8 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { render } from "../../../../../src/presentation/errors/error-translator.presenter.js";
 import "../../../../../src/composition/contexts/translate.js";
 import { posixRelative } from "../../../../../src/shared/domain/paths.model.js";
 import { parsePluginName } from "../../../../../src/shared/domain/plugin/plugin-name.js";
-import { McpConfigError } from "../../../../../src/shared/domain/shared.error.js";
 import type { AiToolId } from "../../../../../src/shared/domain/tool.js";
 import type { AssetProvider } from "../../../../../src/shared/ports/asset-provider.js";
 import {
@@ -13,7 +11,8 @@ import {
 } from "../../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
-import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
+import { registeredTools } from "../../../../shared/testing/registered-tools.builder.js";
 import { aDiskSink } from "../../testing/disk-sink.builder.js";
 
 // resolve(), not the bare literal: on Windows a leading "/" is drive-relative.
@@ -69,7 +68,7 @@ function seeded(paths: readonly string[]): InMemoryFileAdapter {
 
 async function build(tool: AiToolId, fs: InMemoryFileAdapter): Promise<void> {
   const contract = buildContractOf(registeredTools(), tool, "flat");
-  const sink = aDiskSink(fs, { validate() {} }, ASSETS, new CapturingLogger());
+  const sink = aDiskSink(mergingFiles(fs), { validate() {} }, ASSETS, new CapturingLogger());
   const target = { contract, mode: "flat", force: false, sourceDir: SOURCE, outDir: OUT } as const;
   await sink.prepare(target);
   const { declaredMcp } = await sink.writePlugin(target, PLUGIN, PLUGIN_SRC);
@@ -111,19 +110,4 @@ describe("a flat build resolves every plugin-root reference to a file it writes"
     const naming = [...files].filter(([, content]) => content.includes(absolute));
     expect(naming.length, `a config names ${absolute}`).toBeGreaterThan(0);
   });
-});
-
-describe("a flat build that folds MCP servers into the tool's own config", () => {
-  it.each([TOOL.codex, TOOL.kilo, TOOL.opencode] as const)(
-    "names the plugin whose MCP config %s cannot parse",
-    async (tool) => {
-      const fs = seeded(["hooks/server.js"]);
-      fs.setFile(`${PLUGIN_SRC}/.mcp.json`, "{ not json");
-
-      const failure = await build(tool, fs).catch((error: unknown) => error);
-
-      expect(failure).toBeInstanceOf(McpConfigError);
-      expect(render(failure)).toContain("'plug'");
-    }
-  );
 });

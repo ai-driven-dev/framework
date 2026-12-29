@@ -1,5 +1,4 @@
 import { tomlAgentToml } from "../formats/agents/toml-agent.js";
-import type { TomlCodec } from "../formats/toml.js";
 import type { ProfileSection, ProfileSectionKey, ProfileSections } from "../profile.js";
 import { AgentsSection } from "../sections/agents-section.js";
 import { CommandsSection } from "../sections/commands-section.js";
@@ -14,15 +13,9 @@ type Bound = "directory" | "toolSuffix";
 type DeclaredParams<P> = Omit<P, Bound> & Partial<Pick<P, Extract<keyof P, Bound>>>;
 
 type Declared<T extends new (params: never) => unknown> =
-  | InstanceType<T>
-  | DeclaredParams<ParamsOf<T>>;
+  InstanceType<T> | DeclaredParams<ParamsOf<T>>;
 
-export type McpTomlDeclaration = Omit<
-  Extract<McpConfigParams, { format: "toml" }>,
-  "toml" | "mergeFn"
-> & {
-  readonly mergeWith?: (toml: TomlCodec) => (existing: string, incoming: string) => string;
-};
+export type McpTomlDeclaration = Omit<Extract<McpConfigParams, { format: "toml" }>, "toml">;
 
 /** An MCP file in JSON that keeps comments: the writer is the one composition wires. */
 export type McpJsonDeclaration = Omit<Extract<McpConfigParams, { format: "json" }>, "writer"> & {
@@ -92,10 +85,7 @@ function declaredConfigOf(
 }
 
 function tomlConfigOf(config: McpTomlDeclaration, formats: ToolFormats): McpConfigPart {
-  const { mergeWith, ...params } = config;
-  const toml = tomlOf(formats);
-  const merge = mergeWith === undefined ? {} : { mergeFn: mergeWith(toml) };
-  return new McpConfigPart({ ...params, toml, ...merge });
+  return new McpConfigPart({ ...config, toml: tomlOf(formats) });
 }
 
 function skillsOf(declared: DeclaredSections["skills"], at: SectionBinding) {

@@ -11,7 +11,6 @@ import { RestoreRegularFiles } from "../../../../src/contexts/installation/appli
 import { RestoreToolFiles } from "../../../../src/contexts/installation/application/restore/restore-tool-files.use-case.js";
 import type { FileMerger } from "../../../../src/contexts/installation/ports/file-merger.js";
 import type { ManifestRepository } from "../../../../src/contexts/installation/ports/manifest-repository.js";
-import type { Platform } from "../../../../src/contexts/installation/ports/platform.js";
 import type { LoadDistribution } from "../../../../src/contexts/installation/ports/plugin/load-plugin-distribution.js";
 import type { Prompter } from "../../../../src/orchestration/ports/prompter.js";
 import type { AssetProvider } from "../../../../src/shared/ports/asset-provider.js";
@@ -20,7 +19,6 @@ import type { FileWriter } from "../../../../src/shared/ports/file-writer.js";
 import type { Logger } from "../../../../src/shared/ports/logger.js";
 import { InMemoryManifestRepository } from "../../../shared/testing/in-memory-manifest-repository.fake.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
-import { FakePlatform } from "./fake-platform.fake.js";
 
 type Files = FileReader & FileWriter & FileMerger;
 
@@ -28,7 +26,6 @@ interface RestoreToolFilesParts {
   fs: Files;
   logger: Logger;
   prompter: Prompter;
-  platform?: Platform;
   assetProvider?: AssetProvider;
 }
 
@@ -40,7 +37,6 @@ export function restoreToolFilesOf(parts: RestoreToolFilesParts): RestoreToolFil
     {
       generateToolDistribution: new GenerateToolDistribution(
         new InstallConfig(fs),
-        parts.platform ?? new FakePlatform(),
         parts.assetProvider
       ),
       restoreRegularFiles: new RestoreRegularFiles(fs, drift),
@@ -81,13 +77,9 @@ interface RestoreParts extends RestoreToolFilesParts {
 
 /** The project restore, its sub-commands built from the same ports. */
 export function restoreOf(parts: RestoreParts): Restore {
-  return new Restore(
-    {
-      fs: parts.fs,
-      manifestRepo: parts.manifestRepo,
-      restoreToolFiles: restoreToolFilesOf(parts),
-      restoreAllPlugins: parts.plugins,
-    },
-    registeredTools()
-  );
+  return new Restore({
+    manifestRepo: parts.manifestRepo,
+    restoreToolFiles: restoreToolFilesOf(parts),
+    restoreAllPlugins: parts.plugins,
+  });
 }

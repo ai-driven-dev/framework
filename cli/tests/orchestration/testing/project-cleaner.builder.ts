@@ -17,6 +17,7 @@ import {
 import { RemoveMachineLocalFiles } from "../../../src/contexts/installation/application/removal/project/remove-machine-local-files.use-case.js";
 import { RemoveProjectFiles } from "../../../src/contexts/installation/application/removal/project/remove-project-files.use-case.js";
 import type { ScopeRecords } from "../../../src/contexts/installation/contract/records/scope-records.js";
+import type { FileMerger } from "../../../src/contexts/installation/ports/file-merger.js";
 import { ResolvePurgeCandidate } from "../../../src/contexts/machine-claims/application/resolve-purge-candidate.use-case.js";
 import type { UserSourceReferences } from "../../../src/contexts/machine-claims/ports/user-source-references.js";
 import {
@@ -32,6 +33,7 @@ import { PreviewProjectClean } from "../../../src/orchestration/clean/preview-pr
 import { RemoveProjectInOrder } from "../../../src/orchestration/clean/remove-project-in-order.use-case.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import { projectIntegrationOver } from "../../shared/testing/project-integration.builder.js";
 
 const homedir = (): string => "/home/dev";
@@ -41,7 +43,7 @@ type Files = AiddTracesDeps;
 /** What a test names; everything else is the empty default. */
 export interface ProjectCleanerParts extends Partial<HostPortMaps> {
   tools: RegisteredCatalog;
-  fs: Files["fs"];
+  fs: Files["fs"] & FileMerger;
   manifestRepo: Files["manifestRepo"] & ScopeRecords;
   logger: Files["logger"];
   gitignore: Files["updateGitignore"];
@@ -56,7 +58,6 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
   const purgeCache = new ResolvePurgeCandidate(parts.fs, parts.logger);
   const integration = projectIntegrationOver(parts.fs);
   const asks: ProjectCleanAsks = {
-    homeDir: parts.homeDir ?? homedir,
     assertMcpRemovable: (plugin, tool, projectRoot) =>
       integration.assertMcpRemovable.execute({ plugin, tool, projectRoot }),
   };
@@ -69,7 +70,13 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
       },
       parts.tools
     ),
-    planProjectClean: new PlanProjectClean({ manifestRepo: parts.manifestRepo, asks }, parts.tools),
+    planProjectClean: new PlanProjectClean(
+      {
+        manifestRepo: parts.manifestRepo,
+        location: { home: parts.homeDir ?? homedir, env: NO_ENVIRONMENT },
+      },
+      parts.tools
+    ),
     removeProjectFiles: new RemoveProjectFiles({
       manifestRepo: parts.manifestRepo,
       trackedFiles: new DeleteTrackedProjectFiles(
@@ -79,7 +86,7 @@ export function projectCleanerDeps(parts: ProjectCleanerParts): CleanProjectDeps
       machineLocalFiles: new RemoveMachineLocalFiles(
         parts.fs,
         parts.tools,
-        integration.removeHooks
+        integration.removeIntegration
       ),
       aiddTraces: new RemoveAiddTraces(
         {

@@ -10,7 +10,7 @@ argument-hint: goal
 flowchart LR
   entry([request]) --> frame["actions/01-frame.md"]
   frame <-->|"part to ask"| user((user answers))
-  frame -->|"breaches C1 or only Codex or Antigravity"| skill((use a skill))
+  frame -->|"breaches C1 or no host keeps commands"| skill((use a skill))
   frame --> plan["actions/02-plan.md"]
   plan <-->|"plan to approve"| user
   plan -->|"cancelled"| cancelled((cancelled))
@@ -23,4 +23,5 @@ flowchart LR
 ## Transversal rules
 
 - If a cited reference cannot be read, stop and report the missing file.
+- Write nothing before the user approves the plan, then write host files only through the writer, never by hand.
 - Keep the meaning of each line of an existing command, unless the request changes it.

@@ -4,6 +4,7 @@ import type { Manifest } from "../../../src/contexts/installation/domain/manifes
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { PROJECT_ROOT, seedTrackedFiles } from "../testing/clean-project.builder.js";
 import { projectCleanerDeps } from "../testing/project-cleaner.builder.js";
 import { HOST, hostCatalog } from "../testing/synthetic-hosts.builder.js";
@@ -11,7 +12,7 @@ import { HOST, hostCatalog } from "../testing/synthetic-hosts.builder.js";
 function previewOver(fs: InMemoryFileAdapter, manifest: Manifest | null) {
   return projectCleanerDeps({
     tools: hostCatalog(),
-    fs,
+    fs: mergingFiles(fs),
     manifestRepo: new InMemoryManifestRepository(manifest, PROJECT_ROOT),
     logger: new CapturingLogger(),
     gitignore: new UpdateGitignore(fs),

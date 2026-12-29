@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { LoadConsentLog } from "../../contexts/telemetry/application/consent/load-consent-log.use-case.js";
 import { DeclareOnBranch } from "../../contexts/telemetry/application/declaration/declare-on-branch.use-case.js";
@@ -44,10 +43,6 @@ import { GitBranchBindingStoreAdapter } from "../../contexts/telemetry/infrastru
 import { GitConsentAdapter } from "../../contexts/telemetry/infrastructure/git/git-consent-adapter.js";
 import { GitRepositoryLocatorAdapter } from "../../contexts/telemetry/infrastructure/git/git-repository-locator-adapter.js";
 import { GitUserSourceAdapter } from "../../contexts/telemetry/infrastructure/git/git-user-source-adapter.js";
-import {
-  claudeConfigDir,
-  claudeProjectsRoot,
-} from "../../contexts/telemetry/infrastructure/sources/claude/claude-config-dir.js";
 import { ClaudeSettingsAdapter } from "../../contexts/telemetry/infrastructure/sources/claude/claude-settings-adapter.js";
 import { ClaudeUsageSourceAdapter } from "../../contexts/telemetry/infrastructure/sources/claude/claude-usage-source-adapter.js";
 import { codexSessionRoots } from "../../contexts/telemetry/infrastructure/sources/codex/codex-session-roots.js";
@@ -68,12 +63,18 @@ import { UsageLedgerAdapter } from "../../contexts/telemetry/infrastructure/stor
 import { MeasurementErasureAdapter } from "../../contexts/telemetry/infrastructure/storage/measurement-erasure-adapter.js";
 import { PersonIdentityAdapter } from "../../contexts/telemetry/infrastructure/storage/person-identity-adapter.js";
 import type { UsageSource } from "../../contexts/telemetry/ports/usage-source.js";
+import {
+  type EnvironmentReader,
+  type HostLocation,
+  resolveHomePath,
+} from "../../contexts/tools/contract/home-path.js";
 import type { Prompter } from "../../orchestration/ports/prompter.js";
 import { ChooseIdentity } from "../../orchestration/telemetry/choose-identity.use-case.js";
-import { EnvironmentAdapter } from "../../shared/infrastructure/environment-adapter.js";
 import { PrivateStorageAdapter } from "../../shared/infrastructure/private-storage-adapter.js";
+import type { Environment } from "../../shared/ports/environment.js";
 import type { PrivateStorage } from "../../shared/ports/private-storage.js";
 import { gitRunner } from "../shared.js";
+import { CLAUDE_STATE_DIR } from "../tool-profiles/claude.js";
 import { MACHINE_PRIVATE_STORAGE_HOST, userConfigDirOf } from "../user-config-dir.js";
 
 /** Only the clock: no file, no process. */
@@ -89,23 +90,24 @@ export function wireTelemetryRequests() {
 
 /** `AIDD_TELEMETRY_DIR` moves it outright; else a subdirectory of the user configuration. */
 export function telemetryDirOf(
-  env: NodeJS.ProcessEnv,
+  env: EnvironmentReader,
   home: string,
   joinPath: (...parts: string[]) => string = join
 ): string {
-  const chosen = env.AIDD_TELEMETRY_DIR;
+  const chosen = env("AIDD_TELEMETRY_DIR");
   return chosen !== undefined && chosen !== ""
     ? chosen
     : joinPath(userConfigDirOf(env, home, joinPath), "telemetry");
 }
 
-export function telemetryDir(): string {
-  return telemetryDirOf(process.env, homedir());
+/** An empty variable is no session. */
+export function declaringSessionOf(env: EnvironmentReader): string | null {
+  return env("CLAUDE_CODE_SESSION_ID") || null;
 }
 
-/** An empty variable is no session. */
-export function declaringSessionOf(env: NodeJS.ProcessEnv): string | null {
-  return env.CLAUDE_CODE_SESSION_ID || null;
+/** Where Claude Code keeps its configuration, relocated by the variable its profile declares. */
+export function claudeStateDirOf(location: HostLocation): string {
+  return resolveHomePath({ ...CLAUDE_STATE_DIR, relative: "" }, location.home(), location.env);
 }
 
 /** macOS and Windows file systems answer one directory to several spellings. */
@@ -143,9 +145,7 @@ function wireStores(root: string) {
 
 type Stores = ReturnType<typeof wireStores>;
 
-const processEnvironment = new EnvironmentAdapter(process.env);
-
-function wireGit(stores: Stores) {
+function wireGit(stores: Stores, environment: Environment) {
   const locator = new GitRepositoryLocatorAdapter(gitRunner);
   const consents = new GitConsentAdapter(gitRunner);
   const branchSource = new GitBranchBindingSourceAdapter(gitRunner);
@@ -158,7 +158,7 @@ function wireGit(stores: Stores) {
       locator,
       consents,
       new LoadConsentLog(stores.consentHistory),
-      processEnvironment
+      environment
     ),
     snapshotBindings: new SnapshotBindings({
       source: branchSource,
@@ -171,13 +171,13 @@ function wireGit(stores: Stores) {
 
 type Git = ReturnType<typeof wireGit>;
 
-const environment = {
+const clock = {
   caseInsensitiveFileSystem: caseInsensitiveFileSystem(process.platform),
   now: () => new Date(),
 };
 
-function wireDeclaration(stores: Stores, git: Git) {
-  const session = { sessionId: declaringSessionOf(process.env), now: () => new Date() };
+function wireDeclaration(stores: Stores, git: Git, env: EnvironmentReader) {
+  const session = { sessionId: declaringSessionOf(env), now: () => new Date() };
   return {
     declareTask: new DeclareTask({
       repositories: git.repositories,
@@ -195,12 +195,22 @@ function wireDeclaration(stores: Stores, git: Git) {
   };
 }
 
-function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
+function wireMeasurement({
+  stores,
+  git,
+  location,
+  environment,
+}: {
+  stores: Stores;
+  git: Git;
+  location: HostLocation;
+  environment: Environment;
+}) {
   // The measured tools, registered once: a tool is one source here and nowhere else.
   const usageSources: readonly UsageSource[] = [
-    new ClaudeUsageSourceAdapter(claudeProjectsRoot(process.env.CLAUDE_CONFIG_DIR, homedir())),
+    new ClaudeUsageSourceAdapter(join(claudeStateDirOf(location), "projects")),
     new CodexUsageSourceAdapter({
-      roots: codexSessionRoots(process.env.CODEX_HOME, homedir()),
+      roots: codexSessionRoots(location.env("CODEX_HOME"), location.home()),
     }),
   ];
   const ingestUsage = new IngestUsage({
@@ -210,11 +220,11 @@ function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
       consentSource: git.consents,
       store: stores.resolutionStore,
       history: stores.consentHistory,
-      startRun: resolutionRunOf(git.locator, git.consents, environment),
-      now: environment.now,
+      startRun: resolutionRunOf(git.locator, git.consents, clock),
+      now: clock.now,
     }),
     snapshots: git.snapshotBindings,
-    options: { environment: processEnvironment },
+    options: { environment },
   });
   const requestReport = new RequestReport(
     new ReportUsage({
@@ -222,19 +232,16 @@ function wireMeasurement(stores: Stores, git: Git, homedir: () => string) {
       ledger: stores.ledger,
       declared: new ReadDeclaredBindings(stores.sessions, stores.snapshotStore, stores.identity),
       locator: git.locator,
-      environment: processEnvironment,
+      environment,
     })
   );
   return { ingestUsage, requestReport };
 }
 
 /** Naming the person the measurement is attributed to. */
-function wireIdentity(stores: Stores, prompter: Prompter) {
+function wireIdentity(stores: Stores, prompter: Prompter, environment: Environment) {
   const manageIdentity = new ManageIdentity(stores.identity);
-  const proposeIdentity = new ProposeIdentity(
-    new GitUserSourceAdapter(gitRunner),
-    processEnvironment
-  );
+  const proposeIdentity = new ProposeIdentity(new GitUserSourceAdapter(gitRunner), environment);
   return {
     manageIdentity,
     proposeIdentity,
@@ -257,13 +264,13 @@ function forgetTelemetryOf(stores: Stores) {
   });
 }
 
-function wireConsent(stores: Stores, git: Git, homedir: () => string) {
+function wireConsent(stores: Stores, git: Git, location: HostLocation) {
   const { locator, consents } = git;
   const { ledger, resolutionStore, consentHistory } = stores;
   const cloneConsent = new ReadCloneConsent(locator, consents);
   return {
     readTranscriptRetention: new ReadTranscriptRetention(
-      new ClaudeSettingsAdapter(claudeConfigDir(process.env.CLAUDE_CONFIG_DIR, homedir()))
+      new ClaudeSettingsAdapter(claudeStateDirOf(location))
     ),
     enableTelemetry: new EnableTelemetry({
       cloneConsent,
@@ -274,10 +281,10 @@ function wireConsent(stores: Stores, git: Git, homedir: () => string) {
         ledger,
         newInterval: () => ({
           token: randomUUID(),
-          at: environment.now(),
+          at: clock.now(),
         }),
       }),
-      roots: new RememberOwnRoot(ledger, resolutionStore, environment),
+      roots: new RememberOwnRoot(ledger, resolutionStore, clock),
       identities: stores.identity,
     }),
     disableTelemetry: new DisableTelemetry(
@@ -286,20 +293,21 @@ function wireConsent(stores: Stores, git: Git, homedir: () => string) {
         writer: consents,
         history: consentHistory,
         ledger,
-        now: environment.now,
+        now: clock.now,
       })
     ),
     forgetTelemetry: forgetTelemetryOf(stores),
   };
 }
 
-export function wireTelemetry(homedir: () => string, prompter: Prompter) {
-  const stores = wireStores(telemetryDir());
-  const git = wireGit(stores);
+export function wireTelemetry(location: HostLocation, prompter: Prompter) {
+  const environment: Environment = { get: location.env };
+  const stores = wireStores(telemetryDirOf(location.env, location.home()));
+  const git = wireGit(stores, environment);
   return {
-    ...wireDeclaration(stores, git),
-    ...wireMeasurement(stores, git, homedir),
-    ...wireIdentity(stores, prompter),
-    ...wireConsent(stores, git, homedir),
+    ...wireDeclaration(stores, git, location.env),
+    ...wireMeasurement({ stores, git, location, environment }),
+    ...wireIdentity(stores, prompter, environment),
+    ...wireConsent(stores, git, location),
   };
 }

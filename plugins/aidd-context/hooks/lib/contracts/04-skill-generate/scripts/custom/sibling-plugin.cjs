@@ -16,7 +16,7 @@ module.exports = (ctx) => {
   if (plugin === ORCHESTRATOR || `plugins/${plugin}/skills/${path.basename(ctx.root)}` === ONBOARD) return [];
   const found = [];
   ctx.lines.forEach((line, index) => {
-    for (const match of line.matchAll(ADDRESS)) if (match[1] !== plugin) found.push({ line: index + 1, offending: match[0], values: { plugin: match[1] }, fix: "name the concept {plugin} owns, not its skill" });
+    for (const match of line.matchAll(ADDRESS)) if (match[1] !== plugin) found.push({ line: index + 1, offending: match[0], values: { plugin: match[1] } });
   });
   return found;
 };

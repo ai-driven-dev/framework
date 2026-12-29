@@ -39,17 +39,18 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/memory.cjs` · `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/memory.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/memory.cjs` `load` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/memory.cjs` `sync` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
 
 <!--extras-aidd-context:end-->
 
 ## 💻 aidd-dev
 
-Code transformation: plan, implement, assert, audit, review, test, refactor, debug, for-sure, batch.
+Code transformation: plan, implement, assert, audit, review, test, refactor, debug, batch.
 
 | Skill           | Role                                                                       | Actions                                                                         |
 | --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -61,18 +62,17 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey` |
 | `07-refactor`   | Improve code without changing behavior across four axes                    | `01-performance`, `02-security`, `03-cleanup`, `04-architecture`                 |
 | `08-debug`      | Reproduce and fix bugs with a test-driven workflow                         | `01-reproduce`, `02-debug`, `03-reflect-issue`                                   |
-| `09-for-sure`   | Iterative loop that retries until a success condition is met               | `01-init-tracking`, `02-auto-accept`, `03-autonomous-loop`                       |
 | `10-batch`       | Execute independent tasks in parallel and summarize each agent's status and result | `01-batch`                                                            |
 
 <!--extras-aidd-dev:start-->
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-dev:end-->
 
@@ -97,12 +97,12 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PreToolUse` | `hooks/spec-lock.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PreToolUse` | `Write\|Edit` | `hooks/spec-lock.cjs` | `refuse` | `locked` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-pm:end-->
 
@@ -122,11 +122,11 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-refine:end-->
 
@@ -184,11 +184,11 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/aidd-ui.cjs` |
-| `PostToolUse` | `hooks/aidd-ui.cjs` |
-| `Stop` | `hooks/aidd-ui.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `PostToolUse` | `Write\|Edit\|Delete\|Bash\|Shell\|bash\|PowerShell` | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `Stop` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
 
 <!--extras-aidd-ui:end-->
 
@@ -205,9 +205,10 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/task.cjs` · `hooks/ledger.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/task.cjs` `remind` | `inform` | `no-task` |
+| `SessionStart` | - | `hooks/ledger.cjs` `ingest` | - | - |
 
 <!--extras-aidd-telemetry:end-->
 

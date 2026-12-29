@@ -10,7 +10,6 @@ const LANG_FLAG = "--lang";
 
 const VALIDATE_USAGE = "node aidd-ui.cjs validate [project-root]";
 const TOKENS_USAGE = "node aidd-ui.cjs tokens [project-root]";
-const HOOK_USAGE = "node aidd-ui.cjs hook < <host event>";
 const IMPACT_USAGE = `node aidd-ui.cjs impact <id or token>… [${ROOT_FLAG} <dir>]`;
 const EXTRACT_USAGE = `node aidd-ui.cjs extract [${FORCE_FLAG}] [${ROOT_FLAG} <dir>]`;
 const BUMP_USAGE = `node aidd-ui.cjs bump ${TASK_FLAG} <aidd_docs/tasks/…> (${CHANGE_FLAG} "<text>" [${BREAKING_FLAG}] | ${CREATED_FLAG} | ${REMOVED_FLAG}) <token or id>… [${ROOT_FLAG} <dir>]`;
@@ -30,7 +29,6 @@ module.exports = {
   LANG_FLAG,
   VALIDATE_USAGE,
   TOKENS_USAGE,
-  HOOK_USAGE,
   IMPACT_USAGE,
   EXTRACT_USAGE,
   BUMP_USAGE,

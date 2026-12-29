@@ -16,6 +16,7 @@ const EMPTY_PRESENCE: PluginPresence = {
   hasAgents: false,
   agentsList: [],
   skillsList: [],
+  hasCommands: false,
   hasHooksJson: false,
   hooks: {},
   hasMcpJson: false,
@@ -26,6 +27,7 @@ const FULL_PRESENCE: PluginPresence = {
   hasAgents: true,
   agentsList: ["implementer.md", "planner.md", "reviewer.md"],
   skillsList: ["commit", "plan"],
+  hasCommands: false,
   hasHooksJson: true,
   hooks: {},
   hasMcpJson: true,
@@ -98,6 +100,20 @@ describe("synthesizing a plugin manifest", () => {
         hooksField: true,
       });
       expect(result.agents).toBeUndefined();
+    });
+  });
+
+  describe("commands field", () => {
+    it("names ./commands/ only when commandsField is set and the plugin holds commands", () => {
+      const opts = { agentsField: true, hooksField: true };
+      const withCommands = { ...FULL_PRESENCE, hasCommands: true };
+      expect([
+        synthesizeSharedManifest(BASE_SOURCE, withCommands, { ...opts, commandsField: true })
+          .commands,
+        synthesizeSharedManifest(BASE_SOURCE, FULL_PRESENCE, { ...opts, commandsField: true })
+          .commands,
+        synthesizeSharedManifest(BASE_SOURCE, withCommands, opts).commands,
+      ]).toStrictEqual(["./commands/", undefined, undefined]);
     });
   });
 

@@ -6,6 +6,13 @@ const { LINE_BREAK } = require("./markdown.cjs");
 const PATH_SEPARATOR = ".";
 const PX_PER_REM = 16;
 const PILL_PX = 999;
+const BYTE = 255;
+const PERCENT = 100;
+const HEX_RADIX = 16;
+const HEX_PAIR = 2;
+// The alpha colour's captures: the red, green and blue channels, then the alpha.
+const FIRST_CHANNEL = 1;
+const ALPHA = 4;
 const LENGTH = /^(-?\d*\.?\d+)(rem|px)$/;
 const ALPHA_COLOUR = /^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+) \/ ([\d.]+)\)$/;
 const ROLE_LEAVES = ["family", "size", "weight", "line-height"];
@@ -19,8 +26,8 @@ const groupOf = (name) => name.slice(0, Math.max(name.lastIndexOf(PATH_SEPARATOR
 function shownValue(value) {
   const match = ALPHA_COLOUR.exec(value);
   if (!match) return value;
-  const hex = match.slice(1, 4).map((part) => Math.round(Number(part) * 255).toString(16).padStart(2, "0")).join("");
-  return `#${hex} · ${Math.round(Number(match[4]) * 100)}%`;
+  const hex = match.slice(FIRST_CHANNEL, ALPHA).map((part) => Math.round(Number(part) * BYTE).toString(HEX_RADIX).padStart(HEX_PAIR, "0")).join("");
+  return `#${hex} · ${Math.round(Number(match[ALPHA]) * PERCENT)}%`;
 }
 
 const pixelsOf = (value) => {

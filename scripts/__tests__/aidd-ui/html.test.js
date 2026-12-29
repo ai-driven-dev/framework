@@ -1,5 +1,4 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it } = require("node:test");
 const { LIB } = require("../fixtures/aidd-ui/project.js");
@@ -29,11 +28,5 @@ describe("aidd-ui html helpers", () => {
     assert.match(fingerprintOf(variants("x")), /^[0-9a-f]{64}$/);
     assert.equal(fingerprintOf(variants("x")), fingerprintOf(variants("x")));
     assert.notEqual(fingerprintOf(variants("x")), fingerprintOf(variants("y")));
-  });
-
-  it("is what the showcase imports, not the compare page", () => {
-    const source = fs.readFileSync(path.join(LIB, "showcase.cjs"), "utf8");
-    assert.match(source, /require\("\.\/html\.cjs"\)/);
-    assert.doesNotMatch(source, /require\("\.\/page\.cjs"\)/);
   });
 });

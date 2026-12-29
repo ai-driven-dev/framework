@@ -34,6 +34,7 @@ Check: `aidd --version`.
 `setup` writes the manifest, the default marketplace, the tool configs and the plugins.
 `--global` installs for the machine instead, and writes nothing under the project.
 `--provider` runs the main session and the framework's agents on that provider's models, reports which model each runs on, and `--provider none` undoes it.
+`--model light=<id>,standard=<id>,smart=<id>` replaces the model of any subset of tiers over the provider's preset; an interactive `aidd setup` asks the same per tier.
 
 The model ids are pinned in [`agent-models.ts`](src/contexts/tools/domain/models/agent-models.ts), checked against each provider's model page. When a provider ships or retires a model, update that file, the table in [the agent guide](../docs/SUBAGENTS.md#-models), and the tests that name the ids.
 
@@ -41,7 +42,7 @@ The model ids are pinned in [`agent-models.ts`](src/contexts/tools/domain/models
 | --- | --- |
 | `aidd setup --ide claude` | `.claude/` and `.aidd/` in this project |
 | `aidd setup --global --ide opencode --plugins all` | `~/.config/opencode/` and `~/.config/aidd/`, nothing in this project |
-| `aidd setup --ide opencode --provider mistral` | `.opencode/agents/` with Mistral models; the main session's in `~/.config/opencode/opencode.jsonc`; the provider in `~/.config/aidd/agent-models.json`, for every project |
+| `aidd setup --ide opencode --provider mistral` | `.opencode/agents/` with Mistral models; the main session's in `~/.config/opencode/opencode.jsonc`; the provider, with any `--model` tiers, in `~/.config/aidd/agent-models.json`, for every project |
 
 ## Commands
 

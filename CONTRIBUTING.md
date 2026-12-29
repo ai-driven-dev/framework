@@ -68,6 +68,8 @@ git fetch upstream
 git switch -c docs/short-description upstream/next
 ```
 
+What each AI tool receives, and where a host limits it: [Compatibility](docs/COMPATIBILITY.md). To add a tool: [Add a tool](.claude/skills/working-on-cli/actions/01-tool.md).
+
 | Run | Does |
 | --- | --- |
 | `make setup` | Installs dependencies and git hooks, registers the marketplace, installs the plugins into Claude Code and Codex |

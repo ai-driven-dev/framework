@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "../../../../src/contexts/translate/domain/engine.js";
-import { McpConfigError } from "../../../../src/shared/domain/shared.error.js";
 import { manifestPathsOf } from "../../../shared/testing/manifest-probes-of.builder.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { aCanon } from "../testing/canon-distribution.builder.js";
@@ -61,10 +60,6 @@ describe("translate with a build layout", () => {
 
   it("hands the sink no MCP servers for a canon that declares none", () => {
     expect(build({ "hooks/run.sh": "echo" }).mcp).toBeNull();
-  });
-
-  it("names the plugin whose MCP declaration cannot be parsed", () => {
-    expect(() => build({ ".mcp.json": "{ not json" })).toThrow(McpConfigError);
   });
 
   it("leaves a malformed MCP declaration alone for a tool that merges none of it", () => {

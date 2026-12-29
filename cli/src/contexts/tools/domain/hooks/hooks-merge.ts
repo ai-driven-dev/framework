@@ -8,6 +8,7 @@ import {
 } from "../../../../shared/domain/materialization/plugin-root-path-rewrite.js";
 import { type HookEventMap, PLUGIN_HOOKS_SOURCE } from "../formats/hooks/descriptor.js";
 import { type Entry, type HooksFileFormat, shapeEntries } from "./hooks-entry-shape.js";
+import { holdsKeyBesides } from "./hooks-file-keys.js";
 import { routeEvents } from "./hooks-route.js";
 import { unmappedEventWarning } from "./hooks-warnings.js";
 import type { PluginHooksShape } from "./plugin-hooks-shape.js";
@@ -78,9 +79,10 @@ export function pluginEntries(
   );
 }
 
-/** Whether the file holds no entry at all, so removing it loses nothing. */
-export function isHooksFileEmpty(content: string): boolean {
-  return Object.keys(parseFile(content).hooks ?? {}).length === 0;
+/** Whether the file holds no entry and no key of the person's, so removing it loses nothing. */
+export function isHooksFileEmpty(content: string, target: HooksMergeTarget): boolean {
+  const none = Object.keys(parseFile(content).hooks ?? {}).length === 0;
+  return none && !holdsKeyBesides(content, ["hooks", ...Object.keys(target.file.wrapper)]);
 }
 
 function parseFile(content: string | null): HooksFile {

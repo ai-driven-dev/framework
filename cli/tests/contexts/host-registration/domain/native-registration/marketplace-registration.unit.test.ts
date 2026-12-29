@@ -7,7 +7,7 @@ const settings = {
   settingsPath: ".claude/settings.json",
   settingsKey: "extraKnownMarketplaces",
   marketplacesSettingsPath: null,
-  toEntryKey: () => "entry",
+  declaresMarketplace: () => true,
 };
 const activation = new NativeActivation({
   binary: "claude",
@@ -20,9 +20,9 @@ describe("a tool's marketplace registration", () => {
     const registration = new MarketplaceRegistration(settings, activation);
     expect(registration.sharedSettingsFile()).toBe(".claude/settings.json");
     expect(registration.machineLocalFiles()).toEqual([]);
-    expect(registration.entryKeyFor({ name: "m", source: { kind: "github", repo: "a/b" } })).toBe(
-      "entry"
-    );
+    expect(
+      registration.declaresMarketplace({ name: "m", source: { kind: "github", repo: "a/b" } })
+    ).toBe(true);
   });
 
   it("answers the keys of its shared file, none for the enabled plugins a tool does not keep there", () => {

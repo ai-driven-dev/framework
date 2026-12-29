@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { Marketplace } from "../../../src/contexts/distribution/domain/marketplace.js";
 import type { HostMarketplaceSources } from "../../../src/contexts/host-registration/ports/host-marketplace-sources.js";
 import type { UserSourceReferences } from "../../../src/contexts/machine-claims/ports/user-source-references.js";
-import { FileHash } from "../../../src/shared/domain/file-hash.js";
 import type { AiToolId } from "../../../src/shared/domain/tool.js";
 import { FakeHostMarketplaceSources } from "../../contexts/host-registration/testing/fake-host-marketplace-sources.fake.js";
 import { aManifest } from "../../contexts/installation/testing/manifest.builder.js";
@@ -54,9 +53,6 @@ describe("proven native catalogues update declarative settings only when require
       permissions: { allow: ["Read"] },
       enabledPlugins: { "review-first@first-catalog": true, "review-second@second-catalog": true },
     });
-    expect(f.projectRepo.getCurrent()?.getToolFiles(tool)[0]?.hash.value).toBe(
-      FileHash.of(content).value
-    );
     expect(f.projectRepo.records.get(tool)).toEqual({
       binary: tool,
       marketplaces: f.registrations,
@@ -73,9 +69,6 @@ describe("proven native catalogues update declarative settings only when require
     await f.sync.execute({ projectRoot: ROOT });
     const content = await f.fs.readFile(resolve(ROOT, f.settingsPath));
     expect(JSON.parse(content).enabledPlugins).toEqual({ "review-first@first-catalog": true });
-    expect(f.projectRepo.getCurrent()?.getToolFiles(tool)[0]?.hash.value).toBe(
-      FileHash.of(content).value
-    );
     expect(f.projectRepo.saveCount).toBe(1);
     expect(f.machineRepo.saveCount).toBe(0);
     await f.sync.execute({ projectRoot: ROOT });

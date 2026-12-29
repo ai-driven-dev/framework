@@ -80,7 +80,9 @@ export function unmergeTypedMcp(
     assertContributedServerUnchanged(name, mcp[name], digest);
     delete mcp[name];
   }
-  return JSON.stringify({ ...parsed, mcp }, null, 2);
+  // An emptied section vanishes, not `{}`: a file the person shares comes back as they left it.
+  const { mcp: _emptied, ...rest } = parsed;
+  return JSON.stringify(Object.keys(mcp).length === 0 ? rest : { ...parsed, mcp }, null, 2);
 }
 
 function parseExisting(content: string | null): {

@@ -5,10 +5,7 @@ import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../../src/shared/domain/installation-file.js";
 import {
   buildInstallationDeps,
-  FIXTURE_DIR,
   initAndInstall,
-  initProject,
-  installTool,
 } from "../../../../shared/testing/installation-deps.builder.js";
 import {
   registeredTools,
@@ -28,12 +25,11 @@ import {
 describe("restore - consent to overwrite", () => {
   it("refuses to overwrite a modified file when neither force nor a TTY was given", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-    await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/keybindings.json"), "[]");
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
+    await deps.fs.writeFile(join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js"), "// changed");
 
     await expect(
       makeRestoreUseCase(deps).execute({
-        frameworkPath: FIXTURE_DIR,
         version: "test",
         projectRoot: PROJECT_ROOT,
       })
@@ -42,28 +38,6 @@ describe("restore - consent to overwrite", () => {
 });
 
 describe("restore - persisting the manifest", () => {
-  it("persists the manifest it was handed once one tool restored a file, even when another had nothing to restore", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initProject(deps, PROJECT_ROOT);
-    await installTool(deps, PROJECT_ROOT, TOOL.vscode);
-    await installTool(deps, PROJECT_ROOT, TOOL.cursor);
-    const handed = Manifest.fromJSON(
-      (await loadedManifest(deps)).toJSON(),
-      resolveRegisteredToolId
-    );
-    await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/keybindings.json"), "[]");
-
-    await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
-      version: "test",
-      projectRoot: PROJECT_ROOT,
-      force: true,
-      manifest: handed,
-    });
-
-    expect(deps.manifestRepo.getCurrent()).toBe(handed);
-  });
-
   it("does not persist anything when no file drifted", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
     await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
@@ -71,7 +45,6 @@ describe("restore - persisting the manifest", () => {
     const handed = Manifest.fromJSON(stored.toJSON(), resolveRegisteredToolId);
 
     await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       force: true,
@@ -95,7 +68,6 @@ describe("restore - persisting the manifest", () => {
     );
 
     await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       force: true,
@@ -109,16 +81,13 @@ describe("restore - persisting the manifest", () => {
 describe("restore - totals", () => {
   it("counts the files restored and kept across a tool's sections", async () => {
     const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-    await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/keybindings.json"), "[]");
-    await deps.fs.writeFile(join(PROJECT_ROOT, ".vscode/settings.json"), '{"editor.tabSize": 3}');
-    const prompter = new ScriptedPrompter([
-      ScriptedPrompter.answer.conflict("overwrite"),
-      ScriptedPrompter.answer.conflict("keep"),
-    ]);
+    await initAndInstall(deps, PROJECT_ROOT, TOOL.opencode);
+    await deps.fs.writeFile(join(PROJECT_ROOT, ".opencode/hooks/opencode-events.js"), "// changed");
+    await deps.fs.writeFile(join(PROJECT_ROOT, "opencode.json"), '{"theme": "mine"}');
+    // The merged config keeps the person's values, so only the file aidd owns whole is asked about.
+    const prompter = new ScriptedPrompter([ScriptedPrompter.answer.conflict("keep")]);
 
     const result = await makeRestoreUseCase(deps, prompter).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       interactive: true,
@@ -127,25 +96,6 @@ describe("restore - totals", () => {
     expect(result.totalRestored).toBe(1);
     expect(result.totalKept).toBe(1);
     expect(result.unrestorable).toStrictEqual([]);
-  });
-});
-
-describe("restore - the framework path", () => {
-  it("reads only the config files the framework path actually holds", async () => {
-    const deps = await buildInstallationDeps({ tools: registeredTools() });
-    await initAndInstall(deps, PROJECT_ROOT, TOOL.vscode);
-    const keybindings = join(PROJECT_ROOT, ".vscode/keybindings.json");
-    await deps.fs.writeFile("/partial-framework/config/vscode/keybindings.json", "[]");
-    await deps.fs.deleteFile(keybindings);
-
-    await makeRestoreUseCase(deps).execute({
-      frameworkPath: "/partial-framework",
-      version: "test",
-      projectRoot: PROJECT_ROOT,
-      force: true,
-    });
-
-    expect(deps.fs.getFile(keybindings)).toBe("[]");
   });
 });
 
@@ -171,7 +121,6 @@ describe("restore - the file selection", () => {
     files: string[]
   ): Promise<string[]> {
     const result = await makeRestoreUseCase(deps).execute({
-      frameworkPath: FIXTURE_DIR,
       version: "test",
       projectRoot: PROJECT_ROOT,
       force: true,

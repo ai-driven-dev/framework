@@ -4,9 +4,11 @@ import { DetectPluginDrift } from "../../../../src/contexts/installation/applica
 import type { ScopeRecords } from "../../../../src/contexts/installation/contract/records/scope-records.js";
 import type { Manifest } from "../../../../src/contexts/installation/domain/manifest.js";
 import { RecordedPlugin } from "../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
+import type { FileMerger } from "../../../../src/contexts/installation/ports/file-merger.js";
 import type { ManifestRepository } from "../../../../src/contexts/installation/ports/manifest-repository.js";
 import { FileHash } from "../../../../src/shared/domain/file-hash.js";
 import type { FileReader } from "../../../../src/shared/ports/file-reader.js";
+import { NO_CONFIG_FILES } from "../../../shared/testing/no-config-files.fake.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../testing/manifest.builder.js";
 
@@ -32,8 +34,9 @@ function makeManifest(pluginFileHash: string): Manifest {
   return manifest;
 }
 
-function makeFs(fileExists: boolean, diskHash: string): FileReader {
+function makeFs(fileExists: boolean, diskHash: string): FileReader & FileMerger {
   return {
+    ...NO_CONFIG_FILES,
     fileExists: async () => fileExists,
     isExecutable: async () => false,
     isDirectory: async () => false,

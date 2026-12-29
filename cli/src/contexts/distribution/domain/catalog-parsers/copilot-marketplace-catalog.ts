@@ -1,5 +1,6 @@
 /** An entry's `source` is a bare subdirectory, joined with `metadata.pluginRoot`. */
 
+import { tryParseJson } from "../../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 import { InvalidPluginManifestError } from "../../../../shared/domain/shared.error.js";
 import type { PluginCatalog, PluginCatalogEntry } from "../../contract/catalog.js";
@@ -7,11 +8,11 @@ import type { PluginCatalog, PluginCatalogEntry } from "../../contract/catalog.j
 const COPILOT_SOURCE = "copilot-catalog";
 
 function parseRaw(rawJson: string): unknown {
-  try {
-    return JSON.parse(rawJson);
-  } catch {
+  const parsed = tryParseJson(rawJson);
+  if (!parsed.ok) {
     throw new InvalidPluginManifestError(`${COPILOT_SOURCE}: marketplace.json is not valid JSON`);
   }
+  return parsed.value;
 }
 
 function extractPluginRoot(obj: Record<string, unknown>): string {

@@ -1,8 +1,9 @@
-import type { BuiltCatalogs } from "../../contract/built-catalogs.js";
+import type { BuiltCatalogs, HostedCatalog } from "../../contract/built-catalogs.js";
 import type { ClaimsView } from "../../contract/claims-view.js";
 import { judgeRegistration } from "../../domain/policy/registration-policy.js";
 import { recordedMarketplaces } from "../../domain/record/registration-record.js";
 import { registerMarketplace, registrationOf } from "./marketplace/register-marketplace.js";
+import { registerHostedMarketplace } from "./marketplace/switch-catalog.js";
 import { nativeCatalogProof } from "./native-catalog-proof.js";
 import type { RegisteredMarketplace } from "./registration-outcome.js";
 import type { RegistrationRun, RegistrationSubject } from "./registration-run.js";
@@ -64,18 +65,32 @@ async function settleOne<M extends RegistrationSubject>(
   scene: Scene<M>
 ): Promise<void> {
   const { settling } = scene;
-  const builtDir = await scene.build(marketplace);
-  if (builtDir === null) settling.buildFailed = true;
+  const location = await scene.build(marketplace, () => heldHostedCatalog(run, marketplace.name));
+  if (location === null) settling.buildFailed = true;
   else {
-    const claim = await registerMarketplace(run, {
-      marketplace,
-      builtDir,
-      catalogClaims: settling.catalogClaims,
-    });
+    const claim =
+      typeof location === "string"
+        ? await registerMarketplace(run, {
+            marketplace,
+            builtDir: location,
+            catalogClaims: settling.catalogClaims,
+          })
+        : await registerHostedMarketplace(run, { marketplace, hosted: location });
     if (claim !== undefined)
       return keepClaim(settling, registrationOf(marketplace.name, claim), claim);
   }
   await keepEarlier(run, marketplace.name, scene);
+}
+
+/** The Git catalog and ref the host holds under `name`, when it holds one at a known ref. */
+async function heldHostedCatalog(
+  run: RegistrationRun,
+  name: string
+): Promise<HostedCatalog | undefined> {
+  const held = (await run.hosts.sources?.read(run.projectRoot))?.entries?.get(name);
+  return held?.kind === "git" && held.ref !== undefined
+    ? { url: held.source, ref: held.ref }
+    : undefined;
 }
 
 function keepClaim(

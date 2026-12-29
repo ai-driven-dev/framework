@@ -16,14 +16,14 @@ describe("a path under the home directory, declared as data", () => {
     const path = {
       env: "CLAUDE_CONFIG_DIR",
       fallback: "{home}/.claude",
-      fileName: "settings.json",
+      relative: "settings.json",
     };
     const set = (name: string) => (name === "CLAUDE_CONFIG_DIR" ? "/etc/claude" : undefined);
     expect(resolveHomePath(path, HOME, set)).toBe(join("/etc/claude", "settings.json"));
   });
 
   it("falls back when the variable is unset or empty", () => {
-    const path = { env: "CODEX_HOME", fallback: "{home}/.codex", fileName: "config.toml" };
+    const path = { env: "CODEX_HOME", fallback: "{home}/.codex", relative: "config.toml" };
     const expected = join(HOME, ".codex", "config.toml");
     expect(resolveHomePath(path, HOME, noEnvironment)).toBe(expected);
     expect(resolveHomePath(path, HOME, () => "")).toBe(expected);

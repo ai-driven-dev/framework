@@ -64,8 +64,7 @@ export type ArtifactPlacement =
 
 export type ConvertHooks = (
   json: string,
-  plugin: string,
-  carriesRelease: boolean
+  plugin: string
 ) => { content: string; warnings: readonly string[] };
 
 export type ArtifactContract =
@@ -172,8 +171,6 @@ export interface ShippedHooks {
   readonly json: string;
   readonly plugin: string;
   readonly locate?: (pluginPath: string) => string;
-  /** Whether this plugin runs the one release of held PostToolUse answers for every plugin. */
-  readonly carriesRelease?: boolean;
 }
 
 /** The build reads what it names and writes what `emit` returns: the decision touches no disk. */

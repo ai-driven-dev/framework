@@ -19,7 +19,7 @@ import {
   wireMarketplace,
 } from "../../src/composition/orchestration/marketplace.js";
 import {
-  pluginCacheDir,
+  pluginCacheDirOf,
   purgeCandidateResolverOf,
   withinUserScope,
 } from "../../src/composition/orchestration/plugin.js";
@@ -33,6 +33,7 @@ import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { CapturingOutput } from "../shared/testing/capturing-output.fake.js";
 import { catalogOf, registeredAiProfile } from "../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../shared/testing/registered-tools.builder.js";
 import { removeTree } from "../shared/testing/remove-tree.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
@@ -161,14 +162,10 @@ describe("the user marketplace removal the composition binds", () => {
 });
 
 describe("locating the plugin cache", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("sits under the user configuration directory", () => {
-    vi.stubEnv("AIDD_USER_CONFIG_DIR", join("/config", "aidd"));
-
-    expect(pluginCacheDir()).toBe(join("/config", "aidd", "cache", "plugin-cache"));
+    expect(pluginCacheDirOf(() => join("/config", "aidd"))()).toBe(
+      join("/config", "aidd", "cache", "plugin-cache")
+    );
   });
 });
 
@@ -231,7 +228,7 @@ describe("building into the cache", () => {
     fs.setFile(`${outDir}/.keep`, "");
     fs.setFile(`${outDir}/${COLLIDING}`, STALE);
     const build = cacheBuildFor(catalogOf(), {
-      fs,
+      fs: mergingFiles(fs),
       assetProvider: new BundledAssetProviderAdapter(wireTools()),
       logger: new CapturingLogger(),
     })({ target: TOOL.copilot, mode: "flat", outDir });

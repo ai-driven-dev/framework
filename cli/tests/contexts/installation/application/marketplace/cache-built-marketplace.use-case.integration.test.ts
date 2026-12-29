@@ -5,16 +5,15 @@ import type {
   ResolveMarketplace,
   ResolveMarketplaceRequest,
 } from "../../../../../src/contexts/distribution/application/resolve-marketplace.use-case.js";
-import {
-  CacheBuiltMarketplace,
-  type FrameworkBuilds,
-} from "../../../../../src/contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import { CacheBuiltMarketplace } from "../../../../../src/contexts/installation/application/marketplace/cache-built-marketplace.use-case.js";
+import type { FrameworkBuilds } from "../../../../../src/contexts/installation/application/marketplace/framework-builds.js";
 import type { DeclaredMarketplace } from "../../../../../src/contexts/installation/ports/marketplace-sources.js";
 import { EnsureBuiltMarketplace } from "../../../../../src/orchestration/marketplace/ensure-built-marketplace.use-case.js";
 import { builtMarketplaceDir } from "../../../../../src/shared/domain/layout/aidd-layout.js";
 import type { AssetProvider } from "../../../../../src/shared/ports/asset-provider.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../../../../shared/testing/seed-from-directory.builder.js";
 
@@ -53,7 +52,12 @@ type BuildFor = FrameworkBuilds["buildFor"];
 
 /** Every target's build, with no variant unless one is named. */
 function buildsOf(buildFor: BuildFor, variant?: string): FrameworkBuilds {
-  return { variant: async () => variant, buildFor };
+  return {
+    variant: async () => variant,
+    tiers: ["light", "standard", "smart"],
+    overrides: async () => undefined,
+    buildFor,
+  };
 }
 
 const USER_CACHE_ROOT = "/user-cache";
@@ -95,7 +99,11 @@ describe("force behavior at the cache-rebuild path", () => {
     const realBuildFor: BuildFor = () => {
       const build = createFrameworkBuildUseCase(
         registeredTools(),
-        { fs: memFs, assetProvider: stubAssetProvider(), logger: new CapturingLogger() },
+        {
+          fs: mergingFiles(memFs),
+          assetProvider: stubAssetProvider(),
+          logger: new CapturingLogger(),
+        },
         // force:true mirrors deps.ts wiring for every *:flat target
         { target: TOOL.copilot, mode: "flat", outDir: builtDir, force: true }
       );

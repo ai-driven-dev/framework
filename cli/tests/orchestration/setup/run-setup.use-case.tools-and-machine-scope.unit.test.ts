@@ -102,6 +102,21 @@ describe("setup --scope user", () => {
     });
   });
 
+  it("tells the AI tools before the machine-wide install runs", async () => {
+    const userManifestRepo = new InMemoryManifestRepository();
+    const { useCase } = await buildUseCase(undefined, undefined, undefined, { userManifestRepo });
+    const told: unknown[] = [];
+
+    await useCase.execute(
+      remoteFlow({ aiTools: [SYNTHETIC_TOOL], scope: "user" }),
+      async (tools) => {
+        told.push([tools, userManifestRepo.getCurrent()]);
+      }
+    );
+
+    expect(told).toEqual([[[SYNTHETIC_TOOL], null]]);
+  });
+
   it("reports a repeat run as up-to-date", async () => {
     const userManifestRepo = new InMemoryManifestRepository(Manifest.create());
     const { useCase } = await buildUseCase(undefined, undefined, undefined, { userManifestRepo });

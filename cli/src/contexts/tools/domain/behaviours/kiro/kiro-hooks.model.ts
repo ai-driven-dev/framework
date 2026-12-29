@@ -11,6 +11,7 @@ import { asPlainObject } from "../../../../../shared/domain/reading/plain-object
 import type { ProjectHooksFormat } from "../../../contract/tool-vocabulary.js";
 import type { FlatHooksRoute, HookEventMap, HooksRouting } from "../../formats/hooks/descriptor.js";
 import { hostToolNamesMatching, matcherNamesNoToolWarning } from "../../formats/host-tool-names.js";
+import { holdsKeyBesides } from "../../hooks/hooks-file-keys.js";
 import { pluginScriptDir, pluginScriptPath } from "../../hooks/hooks-merge.js";
 import { routeEvents } from "../../hooks/hooks-route.js";
 import { unmappedEventWarning } from "../../hooks/hooks-warnings.js";
@@ -185,7 +186,8 @@ export function kiroHooksFormat(hooks: KiroHooks): ProjectHooksFormat {
             ...(timeout === undefined ? {} : { timeout }),
           },
         })),
-    isEmpty: (content) => hooksOf(content).length === 0,
+    isEmpty: (content) =>
+      hooksOf(content).length === 0 && !holdsKeyBesides(content, ["hooks", "version"]),
     scriptPath: (plugin, relativePath) => pluginScriptPath(scripts, plugin, relativePath),
     scriptDir: (plugin) => pluginScriptDir(scripts, plugin),
   };

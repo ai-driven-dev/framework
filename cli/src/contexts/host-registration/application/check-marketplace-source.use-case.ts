@@ -38,13 +38,20 @@ export async function resolvedLocalMarketplaceSource(
   fs: FileReader,
   source: NativeMarketplaceSource
 ): Promise<string | undefined> {
-  if (source.kind === "registry") return resolvedOrSelf(fs, source.source);
-  if (source.sourceType !== "local") return undefined;
-  const [path, root] = await Promise.all([
-    resolvedOrSelf(fs, source.source),
-    resolvedOrSelf(fs, source.root),
-  ]);
-  return path === root ? path : undefined;
+  switch (source.kind) {
+    case "registry":
+      return resolvedOrSelf(fs, source.source);
+    case "git":
+      return undefined;
+    case "effective-list": {
+      if (source.sourceType !== "local") return undefined;
+      const [path, root] = await Promise.all([
+        resolvedOrSelf(fs, source.source),
+        resolvedOrSelf(fs, source.root),
+      ]);
+      return path === root ? path : undefined;
+    }
+  }
 }
 
 /** Paths go through `fs.realpath`: parsers compare spelling, and `/var` is `/private/var`. */

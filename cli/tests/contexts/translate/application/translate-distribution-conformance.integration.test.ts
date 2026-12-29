@@ -4,6 +4,7 @@ import type { AiToolProfile } from "../../../../src/contexts/tools/contract/tool
 import { parseFrontmatter } from "../../../../src/shared/domain/markdown.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { nativeOf } from "../../../shared/testing/native-plugin-answers.builder.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../../../shared/testing/seed-from-directory.builder.js";
@@ -70,7 +71,14 @@ async function writtenByA(tree: InMemoryFileAdapter, tool: AiToolProfile, native
   const contract = tool.buildContract(mode);
   if (contract === null) throw new Error(`no ${mode} contract for ${tool.toolId}`);
   await fs.createDirectory(OUT);
-  const build = buildTree(fs, validator, assets, new CapturingLogger(), contract, mode);
+  const build = buildTree(
+    mergingFiles(fs),
+    validator,
+    assets,
+    new CapturingLogger(),
+    contract,
+    mode
+  );
   await build.execute({ sourceDir: SOURCE, outDir: OUT, target: tool.toolId, mode });
   return new Map(fs.listUnder(OUT).map((p) => [p.replaceAll("\\", "/"), fileAt(fs, p)]));
 }
@@ -223,9 +231,11 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
   const COMMAND = join(SOURCE, "plugins", "aidd-dev", "commands", "04_code", "implement.md");
   const carriers = registeredTools()
     .idsInCanonicalOrder("ai")
-    .filter(
-      (id) => registeredTools().aiProfile(id).buildContract("flat")?.artifacts.commands?.supported
-    );
+    .filter((id) => {
+      const tool = registeredTools().aiProfile(id);
+      // Path B only installs flat for a tool that has no native plugin directory.
+      return tool.plugins()?.kind === "flat" && tool.buildContract("flat")?.artifacts.commands;
+    });
   let tree: InMemoryFileAdapter;
   beforeAll(async () => {
     tree = new InMemoryFileAdapter();
@@ -243,10 +253,14 @@ describe("path B writes the commands of a plugin as path A does, for a tool whos
   it.each(carriers)("%s", async (id) => {
     const tool = registeredTools().aiProfile(id);
     const written = await writtenByA(tree, tool, false);
+    const placed = tool.flatInstallPath("commands", "aidd-dev", "implement.md");
 
-    const result = await compareTool(tree, tool, false);
+    const installed = translator
+      .translate(distributionOf(tree, "aidd-dev"), tool)
+      .find((file) => file.relativePath === placed);
+    const [, built] = [...written].find(([path]) => path.endsWith(`/${placed}`)) ?? [];
 
-    expect([...written.keys()].some((path) => path.includes("/commands/aidd-dev/"))).toBe(true);
-    expect(result.unexplained).toEqual([]);
+    expect(installed?.content).toBeDefined();
+    expect(built).toBe(installed?.content);
   });
 });

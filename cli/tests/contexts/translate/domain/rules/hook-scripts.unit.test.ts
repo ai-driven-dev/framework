@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { PLUGIN_HOOKS_RELATIVE } from "../../../../../src/contexts/translate/domain/canon-format.js";
 import {
   hookScripts,
   projectHooks,
   withoutHooks,
 } from "../../../../../src/contexts/translate/domain/rules/hook-scripts.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../../src/shared/domain/plugin/canon-paths.js";
 import { PluginDistribution } from "../../../../../src/shared/domain/plugin/plugin-distribution.js";
 import { parsePluginName } from "../../../../../src/shared/domain/plugin/plugin-name.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";

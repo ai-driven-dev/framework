@@ -3,6 +3,7 @@ import type { Manifest } from "../../../../src/contexts/installation/domain/mani
 import type { AiToolId } from "../../../../src/shared/domain/tool.js";
 import type { buildInstallationDeps } from "../../../shared/testing/installation-deps.builder.js";
 import { loadDistributionOf } from "../../../shared/testing/load-distribution.builder.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../../../shared/testing/registered-tools.builder.js";
 import { OverwritePrompter } from "../../../shared/testing/scripted-prompter.fake.js";
 import { seedFromDirectory } from "../../../shared/testing/seed-from-directory.builder.js";
@@ -64,6 +65,7 @@ export function makeRestoreUseCase(
 ) {
   return restoreOf({
     ...deps,
+    fs: mergingFiles(deps.fs),
     prompter,
     plugins: restoreAllPluginsOf({
       ...deps,

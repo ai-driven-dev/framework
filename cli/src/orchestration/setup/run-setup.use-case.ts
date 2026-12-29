@@ -1,3 +1,4 @@
+import type { ToolsChosen } from "../agent-models/install-with-agent-models.use-case.js";
 import { UserScopeUnavailableError } from "../orchestration.error.js";
 import type { SyncSettings } from "../sync/settings/sync-settings.use-case.js";
 import type { SetupResult } from "./setup-flow.js";
@@ -17,10 +18,18 @@ export class RunSetup {
     private readonly machineScope: Pick<SetupMachineScope, "execute"> | undefined
   ) {}
 
-  async execute(flow: SetupFlow): Promise<SetupResult> {
-    if (flow.scope === "user") return this.runMachineScope(flow);
+  /** `toolsChosen` hears the AI tools before any is installed. */
+  async execute(flow: SetupFlow, toolsChosen?: ToolsChosen): Promise<SetupResult> {
+    if (flow.scope === "user") {
+      await toolsChosen?.(flow.aiTools);
+      return this.runMachineScope(flow);
+    }
     const { context, isNew, claimSource } = await this.prepare.execute(flow);
-    const install = await this.installTools.execute({ flow, context });
+    const install = await this.installTools.execute({
+      flow,
+      context,
+      ...(toolsChosen === undefined ? {} : { toolsChosen }),
+    });
     if (flow.registerDefaultMarketplace) await this.promptPlugins(flow);
     await claimSource?.();
     const activation = await this.syncSettings.execute({ projectRoot: flow.projectRoot });

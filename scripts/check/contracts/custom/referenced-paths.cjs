@@ -122,7 +122,7 @@ function deadCliReferences(root) {
 }
 
 module.exports = (ctx) =>
-  [...deadReferences(ctx.root), ...deadCliReferences(ctx.root)].map(({ file, line, target }) => ({ file: path.relative(ctx.root, file).split(path.sep).join("/"), line, offending: target, fix: `${target} names nothing on disk` }));
+  [...deadReferences(ctx.root), ...deadCliReferences(ctx.root)].map(({ file, line, target }) => ({ file: path.relative(ctx.root, file).split(path.sep).join("/"), line, offending: target, values: { target } }));
 module.exports.referencedPaths = referencedPaths;
 module.exports.topLevelEntries = topLevelEntries;
 module.exports.scannedFiles = scannedFiles;

@@ -24,10 +24,8 @@ export async function withdrawProjectRegistrations(
   const removed: RemovedFromHost[] = [];
   for (const withdrawal of withdrawals) {
     const registrations = recordedRegistrations(withdrawal.registrations);
-    const removedHostNames = await withdrawProjectTool(deps, { withdrawal, registrations }, facts);
-    if (removedHostNames !== undefined) {
-      removed.push({ withdrawal, registrations, removedHostNames });
-    }
+    const fates = await withdrawProjectTool(deps, { withdrawal, registrations }, facts);
+    if (fates !== undefined) removed.push({ withdrawal, registrations, ...fates });
   }
   return removed;
 }
@@ -36,7 +34,7 @@ async function withdrawProjectTool(
   deps: WithdrawalDeps,
   { withdrawal, registrations }: Pick<ProjectToolRun, "withdrawal" | "registrations">,
   facts: ProjectCleanFacts
-): Promise<ReadonlySet<string> | undefined> {
+): Promise<Pick<RemovedFromHost, "removedHostNames" | "keptHostNames"> | undefined> {
   const { binary } = registrations;
   const activator = deps.ports.reachableActivator(binary);
   if (activator === undefined) {
@@ -52,18 +50,24 @@ async function withdrawProjectTool(
     await uninstallProjectRef(run, ref);
   }
   const removedHostNames = new Set<string>();
+  const keptHostNames = new Set<string>();
   for (const { alias, hostName } of registrations.marketplaces) {
-    if (await removeProjectMarketplace(run, alias, hostName)) removedHostNames.add(hostName);
+    const fate = await removeProjectMarketplace(run, alias, hostName);
+    if (fate === "removed") removedHostNames.add(hostName);
+    if (fate === "kept") keptHostNames.add(hostName);
   }
-  return removedHostNames;
+  return { removedHostNames, keptHostNames };
 }
+
+/** What became of one marketplace; only `kept` has already told the user why it stays. */
+type MarketplaceFate = "removed" | "kept" | "left";
 
 // `alias` resolves this project's registry entry; `hostName` is what reaches the host's CLI.
 async function removeProjectMarketplace(
   run: ProjectToolRun,
   alias: string,
   hostName: string
-): Promise<boolean> {
+): Promise<MarketplaceFate> {
   const { deps, activator, withdrawal, registrations, facts } = run;
   const { binary } = registrations;
   const scope = facts.marketplaceScopes.get(alias);
@@ -71,7 +75,7 @@ async function removeProjectMarketplace(
     deps.logger.warn(
       `${binary}: '${alias}' is no longer a registered marketplace here, so its scope cannot be resolved — its ${binary} registration was left in place.`
     );
-    return false;
+    return "left";
   }
   if (scope === "user") {
     // Machine-scope: one project's `clean` must never unregister it, nor drop its cache.
@@ -84,16 +88,17 @@ async function removeProjectMarketplace(
       ...survival,
       text: `${binary}: '${hostName}' is shared by every project on this machine — left registered. ${survival.text}`,
     });
-    return false;
+    return "kept";
   }
   return facts.exclusive(async () => {
-    if (await heldByMachine(run, alias, hostName)) return false;
-    if (await holdsPersonalRef(run, hostName)) return false;
-    return callHost(
+    if (await heldByMachine(run, alias, hostName)) return "kept";
+    if (await holdsPersonalRef(run, hostName)) return "left";
+    const removed = await callHost(
       deps,
       () => activator.removeMarketplace(hostName, scope),
       `${binary} marketplace remove '${hostName}'`
     );
+    return removed ? "removed" : "left";
   });
 }
 

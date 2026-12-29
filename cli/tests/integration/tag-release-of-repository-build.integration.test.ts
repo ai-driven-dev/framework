@@ -10,6 +10,7 @@ import { InMemoryCatalogRemote } from "../contexts/distribution/testing/catalog-
 import { buildTree } from "../contexts/translate/testing/build-tree.builder.js";
 import { CapturingLogger } from "../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../shared/testing/registered-tools.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
 import { seedFromDirectory } from "../shared/testing/seed-from-directory.builder.js";
@@ -42,7 +43,7 @@ describe("when the build of this repository is tagged as a release", () => {
     const contract = profile.buildContract("marketplace");
     if (contract === null) throw new Error(`no marketplace contract for ${target}`);
     await buildTree(
-      fs,
+      mergingFiles(fs),
       new AjvSchemaValidatorAdapter(),
       new BundledAssetProviderAdapter(tools),
       new CapturingLogger(),

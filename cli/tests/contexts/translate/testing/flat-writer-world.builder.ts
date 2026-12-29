@@ -12,6 +12,7 @@ import { parsePluginName } from "../../../../src/shared/domain/plugin/plugin-nam
 import type { AssetProvider } from "../../../../src/shared/ports/asset-provider.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import type { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { aDiskSink } from "./disk-sink.builder.js";
 
 export function makeValidator(fail = false): JsonSchemaValidator {
@@ -28,6 +29,7 @@ export function makeAssetProvider(): AssetProvider {
       if (fileName === "opencode-events.js") {
         return "export async function setupOpencodeEvents() {}";
       }
+      if (fileName === "aidd-bridge.js") return "export function pluginBridge() {}";
       if (fileName === "opencode.json") {
         return {
           $schema: "https://opencode.ai/config.json",
@@ -79,7 +81,12 @@ export function stubContract(over: Partial<ToolBuildContract> = {}): ToolBuildCo
 }
 
 export function stubSink(memFs: InMemoryFileAdapter, logger?: CapturingLogger) {
-  return aDiskSink(memFs, makeValidator(), makeAssetProvider(), logger ?? new CapturingLogger());
+  return aDiskSink(
+    mergingFiles(memFs),
+    makeValidator(),
+    makeAssetProvider(),
+    logger ?? new CapturingLogger()
+  );
 }
 
 export function stubTarget(contract: ToolBuildContract, force = false) {

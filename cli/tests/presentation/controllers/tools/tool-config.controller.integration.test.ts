@@ -60,21 +60,21 @@ describe("framework update of an installed tool nothing edited", () => {
   });
 });
 
-describe("framework update of an installed editor tool whose tracked file was edited", () => {
+describe("framework update of an installed tool whose file aidd owns whole was edited", () => {
   beforeEach(async () => {
-    await aidd(["framework", "install", "--tool", "vscode"]);
-    await editFirstTrackedFile("vscode");
+    await aidd(["framework", "install", "--tool", "opencode"]);
+    await editFirstTrackedFile("opencode");
   });
 
   it("exits 1 and asks for --force when there is no terminal to ask in", async () => {
-    const { exitCode, stderr } = await aidd(["framework", "update", "--tool", "vscode"]);
+    const { exitCode, stderr } = await aidd(["framework", "update", "--tool", "opencode"]);
 
     expect(exitCode).toBe(1);
     expect(stderr.toLowerCase()).toMatch(/force|non-interactive/);
   });
 
   it("exits 0 with --force", async () => {
-    const { exitCode } = await aidd(["framework", "update", "--tool", "vscode", "--force"]);
+    const { exitCode } = await aidd(["framework", "update", "--tool", "opencode", "--force"]);
 
     expect(exitCode).toBe(0);
   });

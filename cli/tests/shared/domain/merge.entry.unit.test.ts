@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FileHash } from "../../../src/shared/domain/file-hash.js";
 import {
+  entriesAiddWrote,
   extractMergeEntries,
   hashJsonEntries,
-  removeEntriesFromJson,
 } from "../../../src/shared/domain/merge.js";
 
 describe("extracting the entries of a merge file", () => {
@@ -104,49 +104,106 @@ describe("extracting the entries of a merge file", () => {
   });
 });
 
-describe("removing entries from a JSON file", () => {
-  it("removes keys from a nested section", () => {
-    const json = JSON.stringify({
-      mcpServers: { playwright: { cmd: "npx" }, github: { cmd: "gh" } },
-    });
-    const result = JSON.parse(removeEntriesFromJson(json, "mcpServers", ["playwright"]));
-    expect(result.mcpServers).toEqual({ github: { cmd: "gh" } });
+describe("extracting the entries a bundle provides", () => {
+  const at = { sectionKey: null, path: "f.json", strategy: "user-prime" as const };
+
+  it("leaves out a key the bundle does not provide", () => {
+    const merged = JSON.stringify({ shipped: 1, mine: 2 });
+
+    const entries = entriesAiddWrote(
+      { merged: merged, shipped: '{"shipped":1}', before: null, earlier: {} },
+      at
+    );
+
+    expect(Object.keys(entries)).toEqual(["shipped"]);
   });
 
-  it("removes keys from root when sectionKey is null", () => {
-    const json = JSON.stringify({ playwright: { cmd: "npx" }, github: { cmd: "gh" } });
-    const result = JSON.parse(removeEntriesFromJson(json, null, ["playwright"]));
-    expect(result).toEqual({ github: { cmd: "gh" } });
+  it("records a bundled key only while it holds what was shipped, nested keys included", () => {
+    const shipped = '{"permissions":{"deny":["a"]},"model":"x"}';
+    const merged = JSON.stringify({ permissions: { deny: ["a"], allow: ["mine"] }, model: "x" });
+
+    const entries = entriesAiddWrote(
+      { merged: merged, shipped: shipped, before: null, earlier: {} },
+      at
+    );
+
+    expect(entries).toStrictEqual({ model: FileHash.of('"x"') });
   });
 
-  it("drops a section entirely once emptied, even alongside unrelated top-level keys", () => {
-    const json = JSON.stringify({
-      permissions: { allow: ["Bash(ls:*)"] },
-      env: { CLAUDE_CODE_ENABLE_TELEMETRY: "1" },
-    });
-    const result = JSON.parse(removeEntriesFromJson(json, "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"]));
-    expect(result).toEqual({ permissions: { allow: ["Bash(ls:*)"] } });
-    expect("env" in result).toBe(false);
+  it("leaves out a bundled key the merged file does not hold", () => {
+    const entries = entriesAiddWrote(
+      { merged: '{"mine":2}', shipped: '{"shipped":1}', before: null, earlier: {} },
+      at
+    );
+
+    expect(entries).toEqual({});
   });
 
-  it("keeps a section that still has entries after removal, alongside unrelated keys", () => {
-    const json = JSON.stringify({
-      permissions: { allow: ["Bash(ls:*)"] },
-      env: { CLAUDE_CODE_ENABLE_TELEMETRY: "1", MY_OWN_VAR: "keep-me" },
-    });
-    const result = JSON.parse(removeEntriesFromJson(json, "env", ["CLAUDE_CODE_ENABLE_TELEMETRY"]));
-    expect(result).toEqual({
-      permissions: { allow: ["Bash(ls:*)"] },
-      env: { MY_OWN_VAR: "keep-me" },
-    });
+  it("reads inside the section when one is given", () => {
+    const merged = JSON.stringify({ env: { A: "1", MINE: "2" } });
+
+    const entries = entriesAiddWrote(
+      { merged: merged, shipped: '{"env":{"A":"1"}}', before: null, earlier: {} },
+      {
+        sectionKey: "env",
+        path: "f.json",
+        strategy: "user-prime",
+      }
+    );
+
+    expect(Object.keys(entries)).toEqual(["A"]);
+  });
+});
+
+describe("recording a file the person already had", () => {
+  const at = { sectionKey: null, path: "f.json", strategy: "user-prime" as const };
+
+  it("leaves out a key the person had before the merge, even one equal to the shipped value", () => {
+    const theirs = '{"shipped":1,"other":2}';
+
+    const entries = entriesAiddWrote(
+      { merged: theirs, shipped: '{"shipped":1,"added":3}', before: theirs, earlier: {} },
+      at
+    );
+
+    expect(Object.keys(entries)).toStrictEqual([]);
   });
 
-  it("writes back a root or a section that is not an object, since none of our keys are in it", () => {
-    expect(JSON.parse(removeEntriesFromJson('["user"]', null, ["playwright"]))).toEqual(["user"]);
-    const section = JSON.stringify({ mcpServers: ["user"] });
-    expect(JSON.parse(removeEntriesFromJson(section, "mcpServers", ["playwright"]))).toEqual({
-      mcpServers: ["user"],
-    });
+  it("records a key a framework-prime merge wrote over the person's value, aidd's value winning", () => {
+    const entries = entriesAiddWrote(
+      { merged: '{"k":"V2"}', shipped: '{"k":"V2"}', before: '{"k":"P"}', earlier: {} },
+      { ...at, strategy: "framework-prime" }
+    );
+
+    expect(Object.keys(entries)).toStrictEqual(["k"]);
+  });
+
+  it("leaves out a key aidd recorded earlier that the person has since changed", () => {
+    const entries = entriesAiddWrote(
+      {
+        merged: '{"k":"P"}',
+        shipped: '{"k":"P"}',
+        before: '{"k":"P"}',
+        earlier: { k: FileHash.of('"V1"') },
+      },
+      at
+    );
+
+    expect(entries).toStrictEqual({});
+  });
+
+  it("records a key the file lacked before the merge, and one aidd recorded there earlier", () => {
+    const entries = entriesAiddWrote(
+      {
+        merged: '{"moved":1,"added":3}',
+        shipped: '{"moved":1,"added":3}',
+        before: '{"moved":0}',
+        earlier: { moved: FileHash.of("0") },
+      },
+      at
+    );
+
+    expect(Object.keys(entries).sort()).toStrictEqual(["added", "moved"]);
   });
 });
 

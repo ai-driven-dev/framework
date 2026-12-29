@@ -52,6 +52,11 @@ export class InMemoryCatalogRemote implements CatalogRemote {
     });
   }
 
+  async holdsTag(remote: string, tag: string): Promise<boolean> {
+    this.calls.push("holdsTag");
+    return this.refsOf(remote).has(`refs/tags/${tag}`);
+  }
+
   /** The commit a ref points at, or undefined. */
   refCommit(remote: string, ref: string): string | undefined {
     return this.refsOf(remote).get(ref);

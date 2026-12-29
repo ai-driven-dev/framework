@@ -3,6 +3,7 @@ import type { FileHash } from "../../../../shared/domain/file-hash.js";
 import { extractMergeEntries, type MergeFileEntry } from "../../../../shared/domain/merge.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import { driftOf } from "../../domain/drift.js";
+import type { FileMerger } from "../../ports/file-merger.js";
 
 export type FileStatusKind = "modified" | "deleted" | "added";
 
@@ -34,7 +35,7 @@ export async function trackedFileDrift(
 
 /** The merged keys whose value on disk is gone or no longer what the install merged. */
 export async function mergeFileDrift(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   mergeFiles: readonly MergeFileEntry[],
   projectRoot: string
 ): Promise<FileDrift[]> {
@@ -46,13 +47,13 @@ export async function mergeFileDrift(
 }
 
 async function oneMergeFileDrift(
-  fs: FileReader,
+  fs: FileReader & FileMerger,
   mergeFile: MergeFileEntry,
   projectRoot: string
 ): Promise<FileDrift[]> {
   const fullPath = join(projectRoot, mergeFile.relativePath);
   const diskEntries = (await fs.fileExists(fullPath))
-    ? extractMergeEntries(await fs.readFile(fullPath), mergeFile.sectionKey, fullPath)
+    ? extractMergeEntries(await fs.readConfigFile(fullPath), mergeFile.sectionKey, fullPath)
     : {};
   return Object.entries(mergeFile.entries).flatMap(([key, manifestHash]) =>
     driftFor(

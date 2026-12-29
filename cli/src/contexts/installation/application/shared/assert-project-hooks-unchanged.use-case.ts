@@ -1,7 +1,6 @@
 import { join } from "node:path";
-import { errorMessage } from "../../../../shared/domain/describe-error.js";
 import { FileHash } from "../../../../shared/domain/file-hash.js";
-import { tryParseJson, whenAbsent } from "../../../../shared/domain/reading/json-file.js";
+import { parseJsonOrRefuse, whenAbsent } from "../../../../shared/domain/reading/json-file.js";
 import type { FileReader } from "../../../../shared/ports/file-reader.js";
 import type { ProjectHooksFormat } from "../../../tools/contract/tool-vocabulary.js";
 import { ProjectHooksEditedError } from "../../contract/installation.error.js";
@@ -44,7 +43,7 @@ export class AssertProjectHooksUnchanged {
     const hooksPath = join(projectRoot, delivery.relativePath);
     await this.withinRoot.execute(projectRoot, hooksPath);
     const existing = await readExistingJson(this.fs, hooksPath);
-    if (existing !== null) assertParsableJson(existing, delivery.relativePath);
+    if (existing !== null) parseJsonOrRefuse(existing, hooksPath);
     const scriptDir = join(projectRoot, format.scriptDir(pluginName));
     await this.withinRoot.execute(projectRoot, scriptDir);
     const currentEntries =
@@ -126,15 +125,6 @@ async function assertScriptDigest(
       `${toolName} hook script '${relativePath}' was edited after install; detach refused.`
     );
   }
-}
-
-/** Merging into a file AIDD cannot parse would mean guessing what it holds. */
-function assertParsableJson(content: string, relativePath: string): void {
-  const parsed = tryParseJson(content);
-  if (!parsed.ok)
-    throw new Error(
-      `${relativePath} is not valid JSON (${errorMessage(parsed.error)}); left untouched.`
-    );
 }
 
 async function readExistingJson(fs: FileReader, path: string): Promise<string | null> {

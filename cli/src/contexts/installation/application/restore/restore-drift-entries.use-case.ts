@@ -1,4 +1,4 @@
-import { InputRequiredError } from "../../../../shared/domain/shared.error.js";
+import { changedFileNeedsForce } from "../../../../shared/domain/shared.error.js";
 
 /** Keep or restore one drifted file: whoever owns the conversation with the person answers. */
 export interface ConflictResolver {
@@ -11,6 +11,8 @@ export interface ConflictResolver {
 export interface DriftDescriptor {
   relativePath: string;
   reason: "deleted" | "modified";
+  /** False where restoring keeps what the person changed, so there is nothing to ask. */
+  overwrites?: boolean;
 }
 
 /** `unrestorable` entries stay tracked as drifted, but the distribution has nothing to restore. */
@@ -58,14 +60,12 @@ export class RestoreDriftEntries {
 
   /** Throws InputRequiredError when a modified file meets a non-interactive run without force. */
   private async keeps(
-    { relativePath, reason }: DriftDescriptor,
+    { relativePath, reason, overwrites }: DriftDescriptor,
     { force, interactive }: { force: boolean; interactive: boolean }
   ): Promise<boolean> {
-    if (reason !== "modified" || force) return false;
+    if (reason !== "modified" || force || overwrites === false) return false;
     if (!interactive) {
-      throw new InputRequiredError(
-        `Use --force to overwrite modified files in non-interactive mode.`
-      );
+      throw changedFileNeedsForce(relativePath);
     }
     return (await this.conflicts.resolveConflict(relativePath, reason)) === "keep";
   }

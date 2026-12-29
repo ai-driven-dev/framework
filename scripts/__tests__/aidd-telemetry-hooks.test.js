@@ -12,7 +12,9 @@ const test = require("node:test");
 const HOOKS = path.resolve(__dirname, "../../plugins/aidd-telemetry/hooks");
 const TASK = path.join(HOOKS, "task.cjs");
 const LEDGER = path.join(HOOKS, "ledger.cjs");
-const CODEX_HOST = path.resolve(__dirname, "../../cli/assets/hooks-runtime/host-codex.cjs");
+const RUNTIME = path.resolve(__dirname, "../../cli/assets/hooks-runtime");
+const CODEX_HOST = path.join(RUNTIME, "host-codex.cjs");
+const PAYLOADS = path.join(__dirname, "fixtures", "hook-payloads");
 const FIXTURE = path.join(__dirname, "fixtures", "telemetry-bindings");
 const cases = JSON.parse(fs.readFileSync(path.join(FIXTURE, "cases.json"), "utf8"));
 const expected = JSON.parse(fs.readFileSync(path.join(FIXTURE, "expected.json"), "utf8"));
@@ -21,8 +23,6 @@ const { telemetryDir } = require(path.join(HOOKS, "lib/telemetry-dir.cjs"));
 const { decideConsent, identityFromStat, parseConsentLog, tokenOfKey } = require(path.join(HOOKS, "lib/consent.cjs"));
 const { branchDeclaration, branchRoleOf, parseBranchConfig } = require(path.join(HOOKS, "lib/git.cjs"));
 const { cmdLine } = require(path.join(HOOKS, "lib/aidd.cjs"));
-const { isClaudePayload } = require(path.join(HOOKS, "lib/claude-only.cjs"));
-const { hookTool } = require(path.join(HOOKS, "lib/tool.cjs"));
 
 const WINDOWS = process.platform === "win32";
 const SESSION = "00000000-0000-4000-8000-0000000000aa";
@@ -299,17 +299,6 @@ test("parseBranchConfig cuts the known suffix off a dotted branch name", () => {
 
 // ---------------------------------------------------------------- the guards, end to end
 
-test("hook tool: every fixture case is Claude Code's, Codex's or neither, as expected", () => {
-  for (const [name, c] of Object.entries(cases.hookTool)) {
-    const env = c.env_session_id === null ? {} : { CLAUDE_CODE_SESSION_ID: c.env_session_id };
-    const payload = { session_id: c.payload_session_id, transcript_path: c.transcript_path };
-    for (const key of Object.keys(payload)) if (payload[key] === null) delete payload[key];
-    assert.equal(hookTool(payload, env), expected.hookTool[name], name);
-    // Claude Code's own guard is unchanged, and refuses every case that is not Claude Code's.
-    assert.equal(isClaudePayload(payload, env), expected.hookTool[name] === "claude", name);
-  }
-});
-
 // ---------------------------------------------------------------- Codex
 
 const CODEX_SESSION = "00000000-0000-4000-8000-0000000000dd";
@@ -393,15 +382,47 @@ test("remind: startup, resume and clear remind, a compaction does not", () => {
   withBox({}, (box) => assertPasses(remind(box, { payload: box.payload({ source: "compact" }) })));
 });
 
-test("remind: every fixture case that is Claude Code's or Codex's reminds, the others print nothing", () => {
-  for (const name of Object.keys(cases.hookTool)) {
-    const c = cases.hookTool[name];
+/** The hooks folder with `adapter` as `lib/host.cjs`, as the CLI builds it for that host. */
+function hooksFor(box, adapter) {
+  const dir = path.join(box.root, `hooks-${adapter}`);
+  fs.cpSync(HOOKS, dir, { recursive: true });
+  fs.copyFileSync(path.join(RUNTIME, adapter), path.join(dir, "lib", "host.cjs"));
+  return dir;
+}
+
+/** A host's captured SessionStart, run in the sandbox's repository. */
+function capturedStart(box, file) {
+  const { payload } = JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples[0];
+  return JSON.parse(JSON.stringify(payload).replaceAll("/Users/user/project", JSON.stringify(box.repo).slice(1, -1)));
+}
+
+// The host is the adapter's: Claude Code's and Codex's hooks remind, any other host's never.
+const STARTS = [
+  ["host-claude.cjs", "claude-SessionStart.json", true],
+  ["host-codex.cjs", "codex-SessionStart.json", true],
+  ["host-copilot.cjs", "copilot-SessionStart.json", false],
+  ["host-cursor.cjs", "cursor-sessionStart.json", false],
+  ["host-kiro.cjs", "kiro-SessionStart.json", false],
+  ["host-kimi.cjs", "kimi-SessionStart.json", false],
+];
+
+test("remind: Claude Code's and Codex's adapters remind, every other host's prints nothing", () => {
+  for (const [adapter, file, asked] of STARTS) {
     withBox({}, (box) => {
-      const env = box.env(c.env_session_id === null ? { CLAUDE_CODE_SESSION_ID: undefined } : { CLAUDE_CODE_SESSION_ID: c.env_session_id });
-      const payload = box.payload({ session_id: c.payload_session_id ?? undefined, transcript_path: c.transcript_path ?? undefined });
-      assert.equal(reminds(remind(box, { payload, env })), expected.hookTool[name] !== null, name);
+      const payload = capturedStart(box, file);
+      const env = box.env({ CLAUDE_CODE_SESSION_ID: payload.session_id });
+      const result = run(path.join(hooksFor(box, adapter), "task.cjs"), box, { payload, env, args: ["remind"] });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stdout.includes("aidd telemetry task"), asked, `${adapter}: ${result.stdout}`);
     });
   }
+});
+
+test("remind: a Claude Code hook in a process Claude Code did not start for that session prints nothing", () => {
+  for (const variable of [undefined, "", OTHER]) {
+    withBox({}, (box) => assertPasses(remind(box, { env: box.env({ CLAUDE_CODE_SESSION_ID: variable }) })));
+  }
+  withBox({}, (box) => assertPasses(remind(box, { payload: box.payload({ session_id: undefined }) })));
 });
 
 test("remind: a Copilot shaped payload prints nothing and runs nothing", () => {

@@ -18,6 +18,7 @@ import type { AssetProvider } from "../../../src/shared/ports/asset-provider.js"
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { registeredAiProfile } from "../../shared/testing/catalog-of.builder.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { present } from "../../shared/testing/present.builder.js";
 import { deliverProjectHooks } from "../../shared/testing/project-hooks-delivery.builder.js";
 import { projectIntegrationOver } from "../../shared/testing/project-integration.builder.js";
@@ -75,7 +76,7 @@ async function flatMerge(
     fs,
     schemaCheck: { validate() {} },
     logger,
-    flat: new FlatWriter(fs, unused, logger),
+    flat: new FlatWriter(mergingFiles(fs), unused, logger),
     canon: { format: TOOL.claude, platform: process.platform },
   });
   await sink.writePlugin(

@@ -99,13 +99,12 @@ type FlatHooksFile = NonNullable<
 export function mergeFlatHooks(
   { file, contract }: { file: FlatHooksFile; contract: ToolBuildContract },
   existing: string | null,
-  shipped: Pick<ShippedHooks, "json" | "plugin"> & { readonly carriesRelease: boolean }
+  shipped: Pick<ShippedHooks, "json" | "plugin">
 ): { content: string; warnings: readonly string[] } {
-  const { json, plugin, carriesRelease } = shipped;
+  const { json, plugin } = shipped;
   return file.merge(existing, {
     json,
     plugin,
-    carriesRelease,
     locate: (pluginPath) => `./${flatCommandPath(contract, pluginPath, plugin)}`,
   });
 }

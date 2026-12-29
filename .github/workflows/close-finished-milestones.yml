@@ -22,6 +22,7 @@ jobs:
   close-finished-milestones:
     name: Close milestones with no open issues
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Close finished milestones
         env:

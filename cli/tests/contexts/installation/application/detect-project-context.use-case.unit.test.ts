@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DetectProjectContext } from "../../../../src/contexts/installation/application/detect-project-context.use-case.js";
+import { JsonParseError } from "../../../../src/shared/domain/shared.error.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
 
 const PROJECT_ROOT = "/proj";
@@ -75,6 +76,17 @@ describe("detecting a project's stack from its files", () => {
     const detector = new DetectProjectContext(fs);
     const ctx = await detector.execute({ projectRoot: PROJECT_ROOT });
     expect(ctx.isMonorepo).toBe(false);
+  });
+
+  it("refuses a package.json that is not JSON, naming it", async () => {
+    const fs = new InMemoryFileAdapter({});
+    await fs.writeFile(join(PROJECT_ROOT, "package.json"), "{ not json");
+    const detector = new DetectProjectContext(fs);
+    const failure = await detector
+      .execute({ projectRoot: PROJECT_ROOT })
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(JsonParseError);
+    expect(failure).toMatchObject({ path: join(PROJECT_ROOT, "package.json") });
   });
 
   it("describe returns hyphen-readable summary", async () => {

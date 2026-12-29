@@ -17,6 +17,7 @@ import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js"
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { FakeHostPluginRegistry } from "./fake-host-plugin-registry.fake.js";
 import { projectCleaner } from "./project-cleaner.builder.js";
 import { HOST, hostCacheRoot } from "./synthetic-hosts.builder.js";
@@ -201,7 +202,7 @@ export function buildUseCase(deps: {
         : undefined;
   return projectCleaner({
     tools: deps.tools,
-    fs: deps.fs,
+    fs: mergingFiles(deps.fs),
     manifestRepo,
     logger: deps.logger,
     gitignore: new UpdateGitignore(deps.fs),

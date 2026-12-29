@@ -271,81 +271,26 @@ test("isShellWrite: anything that is not a string is not a write", () => {
 // formatFindings
 
 test("formatFindings: nothing to report prints nothing", () => {
-  assert.equal(formatFindings("aidd-x", { errors: [], reached: [], warnings: [] }), "");
+  assert.equal(formatFindings("aidd-x", { errors: [], warnings: [] }), "");
   assert.equal(formatFindings("aidd-x", {}), "");
 });
 
-test("formatFindings: errors, grouped reached errors and warnings, in the contract's order", () => {
+test("formatFindings: errors, then warnings, in the contract's order", () => {
   const output = formatFindings("aidd-context", {
     errors: [
       { file: "aidd_docs/memory/vcs.md", line: 4, rule: "M3", excerpt: "{{x}}", fix: "fill it or remove it" },
       { file: "aidd_docs/memory/kpi/x.md", rule: "layout", fix: "move it under internal/" },
-    ],
-    reached: [
-      { file: "aidd_docs/ui/a.md", rule: "U1", excerpt: "first", fix: "rename it" },
-      { file: "aidd_docs/ui/b.md", rule: "U1", excerpt: "first", fix: "rename it" },
-      { file: "aidd_docs/ui/c.md", line: 2, rule: "U2", fix: "add a token" },
     ],
     warnings: [{ file: "aidd_docs/memory/cli.md", line: 7, rule: "M5", message: "cell of 36 words", fix: "split it" }],
   });
   assert.equal(
     output,
     [
-      "aidd-context: 5 errors, 1 warning",
+      "aidd-context: 2 errors, 1 warning",
       'aidd_docs/memory/vcs.md:4 M3 "{{x}}" => fill it or remove it',
       "aidd_docs/memory/kpi/x.md layout => move it under internal/",
-      'U1 ×2 in aidd_docs/ui/* "first" => rename it',
-      "aidd_docs/ui/c.md:2 U2 => add a token",
       "aidd_docs/memory/cli.md:7 M5 warning cell of 36 words => split it",
     ].join("\n")
-  );
-});
-
-test("formatFindings: reached errors group by rule, fix and folder, never across one of them", () => {
-  const output = formatFindings("p", {
-    reached: [
-      { file: "d/a.md", rule: "R", fix: "f" },
-      { file: "e/a.md", rule: "R", fix: "f" },
-      { file: "d/b.md", rule: "R", fix: "g" },
-      { file: "d/c.md", rule: "S", fix: "f" },
-      { file: "d/d.md", rule: "R", fix: "f" },
-    ],
-  });
-  assert.equal(output, ["p: 5 errors, 0 warnings", "R ×2 in d/* => f", "e/a.md R => f", "d/b.md R => g", "d/c.md S => f"].join("\n"));
-});
-
-test("formatFindings: a group prints an excerpt only when every member shares it", () => {
-  const mixed = formatFindings("p", {
-    reached: [
-      { file: "ui/a.md", rule: "C1", excerpt: "apps/web/src/ui/Button.tsx", fix: "create it" },
-      { file: "ui/b.md", rule: "C1", excerpt: "apps/web/src/ui/Card.tsx", fix: "create it" },
-    ],
-  });
-  assert.equal(mixed, "p: 2 errors, 0 warnings\nC1 ×2 in ui/* => create it");
-  const partial = formatFindings("p", {
-    reached: [
-      { file: "ui/a.md", rule: "C4", excerpt: "#FF6B3514", fix: "use a token" },
-      { file: "ui/b.md", rule: "C4", fix: "use a token" },
-    ],
-  });
-  assert.equal(partial, "p: 2 errors, 0 warnings\nC4 ×2 in ui/* => use a token");
-  const uniform = formatFindings("p", {
-    reached: [
-      { file: "ui/a.md", rule: "C4", excerpt: "#FF6B3514", fix: "use a token" },
-      { file: "ui/b.md", rule: "C4", excerpt: "#FF6B3514", fix: "use a token" },
-    ],
-  });
-  assert.equal(uniform, 'p: 2 errors, 0 warnings\nC4 ×2 in ui/* "#FF6B3514" => use a token');
-});
-
-test("formatFindings: a group names its single file, or prints in * for root-level files", () => {
-  assert.equal(
-    formatFindings("p", { reached: [{ file: "d/a.md", line: 1, rule: "R", fix: "f" }, { file: "d/a.md", line: 4, rule: "R", fix: "f" }] }),
-    "p: 2 errors, 0 warnings\nR ×2 in d/a.md => f",
-  );
-  assert.equal(
-    formatFindings("p", { reached: [{ file: "a.md", rule: "R", fix: "f" }, { file: "b.md", rule: "R", fix: "f" }] }),
-    "p: 2 errors, 0 warnings\nR ×2 in * => f",
   );
 });
 
@@ -356,22 +301,11 @@ test("formatFindings: an excerpt stays on one line, its backslashes then its quo
   assert.equal(line('C:\\x "y"'), 'a.md R "C:\\\\x \\"y\\"" => f');
 });
 
-test("formatFindings: the group folder uses forward slashes whatever the separator given", () => {
-  const output = formatFindings("p", { reached: [{ file: "d\\x\\a.md", rule: "R", fix: "f" }, { file: "d\\x\\b.md", rule: "R", fix: "f" }] });
-  assert.match(output, /^R ×2 in d\/x\/\* => f$/mu);
-});
-
-test("formatFindings: warnings stop at the cap, ten by default, and the count names them all", () => {
-  const warnings = Array.from({ length: 12 }, (_, index) => ({ file: "a.md", line: index + 1, rule: "W", message: "m", fix: "f" }));
-  const lines = formatFindings("p", { warnings }).split("\n");
-  assert.equal(lines[0], "p: 0 errors, 12 warnings");
-  assert.equal(lines.length, 11);
-  assert.equal(formatFindings("p", { warnings }, { warningsCap: 3 }).split("\n").length, 4);
-});
-
-test("formatFindings: errors are never capped", () => {
+test("formatFindings: neither errors nor warnings are capped", () => {
   const errors = Array.from({ length: 25 }, (_, index) => ({ file: "a.md", line: index + 1, rule: "E", fix: "f" }));
   assert.equal(formatFindings("p", { errors }).split("\n").length, 26);
+  const warnings = errors.map((error) => ({ ...error, message: "m" }));
+  assert.equal(formatFindings("p", { warnings }).split("\n").length, 26);
 });
 
 test("formatFindings: one error and one warning are singular, any other count plural", () => {

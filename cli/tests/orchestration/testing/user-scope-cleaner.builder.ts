@@ -40,6 +40,7 @@ import { RemoveUserScope } from "../../../src/orchestration/clean/remove-user-sc
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 
 /** What a test names; everything else is the empty or in-memory default. */
 export interface UserScopeCleanerParts extends Partial<HostPortMaps> {
@@ -80,7 +81,7 @@ export function userScopeCleanerDeps(parts: UserScopeCleanerParts): CleanUserSco
     userManifestRepo: parts.repo,
     claims: recordsOf(parts.repo),
     purgeMachineState: new PurgeMachineState({ fs, logger, guards }),
-    homeDir,
+    location: { home: homeDir, env: NO_ENVIRONMENT },
     userScopePluginFiles: userScopePluginFilesOf(fs, (plugin, tool, home) =>
       userScopeFilesSafeToDelete({ fs, logger, home }, plugin, tool)
     ),

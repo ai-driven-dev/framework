@@ -1,3 +1,4 @@
+import type { HostLocation } from "../../../tools/contract/home-path.js";
 import type { ToolCatalog } from "../../../tools/contract/tool-catalog.js";
 import type { Manifest } from "../../domain/manifest.js";
 import type { ManifestRepository } from "../../ports/manifest-repository.js";
@@ -9,8 +10,7 @@ import { userPluginsOf } from "./user-plugins-of.js";
 export interface PurgeUserScopeMachineDeps {
   readonly userManifestRepo: ManifestRepository;
   readonly purgeMachineState: MachineStatePurge;
-  /** The one resolver for the OS home directory a user-scope plugin's files sit under. */
-  readonly homeDir: () => string;
+  readonly location: HostLocation;
   readonly userScopePluginFiles: UserScopePluginFileRemoval;
 }
 
@@ -29,7 +29,7 @@ export class PurgeUserScopeMachine {
 
   /** A `..` segment, or a plugin directory turned symlink after install, is left and named. */
   private async purgeUserPluginFiles(manifest: Manifest, projectRoot: string): Promise<void> {
-    const home = this.deps.homeDir();
+    const home = this.deps.location.home();
     for (const { toolId, plugin } of userPluginsOf(manifest, this.tools)) {
       const tool = this.tools.aiProfile(toolId);
       const files = await this.deps.userScopePluginFiles.proven(plugin, tool, home);

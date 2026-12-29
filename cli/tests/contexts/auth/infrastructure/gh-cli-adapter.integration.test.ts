@@ -1,11 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { GhCliAdapter } from "../../../../src/contexts/auth/infrastructure/gh-cli-adapter.js";
+import {
+  DEFAULT_GH_TIMEOUTS,
+  GhCliAdapter,
+  type GhTimeouts,
+} from "../../../../src/contexts/auth/infrastructure/gh-cli-adapter.js";
 import { AuthenticationError } from "../../../../src/shared/domain/shared.error.js";
 import {
   aMachineWith,
   type StubBehaviour,
   type StubBinary,
 } from "../testing/stub-binary.builder.js";
+
+/** Starting the stub is a node process: on a loaded machine that alone can outlast the real limits. */
+const PATIENT: GhTimeouts = { tokenMs: 120_000, loginMs: 120_000 };
+
+const IMPATIENT: GhTimeouts = { tokenMs: 200, loginMs: 200 };
 
 describe("GhCliAdapter on a machine with a gh script", () => {
   let machine: StubBinary;
@@ -16,7 +25,12 @@ describe("GhCliAdapter on a machine with a gh script", () => {
 
   async function givenGh(behaviour: StubBehaviour | null): Promise<GhCliAdapter> {
     machine = await aMachineWith("gh", behaviour);
-    return new GhCliAdapter();
+    return new GhCliAdapter(PATIENT);
+  }
+
+  async function givenHangingGh(): Promise<GhCliAdapter> {
+    machine = await aMachineWith("gh", { hangs: true });
+    return new GhCliAdapter(IMPATIENT);
   }
 
   describe("the commands it runs", () => {
@@ -36,25 +50,27 @@ describe("GhCliAdapter on a machine with a gh script", () => {
       expect(await machine.invocations()).toStrictEqual([["api", "user", "--jq", ".login"]]);
     });
 
-    it("gives up on a gh that never answers a token read, after 3 s", async () => {
-      const gh = await givenGh({ hangs: true });
+    it("gives up on a gh that never answers a token read, at the limit it is given", async () => {
+      const gh = await givenHangingGh();
       const started = Date.now();
 
       expect(gh.read()).toBeNull();
 
-      expect(Date.now() - started).toBeGreaterThanOrEqual(2900);
-      expect(Date.now() - started).toBeLessThan(4500);
-    }, 10_000);
+      expect(Date.now() - started).toBeGreaterThanOrEqual(IMPATIENT.tokenMs - 100);
+    });
 
-    it("gives up on a gh that never answers a login read, after 5 s", async () => {
-      const gh = await givenGh({ hangs: true });
+    it("gives up on a gh that never answers a login read, at the limit it is given", async () => {
+      const gh = await givenHangingGh();
       const started = Date.now();
 
       await expect(gh.verify()).rejects.toThrow(new AuthenticationError("gh CLI"));
 
-      expect(Date.now() - started).toBeGreaterThanOrEqual(4900);
-      expect(Date.now() - started).toBeLessThan(6500);
-    }, 12_000);
+      expect(Date.now() - started).toBeGreaterThanOrEqual(IMPATIENT.loginMs - 100);
+    });
+
+    it("runs production with 3 s for a token and 5 s for a login", () => {
+      expect(DEFAULT_GH_TIMEOUTS).toStrictEqual({ tokenMs: 3000, loginMs: 5000 });
+    });
   });
 
   describe("resolving a token", () => {

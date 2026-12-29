@@ -1,13 +1,18 @@
 import { readFile } from "node:fs/promises";
 import { describeError } from "../../../../shared/domain/describe-error.js";
-import { isErrnoException } from "../../../../shared/domain/reading/json-file.js";
-import type { HostPluginRegistryReading } from "../../domain/reading/plugin-registry-reading.js";
+import { isErrnoException, tryParseJson } from "../../../../shared/domain/reading/json-file.js";
+
+interface Reading {
+  readonly location: string;
+}
 
 /** An absent file is an answer; one that cannot be opened or understood is unreadable. */
-export async function readPluginRegistryFile(
+export async function readPluginRegistryFile<Read extends Reading>(
   path: string,
-  layout: (content: string) => HostPluginRegistryReading | Promise<HostPluginRegistryReading>
-): Promise<HostPluginRegistryReading> {
+  layout: (content: string) => Read | Promise<Read>
+): Promise<
+  Read | (Reading & { readonly absent: true }) | (Reading & { readonly unreadable: string })
+> {
   let content: string;
   try {
     content = await readFile(path, "utf8");
@@ -21,4 +26,16 @@ export async function readPluginRegistryFile(
   } catch (error) {
     return { location: path, unreadable: describeError(error) };
   }
+}
+
+/** A file that is not JSON is unreadable, like any other it cannot understand. */
+export function readPluginRegistryJson<Read extends Reading>(
+  path: string,
+  layout: (root: unknown) => Read | Promise<Read>
+): ReturnType<typeof readPluginRegistryFile<Read>> {
+  return readPluginRegistryFile(path, (content) => {
+    const parsed = tryParseJson(content);
+    if (!parsed.ok) throw parsed.error;
+    return layout(parsed.value);
+  });
 }

@@ -46,6 +46,7 @@ const PRESENCE = {
   hasAgents: true,
   agentsList: ["reviewer.md"],
   skillsList: ["hello"],
+  hasCommands: false,
   hasHooksJson: true,
   hooks: {},
   hasMcpJson: true,

@@ -11,7 +11,7 @@ Each release publishes, with no manual step, the marketplace of every tool whose
 ## Hard constraints
 
 - `aidd marketplace publish` is the only publication route: the release and its rehearsal call it, and hold no publication rule themselves.
-- A tool's catalog is built from the same release sources and the same build as `aidd translate`, with no agent model pinned.
+- A tool's catalog is built from the same release sources and the same build as `aidd translate`, with no agent model pinned. A "with models" variant is an addition beside it: [model variants spec](../../2026_12/2026_12_06_marketplace-model-variants/spec.md).
 - Every hosted catalog is named `aidd-framework`, the name the CLI registers locally: one plugin id per host, whatever the channel.
 - Per tool, an immutable version tag is published first. The stable branch moves only after the tool's own binary installed every plugin from that tag at the expected version.
 - An existing version tag is never moved. An older or equal release never moves a stable branch. A stable branch whose tip carries no release tag is refused.

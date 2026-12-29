@@ -22,16 +22,18 @@ function memoized<T extends object>(build: () => T): () => T {
   return () => (built ??= build());
 }
 
-function foundationOf({ projectRoot, verbose, token, output, tools }: BaseOptions) {
-  const shared = memoized(() => wireBase({ projectRoot, verbose, token, output, tools }));
+function foundationOf(options: BaseOptions) {
+  const shared = memoized(() => wireBase(options));
   const installation = memoized(() => wireInstallation(shared()));
   const update = memoized(() => {
-    const { logger, http, fs, environment, tokenProvider, currentVersion } = shared();
+    const { logger, http, fs, environment, userConfigDir, tokenProvider, currentVersion } =
+      shared();
     return wireUpdate({
       logger,
       http,
       fs,
       environment,
+      userConfigDir,
       tokenProvider,
       version: currentVersion,
     });
@@ -72,7 +74,7 @@ function scenariosOf({ shared, installation, marketplace, plugin }: Foundation) 
   const doctor = memoized(() => wireDoctor(shared(), installation()));
   const clean = memoized(() => wireClean(shared(), installation()));
   const recipes = memoized(() => wireRecipes());
-  const telemetry = memoized(() => wireTelemetry(shared().homedir, shared().prompter));
+  const telemetry = memoized(() => wireTelemetry(shared().location, shared().prompter));
   return { global, setup, agentModels, doctor, clean, recipes, telemetry };
 }
 
@@ -148,7 +150,7 @@ export function createContainer(options: BaseOptions): Container {
 export function containerFactory(tools: BaseOptions["tools"]) {
   return async (
     projectRoot: string,
-    options: Pick<BaseOptions, "verbose" | "token">,
+    options: Pick<BaseOptions, "verbose" | "token" | "catalogSwitch" | "environment">,
     output: BaseOptions["output"]
   ): Promise<Container> => createContainer({ projectRoot, ...options, output, tools });
 }

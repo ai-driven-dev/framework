@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { registeredAiConfig } from "../../../../../shared/testing/catalog-of.builder.js";
 import { nativeOf } from "../../../../../shared/testing/native-plugin-answers.builder.js";
+import { NO_ENVIRONMENT } from "../../../../../shared/testing/no-environment.fake.js";
 import { TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 
 const codex = registeredAiConfig(TOOL.codex);
@@ -24,7 +25,9 @@ describe("codex plugins", () => {
           stateVariables: ["CODEX_HOME"],
         },
       });
-      expect(activation?.pluginRegistryAt("/home/tester")?.layout).toBe("toml-plugin-tables");
+      expect(activation?.pluginRegistryAt("/home/tester", NO_ENVIRONMENT)?.layout).toBe(
+        "toml-plugin-tables"
+      );
       expect(activation?.marketplaceSourcesDeclaration()).toEqual(
         expect.objectContaining({ from: "list-command", layout: "marketplaces-with-source" })
       );
@@ -32,7 +35,7 @@ describe("codex plugins", () => {
 
     it("declares its own plugin cache root, so clean can purge the empty shell codex leaves behind", () => {
       const activation = codex.nativeActivation();
-      expect(activation?.pluginCacheRoot("/home/tester")).toBe(
+      expect(activation?.pluginCacheRoot("/home/tester", NO_ENVIRONMENT)).toBe(
         join("/home/tester", ".codex", "plugins", "cache")
       );
     });

@@ -13,6 +13,7 @@ import { InvalidSourceMarketplaceError } from "../../../shared/domain/shared.err
 import type { FileReader } from "../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../shared/ports/logger.js";
+import type { TierOverrides } from "../../tools/contract/tool-profile.js";
 import type {
   BuildPluginResult,
   FrameworkBuildRequest,
@@ -39,6 +40,7 @@ export interface FrameworkBuildContext {
   readonly force: boolean;
   /** The provider whose models the framework's agents run on; absent, each keeps the IDE's. */
   readonly provider?: string;
+  readonly overrides?: TierOverrides;
 }
 
 export interface BuildNativeTreeDeps {
@@ -145,7 +147,6 @@ export class BuildNativeTree {
 
   /** Whether the tool's build writes the section's files, so leaving it out is no skip. */
   private carries(section: (typeof OUT_OF_SCOPE_PLUGIN_SECTIONS)[number]): boolean {
-    const { contract, mode } = this.deps.layout;
-    return mode === "flat" && contract.artifacts[section]?.supported === true;
+    return this.deps.layout.contract.artifacts[section]?.supported === true;
   }
 }

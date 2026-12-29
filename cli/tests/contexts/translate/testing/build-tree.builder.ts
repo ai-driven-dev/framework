@@ -1,5 +1,6 @@
 import type { FrameworkBuildMode } from "../../../../src/contexts/tools/contract/tool-profile.js";
 import { BuildNativeTree } from "../../../../src/contexts/translate/application/build-native-tree.use-case.js";
+import type { ConfigFiles } from "../../../../src/contexts/translate/ports/config-files.js";
 import type { JsonSchemaValidator } from "../../../../src/contexts/translate/ports/json-schema-validator.js";
 import type { SchemaProvider } from "../../../../src/contexts/translate/ports/schema-provider.js";
 import type { ToolBuildContract } from "../../../../src/shared/domain/materialization/build-contract.js";
@@ -11,7 +12,7 @@ import { aDiskSink } from "./disk-sink.builder.js";
 
 /** One contract in one mode, over in-memory files: the real sink and use case. */
 export function buildTree(
-  fs: FileReader & FileWriter,
+  fs: FileReader & FileWriter & ConfigFiles,
   validator: JsonSchemaValidator,
   assetProvider: AssetProvider,
   logger: Logger,

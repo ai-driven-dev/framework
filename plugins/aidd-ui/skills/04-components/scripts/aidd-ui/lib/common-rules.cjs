@@ -1,9 +1,5 @@
 /** Copied byte for byte into each plugin's `hooks/lib/`, held identical by `hook-rule-copies`. */
 
-const path = require("node:path");
-
-const DEFAULT_WARNINGS_CAP = 10;
-
 // A quoted word (`"rm"`) reads unquoted; any other quoted string is an argument.
 const QUOTED = /'[^']*'|"(?:[^"\\]|\\.)*"/gu;
 const QUOTED_WORD = /^.[\w./-]+.$/u;
@@ -175,48 +171,19 @@ function errorLine(finding) {
   return `${located(finding)} ${finding.rule}${quoted(finding.excerpt)} => ${finding.fix}`;
 }
 
-/** The folder a reached file sits in, project-relative with forward slashes on every OS. */
-function folderOf(file) {
-  return path.posix.dirname(file.replace(/\\/gu, "/"));
-}
-
-/** Reached errors grouped by rule, fix and folder, in the order each group first appears. */
-function reachedLines(reached) {
-  const groups = new Map();
-  for (const finding of reached) {
-    const key = JSON.stringify([finding.rule, finding.fix, folderOf(finding.file)]);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(finding);
-  }
-
-  return [...groups.values()].map((group) => {
-    const [first] = group;
-    if (group.length === 1) return errorLine(first);
-    const folder = folderOf(first.file);
-    // One excerpt stands for the group only when every member has it; any other would mislead.
-    const shared = group.every((finding) => finding.excerpt === first.excerpt) ? first.excerpt : undefined;
-    // A group within one file names it, as an excerpt is printed only when every member shares it.
-    const oneFile = group.every((finding) => finding.file === first.file);
-    const where = oneFile ? first.file.replace(/\\/gu, "/") : `${folder === "." ? "" : `${folder}/`}*`;
-    return `${first.rule} ×${group.length} in ${where}${quoted(shared)} => ${first.fix}`;
-  });
-}
-
 function counted(count, noun) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
-function formatFindings(plugin, findings, options = {}) {
-  const { errors = [], reached = [], warnings = [] } = findings ?? {};
-  const { warningsCap = DEFAULT_WARNINGS_CAP } = options;
-  if (errors.length + reached.length + warnings.length === 0) return "";
+function formatFindings(plugin, findings) {
+  const { errors = [], warnings = [] } = findings ?? {};
+  if (errors.length + warnings.length === 0) return "";
 
   return [
-    `${plugin}: ${counted(errors.length + reached.length, "error")}, ${counted(warnings.length, "warning")}`,
+    `${plugin}: ${counted(errors.length, "error")}, ${counted(warnings.length, "warning")}`,
     ...errors.map(errorLine),
-    ...reachedLines(reached),
-    ...warnings.slice(0, warningsCap).map((finding) => `${located(finding)} ${finding.rule} warning ${finding.message} => ${finding.fix}`),
+    ...warnings.map((finding) => `${located(finding)} ${finding.rule} warning ${finding.message} => ${finding.fix}`),
   ].join("\n");
 }
 
-module.exports = { isShellWrite, formatFindings };
+module.exports = { isShellWrite, formatFindings, located, quoted };

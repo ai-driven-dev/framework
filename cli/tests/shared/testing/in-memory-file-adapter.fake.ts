@@ -1,11 +1,9 @@
 import { join, posix, resolve } from "node:path";
-import type { FileMerger } from "../../../src/contexts/installation/ports/file-merger.js";
 import { FileHash } from "../../../src/shared/domain/file-hash.js";
-import { type MergeStrategy, mergeIntoJsonFile } from "../../../src/shared/domain/merge.js";
 import type { FileReader } from "../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../src/shared/ports/file-writer.js";
 
-export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
+export class InMemoryFileAdapter implements FileReader, FileWriter {
   async isDirectory(path: string): Promise<boolean> {
     return !this.files.has(norm(path)) && this.directories.has(dirKey(path));
   }
@@ -125,10 +123,6 @@ export class InMemoryFileAdapter implements FileReader, FileWriter, FileMerger {
   /** Test-only: declares that `path` is a symlink resolving to `target`. */
   setSymlink(path: string, target: string): void {
     this.symlinks.set(norm(resolve(path)), norm(target));
-  }
-
-  async mergeJsonFile(path: string, content: string, strategy: MergeStrategy): Promise<void> {
-    return mergeIntoJsonFile(this, { path, content, strategy });
   }
 
   async deleteDirectory(dirPath: string): Promise<void> {

@@ -10,19 +10,21 @@ const FAILED_AT = {
 
 type Publication = PublishMarketplacesResult["tools"][number];
 
+const nameOf = ({ tool, variant }: Publication): string =>
+  variant === undefined ? tool : `${tool} (${variant})`;
+
 function failureLine(entry: Extract<Publication, { status: "failed" }>): string {
-  return `${entry.tool}: ${FAILED_AT[entry.reached]}: ${render(entry.error)}`;
+  return `${nameOf(entry)}: ${FAILED_AT[entry.reached]}: ${render(entry.error)}`;
 }
 
 function servedLine(entry: Exclude<Publication, { status: "failed" }>, release: string): string {
-  if (entry.status === "stale")
-    return `${entry.tool}: a newer release is already served, left in place`;
-  if (entry.status === "current")
-    return `${entry.tool}: ${release} was already served, nothing changed`;
-  return `${entry.tool}: ${release} served`;
+  const name = nameOf(entry);
+  if (entry.status === "stale") return `${name}: a newer release is already served, left in place`;
+  if (entry.status === "current") return `${name}: ${release} was already served, nothing changed`;
+  return `${name}: ${release} served`;
 }
 
-/** One line per tool, how far a failed one got, and a summary; the run exits 1 when any failed. */
+/** One line per catalog, how far a failed one got, and a summary; the run exits 1 when any failed. */
 export function printPublication(
   output: Output,
   release: string,
@@ -33,7 +35,7 @@ export function printPublication(
     else output.print(servedLine(entry, release));
   }
   if (failedCount > 0) {
-    output.error(`${failedCount} of ${tools.length} tools were not published.`);
+    output.error(`${failedCount} of ${tools.length} catalogs were not published.`);
     output.exit(1);
   }
   const count = (status: string) => tools.filter((entry) => entry.status === status).length;

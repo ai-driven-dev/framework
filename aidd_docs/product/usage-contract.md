@@ -236,7 +236,7 @@ A branch is declared only when the command declared it on that branch. Both read
 
 | Condition | Test |
 | --- | --- |
-| a tool's own payload | Claude Code: `session_id` = `CLAUDE_CODE_SESSION_ID`, `transcript_path` under a `projects` directory and no Codex session file. Codex: `session_id` set, `transcript_path` a Codex session file (`…/sessions/YYYY/MM/DD/rollout-…`), whatever `CLAUDE_CODE_SESSION_ID` says, since a Codex started inside Claude Code inherits it (`hooks/lib/tool.cjs`, fixture `hookTool`) |
+| a tool's own payload | the hook runs under Claude Code's or Codex's adapter, with a `session_id`. Claude Code's also needs `session_id` = `CLAUDE_CODE_SESSION_ID`, so a Claude Code hook another process runs stays silent; a Codex started inside Claude Code inherits that variable and is measured as Codex (`hooks/lib/context.cjs`) |
 | clone measured | consenting per [Consent](#consent), `AIDD_TELEMETRY` not `0` |
 | work undeclared | working branch, no declaration for the branch |
 

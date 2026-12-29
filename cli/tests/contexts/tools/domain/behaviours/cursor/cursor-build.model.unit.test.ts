@@ -57,6 +57,7 @@ describe("building Cursor's marketplace contract", () => {
         hasAgents: true,
         agentsList: ["planner.md"],
         skillsList: ["01-plan"],
+        hasCommands: false,
         hasHooksJson: true,
         hooks: {},
         hasMcpJson: true,

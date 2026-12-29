@@ -4,6 +4,7 @@ import { RemoveAiddTraces } from "../../../../src/contexts/installation/applicat
 import { RemoveMachineLocalFiles } from "../../../../src/contexts/installation/application/removal/project/remove-machine-local-files.use-case.js";
 import { RemoveProjectFiles } from "../../../../src/contexts/installation/application/removal/project/remove-project-files.use-case.js";
 import type { UpdateGitignore } from "../../../../src/contexts/installation/application/update-gitignore.use-case.js";
+import type { FileMerger } from "../../../../src/contexts/installation/ports/file-merger.js";
 import type { ManifestRepository } from "../../../../src/contexts/installation/ports/manifest-repository.js";
 import type { FileReader } from "../../../../src/shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../src/shared/ports/file-writer.js";
@@ -11,7 +12,7 @@ import type { Logger } from "../../../../src/shared/ports/logger.js";
 import { projectIntegrationOver } from "../../../shared/testing/project-integration.builder.js";
 
 export interface RemoveProjectFilesParts {
-  fs: FileReader & FileWriter;
+  fs: FileReader & FileWriter & FileMerger;
   manifestRepo: ManifestRepository;
   logger: Logger;
   updateGitignore: UpdateGitignore;
@@ -28,7 +29,7 @@ export function removeProjectFilesOver(parts: RemoveProjectFilesParts): RemovePr
     machineLocalFiles: new RemoveMachineLocalFiles(
       fs,
       tools,
-      projectIntegrationOver(fs).removeHooks
+      projectIntegrationOver(fs).removeIntegration
     ),
     aiddTraces: new RemoveAiddTraces({ fs, manifestRepo, logger, updateGitignore }, tools),
   });

@@ -7,6 +7,7 @@ import {
 } from "../../../../src/contexts/distribution/contract/framework-source.js";
 import { InitProject } from "../../../../src/contexts/installation/application/init-project.use-case.js";
 import { UpdateGitignore } from "../../../../src/contexts/installation/application/update-gitignore.use-case.js";
+import { InstallWithAgentModels } from "../../../../src/orchestration/agent-models/install-with-agent-models.use-case.js";
 import { RunSetup } from "../../../../src/orchestration/setup/run-setup.use-case.js";
 import type { SetupFlow } from "../../../../src/orchestration/setup/setup-flow.model.js";
 import { InstallSetupTools } from "../../../../src/orchestration/setup/steps/install-setup-tools.use-case.js";
@@ -38,8 +39,12 @@ const detectContext = vi.fn();
 const setupMachineScope = vi.fn();
 const loadManifest = vi.fn();
 const setAgentModel = vi.fn();
+const recordProviders = vi.fn();
+const restoreProviders = vi.fn();
+const chooseAgentModels = vi.fn();
 
 const CATALOG = syntheticMixedCatalog([ACTIVATED_SYNTHETIC_CONFIG]);
+const RECORDED = { chosen: new Map(), before: { saved: "before" }, overridesBefore: {} };
 
 const containerOf = vi.fn(async () => {
   const fs = new InMemoryFileAdapter();
@@ -65,7 +70,14 @@ const containerOf = vi.fn(async () => {
         { execute: setupMachineScope }
       ),
     },
-    agentModels: { setAgentModels: { execute: setAgentModel } },
+    agentModels: {
+      installWithAgentModels: new InstallWithAgentModels({
+        choose: { execute: chooseAgentModels },
+        recordProviders: { execute: recordProviders },
+        restoreProviders: { execute: restoreProviders },
+        setAgentModels: { execute: setAgentModel },
+      }),
+    },
   };
 });
 
@@ -106,6 +118,9 @@ beforeEach(() => {
     changed: [],
     skipped: [],
   });
+  recordProviders.mockResolvedValue(RECORDED);
+  restoreProviders.mockResolvedValue([]);
+  chooseAgentModels.mockResolvedValue(undefined);
   resolveSourceIfNeeded.mockResolvedValue(undefined);
   registerIfPresent.mockResolvedValue(undefined);
   activation.mockResolvedValue({ binaryMissing: [], errors: [], failed: false });
@@ -209,8 +224,27 @@ describe("aidd setup - the flow a scripted run builds", () => {
 const OTHER_PROJECTS = (ide: string, provider: string) =>
   `Other projects follow at their next install; to update the agents they already have, run \`aidd setup --ide ${ide} --provider ${provider}\` there.`;
 
+describe("aidd setup - a catalog switch that loses plugin data", () => {
+  it.each<[string, string[], boolean, string | undefined]>([
+    ["a scripted run with --yes grants it", ["--yes"], false, "yes"],
+    ["any other scripted run refuses it", [], false, undefined],
+    ["a run that can ask asks", [], true, "ask"],
+  ])("%s", async (_case, flags, terminal, catalogSwitch) => {
+    pretendTerminal(terminal);
+    const args = terminal ? flags : ["--ide", SECOND_SYNTHETIC_TOOL, ...flags];
+
+    await run(...args).catch(() => undefined);
+
+    expect(containerOf).toHaveBeenCalledWith(
+      PROJECT_ROOT,
+      { verbose: false, ...(catalogSwitch === undefined ? {} : { catalogSwitch }) },
+      expect.anything()
+    );
+  });
+});
+
 describe("aidd setup - the agents' provider", () => {
-  it("sets the provider and the main session's model only once the install has succeeded", async () => {
+  it("sets the provider and the main session's model for the hosts the flags name", async () => {
     await run("--ide", `${SECOND_SYNTHETIC_TOOL},${SYNTHETIC_IDE_TOOL}`, "--provider", "openai");
 
     expect(setAgentModel).toHaveBeenCalledWith({
@@ -219,9 +253,39 @@ describe("aidd setup - the agents' provider", () => {
       provider: "openai",
       scope: "project",
       keepSaved: false,
+      recorded: RECORDED,
     });
-    expect(setAgentModel.mock.invocationCallOrder[0]).toBeGreaterThan(
-      resolveSourceIfNeeded.mock.invocationCallOrder[0]
+  });
+
+  it("builds the agents on the tier models named by --model, over the provider's preset", async () => {
+    const lines = await run(
+      "--ide",
+      SECOND_SYNTHETIC_TOOL,
+      "--provider",
+      "openai",
+      "--model",
+      "smart=gpt-x"
+    );
+
+    expect(setAgentModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hosts: [SECOND_SYNTHETIC_TOOL],
+        provider: "openai",
+        overrides: { smart: "gpt-x" },
+      })
+    );
+    expect(lines).toContain(`  ${SECOND_SYNTHETIC_TOOL} reviewer: gpt-x (high)`);
+  });
+
+  it("starts --model from each tool's saved provider when none is named", async () => {
+    await run("--ide", SECOND_SYNTHETIC_TOOL, "--model", "light=gpt-x");
+
+    expect(setAgentModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: undefined,
+        keepSaved: true,
+        overrides: { light: "gpt-x" },
+      })
     );
   });
 
@@ -241,6 +305,7 @@ describe("aidd setup - the agents' provider", () => {
       scope: "project",
       agentsOnly: true,
       keepSaved: false,
+      recorded: RECORDED,
     });
     expect(lines).toContain(
       "Models on openai, for every project on this machine; main session unchanged:"
@@ -265,6 +330,7 @@ describe("aidd setup - the agents' provider", () => {
       scope: "project",
       agentsOnly: true,
       keepSaved: true,
+      recorded: RECORDED,
     });
     expect(lines).toContain(`  ${SECOND_SYNTHETIC_TOOL} on openai`);
     expect(lines).toContain(
@@ -272,16 +338,21 @@ describe("aidd setup - the agents' provider", () => {
     );
   });
 
-  it("changes nothing of the provider when the install fails", async () => {
-    resolveSourceIfNeeded.mockRejectedValueOnce(new Error("network down"));
+  it("checks what it will set before the install, and installs nothing a refused check forbids", async () => {
+    recordProviders.mockRejectedValueOnce(new Error("opencode runs no provider"));
     vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));
     });
 
-    await expect(run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai")).rejects.toThrow(
-      ExitRequested
-    );
+    await expect(
+      run("--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai", "--model", "light=x")
+    ).rejects.toThrow(ExitRequested);
 
+    expect(errors.join("")).toContain("opencode runs no provider");
+    expect(recordProviders).toHaveBeenCalledWith(
+      expect.objectContaining({ hosts: [SECOND_SYNTHETIC_TOOL], overrides: { light: "x" } })
+    );
+    expect(resolveSourceIfNeeded).not.toHaveBeenCalled();
     expect(setAgentModel).not.toHaveBeenCalled();
   });
 
@@ -302,6 +373,11 @@ describe("aidd setup - the agents' provider", () => {
     ],
     [["--ide", SYNTHETIC_IDE_TOOL, "--provider", "bogus"], 'Unknown provider "bogus"'],
     [["--ide", SYNTHETIC_IDE_TOOL, "--agents-only"], "--agents-only needs --ide with a tool"],
+    [
+      ["--ide", SECOND_SYNTHETIC_TOOL, "--provider", "openai", "--model", "fast=x"],
+      'Unknown tier "fast". Use: light, standard, smart.',
+    ],
+    [["--ide", SYNTHETIC_IDE_TOOL, "--model", "light=x"], "--model needs --ide with a tool"],
   ])("refuses %j before building or writing anything", async (args, message) => {
     vi.spyOn(process, "exit").mockImplementation((code) => {
       throw new ExitRequested(Number(code ?? 0));
@@ -312,6 +388,45 @@ describe("aidd setup - the agents' provider", () => {
     expect(errors.join("")).toContain(message);
     expect(vi.mocked(containerOf)).not.toHaveBeenCalled();
     expect(setAgentModel).not.toHaveBeenCalled();
+  });
+});
+
+describe("aidd setup - the agent models question", () => {
+  const installed = {
+    results: [
+      { toolId: SECOND_SYNTHETIC_TOOL, fileCount: 1, files: [], skipped: false, warnings: [] },
+    ],
+  };
+
+  it("asks about the tools it chose, and sets the answer", async () => {
+    pretendTerminal(true);
+    setupToolsPrompt.mockResolvedValue({ aiTools: [SECOND_SYNTHETIC_TOOL], ideTools: [] });
+    setupTools.mockResolvedValue(installed);
+    chooseAgentModels.mockResolvedValue({
+      hosts: [SECOND_SYNTHETIC_TOOL],
+      provider: "openai",
+      overrides: { light: "gpt-x" },
+    });
+
+    await run();
+
+    expect(chooseAgentModels).toHaveBeenCalledWith({ hosts: [SECOND_SYNTHETIC_TOOL] });
+    expect(setAgentModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hosts: [SECOND_SYNTHETIC_TOOL],
+        provider: "openai",
+        overrides: { light: "gpt-x" },
+        keepSaved: false,
+      })
+    );
+  });
+
+  it("is not asked once a scripting flag is given", async () => {
+    pretendTerminal(true);
+
+    await run("--ide", SECOND_SYNTHETIC_TOOL, "--plugins", "none");
+
+    expect(chooseAgentModels).not.toHaveBeenCalled();
   });
 });
 

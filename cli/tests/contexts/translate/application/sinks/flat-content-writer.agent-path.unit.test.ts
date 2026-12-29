@@ -11,6 +11,7 @@ import {
 } from "../../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../../../../shared/testing/registered-tools.builder.js";
 import { aDiskSink } from "../../testing/disk-sink.builder.js";
 
@@ -66,7 +67,7 @@ function seeded(agentFile: string, withReferences: boolean): InMemoryFileAdapter
 
 async function writePlugin(tool: AiToolId, fs: InMemoryFileAdapter): Promise<void> {
   const contract = buildContractOf(registeredTools(), tool, "flat");
-  const sink = aDiskSink(fs, { validate() {} }, ASSETS, new CapturingLogger());
+  const sink = aDiskSink(mergingFiles(fs), { validate() {} }, ASSETS, new CapturingLogger());
   const target = {
     contract,
     mode: "flat",

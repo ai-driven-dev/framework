@@ -16,7 +16,11 @@ import { git, initRepository } from "../../../shared/testing/git-sandbox.builder
 import { prompterAnswering } from "../../../shared/testing/partial-ports.builder.js";
 import { removeTreeSync } from "../../../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../../../shared/testing/repository-root.builder.js";
-import { createTelemetrySandbox, type TelemetrySandbox } from "./telemetry-sandbox.builder.js";
+import {
+  createTelemetrySandbox,
+  sandboxLocation,
+  type TelemetrySandbox,
+} from "./telemetry-sandbox.builder.js";
 
 /** A call is stored only if its clone had an open consent interval then; none before `on`. */
 
@@ -62,7 +66,7 @@ export class World {
 
   /** Wires the commands again, as a second process would. */
   rewire(): void {
-    deps = wireTelemetry(() => this.sandbox.home, prompterAnswering({}));
+    deps = wireTelemetry(sandboxLocation(this.sandbox), prompterAnswering({}));
   }
 
   at(seconds: number): void {
@@ -213,7 +217,7 @@ export interface Row {
 export function startWorld(): void {
   box = createTelemetrySandbox();
   for (const [name, value] of Object.entries(box.env())) vi.stubEnv(name, value);
-  deps = wireTelemetry(() => box.home, prompterAnswering({}));
+  deps = wireTelemetry(sandboxLocation(box), prompterAnswering({}));
   base = Date.now();
   calls = 0;
   vi.useFakeTimers({ toFake: ["Date"] });

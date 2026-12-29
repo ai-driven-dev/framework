@@ -1,3 +1,4 @@
+import type { NativeMarketplaceSource } from "../../domain/record/native-marketplace-source.js";
 import type { NativeMarketplaceSourceReading } from "../../domain/record/native-marketplace-source-reading.js";
 import type { HostMarketplaceRegistry } from "../../ports/host-marketplace-registry.js";
 import type { HostMarketplaceSources } from "../../ports/host-marketplace-sources.js";
@@ -11,10 +12,19 @@ export class HostRegistryMarketplaceSourceReaderAdapter implements HostMarketpla
       return {
         location: reading.location,
         entries: new Map(
-          [...reading.entries].map(([name, source]) => [
-            name,
-            { kind: "registry" as const, source },
-          ])
+          [...reading.entries].map(([name, source]): [string, NativeMarketplaceSource] => {
+            const git = reading.gitSources?.get(name);
+            return [
+              name,
+              git === undefined
+                ? { kind: "registry", source }
+                : {
+                    kind: "git",
+                    source: git.url,
+                    ...(git.ref === undefined ? {} : { ref: git.ref }),
+                  },
+            ];
+          })
         ),
       };
     if (reading.absent === true) return { location: reading.location, entries: new Map() };

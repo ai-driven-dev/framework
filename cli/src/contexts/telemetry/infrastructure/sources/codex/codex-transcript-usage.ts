@@ -1,3 +1,4 @@
+import { tryParseJson } from "../../../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../../../shared/domain/reading/plain-object.js";
 import type { UsageRecord, UsageTool } from "../../../contract/usage-record.js";
 import { text } from "../../../domain/read-back.js";
@@ -21,15 +22,13 @@ const NONE: CodexUsageLine = { records: [], unrecognised: [] };
 /** Only a `token_usage_record` is a call: the other totals are running and would count it often. */
 export function decodeCodexLine(line: string, before: unknown, tool: UsageTool): CodexUsageLine {
   const context = before instanceof CodexContext ? before : new CodexContext();
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(line);
-  } catch {
+  const parsed = tryParseJson(line);
+  if (!parsed.ok) {
     return line.includes(CALL)
       ? unrecognisedCall(context, `a line holding ${CALL} is not JSON`, null)
       : NONE;
   }
-  return decodeObject(asPlainObject(parsed), context, tool);
+  return decodeObject(asPlainObject(parsed.value), context, tool);
 }
 
 function decodeObject(root: Json | null, context: CodexContext, tool: UsageTool): CodexUsageLine {

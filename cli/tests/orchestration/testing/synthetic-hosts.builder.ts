@@ -1,6 +1,5 @@
 import { nativeRegistrationsOf } from "../../../src/composition/contexts/host-registration.js";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
-import { MCP_CONFIG_REF } from "../../../src/contexts/tools/contract/config-refs.js";
 import { declareHooks } from "../../../src/contexts/tools/domain/formats/hooks/declaration.js";
 import { projectHooksSupport } from "../../../src/contexts/tools/domain/formats/hooks/routes.js";
 import { toTypedMcpSection } from "../../../src/contexts/tools/domain/formats/mcp/typed-mcp-section.js";
@@ -16,6 +15,7 @@ import { ModelsSection } from "../../../src/contexts/tools/domain/sections/model
 import { flatArtifactLayout } from "../../../src/shared/domain/materialization/flat-paths.js";
 import { catalogOf, registeredFrom } from "../../shared/testing/catalog-of.builder.js";
 import { anEmptyContract } from "../../shared/testing/empty-build-contract.builder.js";
+import { NO_ENVIRONMENT } from "../../shared/testing/no-environment.fake.js";
 import {
   homeDir,
   registryHost,
@@ -38,7 +38,7 @@ const claude = syntheticNativeTool(
     userSettingsPath: {
       env: HOST_CONFIG_DIR_ENV,
       fallback: "{home}/.hostclaude",
-      fileName: "settings.json",
+      relative: "settings.json",
     },
   },
   {
@@ -47,7 +47,7 @@ const claude = syntheticNativeTool(
       settingsKey: "extraKnownMarketplaces",
       marketplacesSettingsPath: HOST_LOCAL_SETTINGS,
       enabledPluginsKey: "enabledPlugins",
-      toEntryKey: ({ name }) => name,
+      declaresMarketplace: () => true,
     },
     models: new ModelsSection({
       providers: ["anthropic"],
@@ -147,6 +147,11 @@ export const HOST_MCP_SCHEMA = "https://hostmcp.invalid/config.json";
 /** The file the mcp host keeps its servers in. */
 export const HOST_MCP_FILE = "hostmcp.json";
 
+const HOST_MCP_LAYOUT = flatArtifactLayout(".hostmcp/", {
+  skills: "nested",
+  agent: { ext: ".md" },
+});
+
 /** A flat tool whose only surface is an MCP servers file the framework primes. */
 const mcp = defineAiTool({
   toolId: "hostmcp",
@@ -158,9 +163,9 @@ const mcp = defineAiTool({
   buildContracts: { flat: () => anEmptyContract() },
   capabilities: {
     layout: flatPlacement({
-      artifacts: flatArtifactLayout(".hostmcp/", { skills: "nested", agent: { ext: ".md" } }),
+      artifacts: HOST_MCP_LAYOUT,
       namespacePrefix: "aidd-",
-      globalFiles: { dir: hostMcpGlobalDir, map: flatGlobalFilePath(".hostmcp/") },
+      globalFiles: { dir: hostMcpGlobalDir, map: flatGlobalFilePath(HOST_MCP_LAYOUT) },
     }),
     models: new ModelsSection({
       providers: ["openai", "anthropic", "mistral"],
@@ -174,7 +179,6 @@ const mcp = defineAiTool({
         format: "json",
         mergeStrategy: "framework-prime",
         transformContent: toTypedMcpSection,
-        consumes: [MCP_CONFIG_REF],
       }),
     },
   },
@@ -198,7 +202,10 @@ export function hostCatalog(): RegisteredCatalog {
 
 /** The plugin cache root a host's own profile declares, for a given home. */
 export function hostCacheRoot(key: keyof HostIds, home: string): string {
-  const root = hostCatalog().aiProfile(HOST[key]).nativeActivation()?.pluginCacheRoot(home);
+  const root = hostCatalog()
+    .aiProfile(HOST[key])
+    .nativeActivation()
+    ?.pluginCacheRoot(home, NO_ENVIRONMENT);
   if (root === undefined) throw new Error(`${key} declares no plugin cache`);
   return root;
 }

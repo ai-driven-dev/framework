@@ -1,8 +1,9 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { settingsDeclaration } from "../../../../src/composition/contexts/host-registration.js";
+import { settingsDeclarationOf } from "../../../../src/composition/contexts/host-registration.js";
 import { registrationRecordRules } from "../../../../src/composition/contexts/installation.js";
 import type { HostRegistrationOutcome } from "../../../../src/contexts/host-registration/application/register/registration-outcome.js";
+import { marketplaceCatalogProbePath } from "../../../../src/contexts/host-registration/domain/source/catalog-probe-path.js";
 import { trackedSharedSettings } from "../../../../src/contexts/installation/application/sync/tracked-shared-settings.js";
 import { RecordedPlugin } from "../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { BuildMarketplaceForTool } from "../../../../src/orchestration/sync/settings/build-marketplace-for-tool.use-case.js";
@@ -13,6 +14,7 @@ import { aManifest } from "../../../contexts/installation/testing/manifest.build
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import { fakeEnsureBuiltMarketplace } from "../../../shared/testing/fake-ensure-built-marketplace.fake.js";
 import { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import {
   SYNTHETIC_NATIVE_TOOL,
   SYNTHETIC_PROVEN_TOOL,
@@ -47,11 +49,28 @@ function pluginOf(name: string): RecordedPlugin {
   });
 }
 
-function setup(tool: typeof claude | typeof copilot, onDisk: Record<string, unknown> | string) {
+const HOST_NAME = "host-catalog";
+
+function builtCatalogOf(tool: typeof claude | typeof copilot): string {
+  return (
+    marketplaceCatalogProbePath(syntheticSyncCatalog().aiProfile(tool), `/built/${tool}`) ?? ""
+  );
+}
+
+function setup(
+  tool: typeof claude | typeof copilot,
+  onDisk: Record<string, unknown> | string,
+  catalogName: string | null = HOST_NAME
+) {
   const path = settingsOf(tool);
   const logger = new CapturingLogger();
   const content = typeof onDisk === "string" ? onDisk : JSON.stringify(onDisk);
-  const fs = new InMemoryFileAdapter({ [resolve(ROOT, path)]: content });
+  const fs = new InMemoryFileAdapter({
+    [resolve(ROOT, path)]: content,
+    ...(catalogName === null
+      ? {}
+      : { [builtCatalogOf(tool)]: JSON.stringify({ name: catalogName, plugins: [] }) }),
+  });
   const built: string[] = [];
   const manifest = aManifest()
     .withTool(tool, [
@@ -61,7 +80,7 @@ function setup(tool: typeof claude | typeof copilot, onDisk: Record<string, unkn
     .build();
   const sync = new SyncToolSettingsFiles(
     {
-      tracked: trackedSharedSettings({ fs, logger }),
+      tracked: trackedSharedSettings({ fs: mergingFiles(fs) }),
       buildMarketplace: new BuildMarketplaceForTool(
         {
           execute: async (request) => {
@@ -70,14 +89,18 @@ function setup(tool: typeof claude | typeof copilot, onDisk: Record<string, unkn
           },
         },
         logger,
-        syntheticSyncCatalog()
+        syntheticSyncCatalog(),
+        {
+          choices: { variant: async () => undefined, overrides: async () => undefined },
+          locate: { execute: async () => ({ missing: "none" }) },
+        }
       ),
-      declaration: settingsDeclaration,
+      declaration: settingsDeclarationOf({ fs, tools: syntheticSyncCatalog(), logger }),
       refs: registrationRecordRules,
     },
     syntheticSyncCatalog()
   );
-  return { sync, fs, manifest, built, path: resolve(ROOT, path), relative: path };
+  return { sync, fs, manifest, built, logger, path: resolve(ROOT, path), relative: path };
 }
 
 const request = (manifest: ReturnType<typeof setup>["manifest"]) =>
@@ -85,7 +108,7 @@ const request = (manifest: ReturnType<typeof setup>["manifest"]) =>
 
 describe("SyncToolSettingsFiles project-tools", () => {
   it("enables the manifest's plugins in the file as the eviction wrote it", async () => {
-    const { sync, fs, manifest, path, relative } = setup(claude, {
+    const { sync, fs, manifest, path } = setup(claude, {
       extraKnownMarketplaces: { stale: {} },
       keep: 1,
     });
@@ -97,20 +120,53 @@ describe("SyncToolSettingsFiles project-tools", () => {
     });
 
     const written = JSON.stringify(
-      { keep: 1, enabledPlugins: { "aidd-context@aidd-framework": true } },
+      { keep: 1, enabledPlugins: { [`aidd-context@${HOST_NAME}`]: true } },
       null,
       2
     );
     expect(changed).toBe(true);
     await expect(fs.readFile(path)).resolves.toBe(written);
-    expect(manifest.getToolFiles(claude).find((f) => f.relativePath === relative)?.hash).toEqual(
-      FileHash.of(written)
-    );
+  });
+
+  it("names no ref on a catalog whose host name cannot be read", async () => {
+    const { sync, fs, manifest, path, logger } = setup(claude, {}, null);
+
+    const changed = await sync.execute({
+      ...request(manifest),
+      kind: "project-tools",
+      toolIds: [claude],
+    });
+
+    expect(changed).toBe(false);
+    await expect(fs.readFile(path)).resolves.toBe("{}");
+    expect(logger.warnMessages).toEqual([
+      `Native plugin activation: ${claude}: marketplace 'aidd-framework' built at /built/${claude} declares no readable name, so its plugins were not enabled in the project settings. Give its catalog a "name", then sync the project again.`,
+    ]);
+  });
+
+  it("replaces the ref an alias keyed with the host name's, once", async () => {
+    const { sync, fs, manifest, path, logger } = setup(claude, {
+      keep: 1,
+      enabledPlugins: { "aidd-context@aidd-framework": true, "personal@elsewhere": true },
+    });
+
+    const changed = await sync.execute({
+      ...request(manifest),
+      kind: "project-tools",
+      toolIds: [claude],
+    });
+
+    expect(changed).toBe(true);
+    expect(JSON.parse(await fs.readFile(path))).toEqual({
+      keep: 1,
+      enabledPlugins: { [`aidd-context@${HOST_NAME}`]: true, "personal@elsewhere": true },
+    });
+    expect(logger.warnMessages).toEqual([]);
   });
 
   it("builds every marketplace for the tool, even when its settings need no change", async () => {
     const { sync, manifest, built } = setup(claude, {
-      enabledPlugins: { "aidd-context@aidd-framework": true },
+      enabledPlugins: { [`aidd-context@${HOST_NAME}`]: true },
     });
 
     const changed = await sync.execute({

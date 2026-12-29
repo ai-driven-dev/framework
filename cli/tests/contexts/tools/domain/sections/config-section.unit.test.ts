@@ -5,88 +5,13 @@ import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 
 describe("a config section", () => {
   describe("when a config section is built", () => {
-    it("accepts consumes without staticContent", () => {
-      const cap = new ConfigSection({
-        outputPath: ".vscode/settings.json",
-        mergeStrategy: "framework-prime",
-        consumes: [{ name: "mySignal", path: "config/my.json" }],
-      });
-      expect(cap.consumes("mySignal")).toBe(true);
-      expect(cap.consumes("other")).toBe(false);
-      expect(cap.resolveStaticContent()).toBeNull();
-    });
-
-    it("accepts staticContent without consumes", () => {
+    it("accepts staticContent", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "framework-prime",
         staticContent: '{"key": true}',
       });
       expect(cap.resolveStaticContent()).toBe('{"key": true}');
-      expect(cap.consumes("mySignal")).toBe(false);
-    });
-
-    it("throws when both consumes and staticContent are provided", () => {
-      expect(
-        () =>
-          new ConfigSection({
-            outputPath: ".vscode/settings.json",
-            mergeStrategy: "framework-prime",
-            consumes: [{ name: "mySignal", path: "config/my.json" }],
-            staticContent: '{"key": true}',
-          })
-      ).toThrow(
-        expect.objectContaining({
-          detail: expect.stringContaining(
-            "ConfigSection: set either 'consumes' or 'staticContent', not both."
-          ),
-        })
-      );
-    });
-
-    it("throws when both staticContent and staticContentAssetFile are provided", () => {
-      expect(
-        () =>
-          new ConfigSection({
-            outputPath: ".vscode/settings.json",
-            mergeStrategy: "framework-prime",
-            staticContent: '{"key": true}',
-            staticContentAssetFile: "vscode-settings.json",
-          })
-      ).toThrow(
-        expect.objectContaining({
-          detail: expect.stringContaining(
-            "ConfigSection: set either 'staticContent' or 'staticContentAssetFile', not both."
-          ),
-        })
-      );
-    });
-
-    it("throws when consumes and staticContentAssetFile are both provided", () => {
-      expect(
-        () =>
-          new ConfigSection({
-            outputPath: ".vscode/settings.json",
-            mergeStrategy: "framework-prime",
-            consumes: [{ name: "mySignal", path: "config/my.json" }],
-            staticContentAssetFile: "vscode-settings.json",
-          })
-      ).toThrow(
-        expect.objectContaining({
-          detail: expect.stringContaining(
-            "ConfigSection: set either 'consumes' or 'staticContent', not both."
-          ),
-        })
-      );
-    });
-
-    it("accepts neither consumes nor staticContent (empty capability)", () => {
-      const cap = new ConfigSection({
-        outputPath: ".vscode/settings.json",
-        mergeStrategy: "framework-prime",
-      });
-      expect(cap.consumes("mySignal")).toBe(false);
-      expect(cap.resolveStaticContent()).toBeNull();
     });
   });
 
@@ -112,23 +37,6 @@ describe("a config section", () => {
       expect(cap.appliesWith((toolId) => toolId === TOOL.cursor)).toBe(false);
       expect(cap.requires(TOOL.vscode)).toBe(true);
       expect(cap.requires(TOOL.cursor)).toBe(false);
-    });
-
-    it("throws when requiresTool is set without staticContent", () => {
-      expect(
-        () =>
-          new ConfigSection({
-            outputPath: ".vscode/settings.json",
-            mergeStrategy: "framework-prime",
-            requiresTool: TOOL.vscode,
-          })
-      ).toThrow(
-        expect.objectContaining({
-          detail: expect.stringContaining(
-            "ConfigSection: 'requiresTool' is only meaningful with 'staticContent'."
-          ),
-        })
-      );
     });
 
     it("accepts staticContentAssetFile with requiresTool", () => {
@@ -163,7 +71,6 @@ describe("a config section", () => {
         })
       ).toBe("{}");
       expect(loaded).toStrictEqual(["vscode-settings.json"]);
-      expect(fromAsset.consumes("mySignal")).toBe(false);
     });
 
     it("answers nothing for an asset when no loader is given", () => {
@@ -189,6 +96,7 @@ describe("a config section", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "framework-prime",
+        staticContent: "{}",
       });
       expect([cap.writes(".vscode/settings.json"), cap.writes(".vscode/other.json")]).toEqual([
         true,
@@ -202,23 +110,24 @@ describe("a config section", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "framework-prime",
+        staticContent: "{}",
       });
       expect(cap.outputPath()).toBe(".vscode/settings.json");
     });
   });
 
   describe("when its file is produced", () => {
-    it("writes the content at its path, merged its way, from the canonical file named", () => {
+    it("writes the content at its path, merged its way", () => {
       const cap = new ConfigSection({
         outputPath: ".vscode/settings.json",
         mergeStrategy: "user-prime",
+        staticContent: "{}",
       });
-      const file = cap.fileOf("{}", { frameworkPath: "config/s.json" });
+      const file = cap.fileOf("{}");
       expect(file).toMatchObject({
         relativePath: ".vscode/settings.json",
         content: "{}",
         mergeStrategy: "user-prime",
-        frameworkPath: "config/s.json",
       });
       expect(file.hash).toEqual(FileHash.of("{}"));
     });

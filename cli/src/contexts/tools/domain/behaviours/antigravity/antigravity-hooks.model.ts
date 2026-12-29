@@ -22,7 +22,7 @@ export type AntigravityHooks = HooksRouting & {
 };
 
 function targetOf(hooks: AntigravityHooks): WrappedCommandHooksTarget {
-  return { label: "Antigravity", releasesPostToolAnswersAt: "PreInvocation", descriptor: hooks };
+  return { label: "Antigravity", descriptor: hooks };
 }
 
 export function mergeAntigravityHooks(
@@ -42,12 +42,8 @@ export function antigravityPluginHooks(hooks: AntigravityHooks, pluginsDir: stri
       pluginDir: (plugin) => `${pluginsDir}${plugin}/`,
     },
   };
-  return (json, plugin, carriesRelease) => {
-    const { content, warnings } = mergeWrappedCommandHooks(target, null, {
-      json,
-      plugin,
-      carriesRelease,
-    });
+  return (json, plugin) => {
+    const { content, warnings } = mergeWrappedCommandHooks(target, null, { json, plugin });
     return { content, warnings: warnings.map((warning) => toolWarning("antigravity", warning)) };
   };
 }

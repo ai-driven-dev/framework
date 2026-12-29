@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "../../../../../src/contexts/translate/domain/engine.js";
-import {
-  HOST_ADAPTER_PATH,
-  RELEASE_OWNER_PLUGIN,
-} from "../../../../../src/shared/domain/plugin/canon-paths.js";
 import { translateBuildLayout } from "../../../../shared/testing/build-files.builder.js";
 import { aCanon } from "../../testing/canon-distribution.builder.js";
 import { CLAUDE_ROOT_TOKEN } from "../../testing/engine-kit.builder.js";
@@ -77,12 +73,17 @@ describe("the marketplace layout of a plugin's hooks", () => {
       `${plugin}:${base}:${content}`;
     expect(
       hooksBuilt(
-        { "hooks/hooks.json": "{}", "hooks/lib/notes.txt": "n" },
+        {
+          "hooks/hooks.json": "{}",
+          "hooks/lib/notes.txt": "n",
+          "hooks/lib/contract.json": '{"kind":"skill"}',
+        },
         aSupportedArtifact({ transform })
       )
     ).toEqual({
       "plugins/plug/hooks/hooks.json": "plug:hooks.json:{}",
       "plugins/plug/hooks/lib/notes.txt": "n",
+      "plugins/plug/hooks/lib/contract.json": '{"kind":"skill"}',
     });
   });
 
@@ -127,34 +128,5 @@ describe("the marketplace layout of a plugin's hooks", () => {
       files: [["plugins/plug/hooks/hooks.json", "plug:{}"]],
       warnings: ["unmapped event 'SessionEnd' skipped"],
     });
-  });
-
-  it.each([
-    [RELEASE_OWNER_PLUGIN, true],
-    ["another-plugin", false],
-  ])("tells the conversion whether %s carries the release: %s", (plugin, carries) => {
-    const seen: boolean[] = [];
-    const convertHooks = (_json: string, _plugin: string, carriesRelease: boolean) => {
-      seen.push(carriesRelease);
-      return { content: "{}", warnings: [] };
-    };
-    const contract = aStubBuildContract();
-
-    translate(aCanon(plugin, { "hooks/hooks.json": "{}", [HOST_ADAPTER_PATH]: "adapter" }), {
-      kind: "build",
-      contract: {
-        ...contract,
-        artifacts: {
-          ...contract.artifacts,
-          hooks: aSupportedArtifact({ convertHooks }),
-          agents: { supported: false, reason: "off in this test" },
-          skills: { supported: false, reason: "off in this test" },
-        },
-      },
-      mode: "marketplace",
-      outDir: "/out",
-    });
-
-    expect(seen).toEqual([carries]);
   });
 });

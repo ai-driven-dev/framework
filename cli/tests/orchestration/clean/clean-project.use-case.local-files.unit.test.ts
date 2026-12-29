@@ -16,6 +16,7 @@ import {
   buildInstallationDeps,
   initAndInstall,
 } from "../../shared/testing/installation-deps.builder.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { present } from "../../shared/testing/present.builder.js";
 import { RecordingPrompter } from "../../shared/testing/recording-prompter.fake.js";
 import { saying } from "../../shared/testing/saying.builder.js";
@@ -46,7 +47,7 @@ describe("clean: local files", () => {
       await deps.fs.writeFile(settingsLocalPath, "{}");
 
       const useCase = new CleanWithKnownHostSource(
-        deps.fs,
+        mergingFiles(deps.fs),
         deps.manifestRepo,
         deps.logger,
         deps.updateGitignore
@@ -92,7 +93,7 @@ describe("clean: local files", () => {
       const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT);
 
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         new CapturingLogger(),
         new UpdateGitignore(fs)
@@ -148,7 +149,7 @@ describe("clean: local files", () => {
       const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT);
 
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         new CapturingLogger(),
         new UpdateGitignore(fs)
@@ -248,7 +249,7 @@ describe("clean: local files", () => {
       const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT, records);
       const activator = new FakeHostActions({ available: true });
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         new CapturingLogger(),
         new UpdateGitignore(fs),
@@ -324,7 +325,7 @@ describe("clean: local files", () => {
     await references.addReference("1.0.0", "/other-project");
     const activator = new FakeHostActions({ available: true });
     const useCase = new CleanWithKnownHostSource(
-      fs,
+      mergingFiles(fs),
       new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
       new CapturingLogger(),
       new UpdateGitignore(fs),

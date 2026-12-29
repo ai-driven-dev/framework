@@ -34,7 +34,7 @@ export const RECORDING = `const fs = require("node:fs"); const path = require("n
 process.stdin.on("data", (chunk) => { body += chunk; });
 process.stdin.on("end", () => {
   const payload = JSON.parse(body);
-  fs.appendFileSync(path.resolve(__dirname, "../../calls.jsonl"), JSON.stringify({ script: path.basename(__filename), args: process.argv.slice(2), payload }) + "\\n");`;
+  fs.appendFileSync(path.resolve(__dirname, "../../calls.jsonl"), JSON.stringify({ plugin: path.basename(__dirname), script: path.basename(__filename), args: process.argv.slice(2), payload }) + "\\n");`;
 export const SCRIPTS: Record<string, string> = {
   "record.cjs": "",
   "trap.cjs": "",
@@ -51,8 +51,11 @@ export function recordingScript(tail: string): string {
 
 // A script that exits without ever reading its stdin.
 export const DEAF = "process.exit(0);";
-// Outlasts the 5 s timeout, ends after 8 s: an unbounded synchronous run would block that long.
-export const HANG = `require("node:fs").writeFileSync(require("node:path").resolve(__dirname, "../../hang.pid"), String(process.pid)); setTimeout(() => process.exit(0), 8000);`;
+// Never ends on its own: only the bridge's timeout stops it, however slow the machine is.
+export const HANG = `require("node:fs").writeFileSync(require("node:path").resolve(__dirname, "../../hang.pid"), String(process.pid)); setInterval(() => {}, 1000);`;
+
+/** The longest a test waits for a child process, which a loaded machine starts late. */
+export const CHILD_PROCESS_WAIT_MS = 30_000;
 
 export interface Server {
   event: (input: { event: unknown }) => Promise<void>;
@@ -109,6 +112,8 @@ export async function cleanBridges(): Promise<void> {
 }
 
 export interface Call {
+  /** The plugin whose scripts folder ran it. */
+  readonly plugin: string;
   readonly script: string;
   readonly args: readonly string[];
   readonly payload: Record<string, unknown>;
@@ -117,13 +122,18 @@ export interface Call {
 export async function open(
   host: BridgedHost,
   hooksJson = REFERENCE_HOOKS,
-  inputDirectory: (directory: string) => string = (directory) => directory
+  inputDirectory: (directory: string) => string = (directory) => directory,
+  hookLimitMs?: number,
+  /** Another plugin's name, and the folder of a plugin already opened, to share its runtime. */
+  { plugin = "probe", into }: { readonly plugin?: string; readonly into?: string } = {}
 ) {
   const recording = Object.entries(SCRIPTS).map(([name, tail]) => [name, recordingScript(tail)]);
   const { dir: directory, module } = await placeBridge({
     prefix: "aidd-event-bridge-",
-    plugin: "probe",
-    bridge: host.generate(hooksJson, "probe") ?? "",
+    plugin,
+    bridge: host.generate(hooksJson, plugin, hookLimitMs) ?? "",
+    runtime: host.runtime(),
+    into,
     scripts: { ...Object.fromEntries(recording), "deaf.cjs": DEAF, "hang.cjs": HANG },
     // A stand-in for the shipped events adapter, so a test sees what the descriptor hands it.
     eventsAdapter: "export function setupOpencodeEvents(ctx, server) { return { ctx, server }; }\n",
@@ -155,7 +165,8 @@ export async function open(
     }
   };
   const calls = () => jsonLines<Call>(join(directory, "calls.jsonl"));
-  const of = async (script: string) => (await calls()).filter((c) => c.script === script);
+  const of = async (script: string) =>
+    (await calls()).filter((c) => c.script === script && c.plugin === plugin);
   const tool = async (name: string, args: unknown = {}) => {
     const output = { output: "done" };
     await server["tool.execute.after"]({ tool: name, sessionID: "ses_one", args }, output);

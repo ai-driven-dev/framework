@@ -19,6 +19,7 @@ const _NO_CONTENT = {
   hasAgents: false,
   agentsList: [],
   skillsList: [],
+  hasCommands: false,
   hasHooksJson: false,
   hooks: {},
   hasMcpJson: false,

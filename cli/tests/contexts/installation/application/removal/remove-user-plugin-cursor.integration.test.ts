@@ -2,9 +2,9 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { userScopeFilesSafeToDelete } from "../../../../../src/composition/contexts/machine-claims.js";
-import { homeDirResolver } from "../../../../../src/composition/user-config-dir.js";
 import { RecordedPlugin } from "../../../../../src/contexts/installation/domain/plugins/recorded-plugin.js";
 import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
+import { ambientLocation } from "../../../../shared/testing/ambient-machine.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../../../shared/testing/in-memory-manifest-repository.fake.js";
@@ -87,7 +87,7 @@ describe("Cursor user plugin boundary", () => {
     expect(
       (
         await userScopeFilesSafeToDelete(
-          { fs, logger: new CapturingLogger(), home: homeDirResolver()() },
+          { fs, logger: new CapturingLogger(), home: ambientLocation().home() },
           owned,
           registeredTools().aiProfile(TOOL.cursor)
         )

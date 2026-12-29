@@ -19,6 +19,12 @@ for (const [skill, writer] of [
 ]) {
   test(`${skill} lists exactly the hosts its writer accepts`, () => {
     const { TOOLS } = require(path.join(skills, skill, "scripts", writer));
-    assert.deepEqual(idsListed(skill).sort(), [...TOOLS].sort());
+    assert.deepEqual(idsListed(skill).sort(), TOOLS.filter((id) => id !== "plugin").sort());
   });
 }
+
+test("the writers detect legacy Kilo without treating it as an output path or as OpenCode", () => {
+  const { SIGNALS } = require("../writer-kit/detect.cjs");
+  assert.ok(SIGNALS.kilo.includes(".kilocode/") && SIGNALS.kilo.includes(".kilo/"));
+  assert.ok(!SIGNALS.kilo.some((signal) => signal.startsWith("opencode.")));
+});

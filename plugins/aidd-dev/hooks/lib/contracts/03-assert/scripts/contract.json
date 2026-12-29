@@ -9,6 +9,16 @@
       "template": "../assets/assert-template.md",
       "why": "a round that follows the template is read the same way by every reader",
       "fix": "follow assert-template.md, one round per pass"
+    },
+    "ASSERT-02": {
+      "op": "custom",
+      "in": "assert.md",
+      "check": "rounds",
+      "why": "a reader finds the head the checks ran on and the verdict on the first lines of a round",
+      "fix": {
+        "missing-line": "round {round} has no \"- {name}:\" line, write it as the template does",
+        "bad-line": "round {round} \"- {name}:\" must be {expect}, as the template writes it"
+      }
     }
   }
 }

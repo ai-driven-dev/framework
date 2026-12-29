@@ -26,14 +26,14 @@ describe("storing the agent models on disk", () => {
   });
 
   it("reads a missing file as empty", async () => {
-    expect(await store.loadProviders()).toStrictEqual({});
+    expect(await store.loadChoices()).toStrictEqual({ providers: {}, overrides: {} });
     expect(await store.loadMainModels()).toStrictEqual({});
   });
 
   it("keeps the providers in agent-models.json and the main models in main-model.json", async () => {
     const record = { path: "/p", written: { model: "x" }, previous: {}, created: true };
 
-    await store.saveProviders({ claude: "anthropic" });
+    await store.saveChoices({ providers: { claude: "anthropic" }, overrides: {} });
     await store.saveMainModels({ claude: record });
 
     expect(JSON.parse(await readFile(join(dir, "agent-models.json"), "utf-8"))).toStrictEqual({
@@ -42,12 +42,38 @@ describe("storing the agent models on disk", () => {
     expect(JSON.parse(await readFile(join(dir, "main-model.json"), "utf-8"))).toStrictEqual({
       claude: record,
     });
-    expect(await store.loadProviders()).toStrictEqual({ claude: "anthropic" });
+    expect(await store.loadChoices()).toStrictEqual({
+      providers: { claude: "anthropic" },
+      overrides: {},
+    });
     expect(await store.loadMainModels()).toStrictEqual({ claude: record });
   });
 
+  it("writes the overrides inside their host's entry of the one file, a bare provider when it has none", async () => {
+    await store.saveChoices({
+      providers: { claude: "anthropic", opencode: "mistral", cursor: null },
+      overrides: { claude: { smart: "x" } },
+    });
+
+    expect(JSON.parse(await readFile(join(dir, "agent-models.json"), "utf-8"))).toStrictEqual({
+      claude: { provider: "anthropic", overrides: { smart: "x" } },
+      opencode: "mistral",
+      cursor: null,
+    });
+    expect(await exists(join(dir, "agent-model-overrides.json"))).toBe(false);
+  });
+
+  it("reads a file holding only bare providers, as an older aidd wrote it", async () => {
+    await writeFile(join(dir, "agent-models.json"), '{ "claude": "anthropic", "cursor": null }');
+
+    expect(await store.loadChoices()).toStrictEqual({
+      providers: { claude: "anthropic", cursor: null },
+      overrides: {},
+    });
+  });
+
   it("writes indented JSON ending in a newline", async () => {
-    await store.saveProviders({ claude: "anthropic" });
+    await store.saveChoices({ providers: { claude: "anthropic" }, overrides: {} });
 
     expect(await readFile(join(dir, "agent-models.json"), "utf-8")).toBe(
       `${JSON.stringify({ claude: "anthropic" }, null, 2)}\n`
@@ -55,9 +81,9 @@ describe("storing the agent models on disk", () => {
   });
 
   it("deletes the file when what is saved is empty", async () => {
-    await store.saveProviders({ claude: "anthropic" });
+    await store.saveChoices({ providers: { claude: "anthropic" }, overrides: {} });
 
-    await store.saveProviders({});
+    await store.saveChoices({ providers: {}, overrides: {} });
 
     expect(await exists(join(dir, "agent-models.json"))).toBe(false);
   });
@@ -72,7 +98,7 @@ describe("storing the agent models on disk", () => {
     const path = join(dir, "agent-models.json");
     await writeFile(path, "{ nope");
 
-    await expect(store.loadProviders()).rejects.toThrow(`${path} is not valid JSON`);
+    await expect(store.loadChoices()).rejects.toThrow(`${path} is not valid JSON`);
   });
 
   it.each([

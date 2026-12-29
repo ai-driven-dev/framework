@@ -4,11 +4,14 @@ import {
   buildAiddCommandFilePath,
   convertCommandFrontmatter,
   convertCommandFrontmatterNoHint,
+  layoutCommandsUnder,
   phasedCommandPath,
   phasedCommandsDir,
   phasedCommandsLink,
   phasedCommandsUnder,
 } from "../../../../../src/contexts/tools/domain/formats/command.js";
+
+import { flatArtifactLayout } from "../../../../../src/shared/domain/materialization/flat-paths.js";
 
 describe("converting a command's frontmatter", () => {
   it("namespaces the name under the phase its directory is numbered with", () => {
@@ -111,6 +114,19 @@ describe("a command path declared by its directory", () => {
     expect([under("01-plan/plan.md"), under("plan.md")]).toStrictEqual([
       ".cursor/commands/aidd/01/plan.md",
       ".cursor/commands/aidd/plan.md",
+    ]);
+  });
+
+  it("lands a command where its layout places it, named for the plugin", () => {
+    const layout = flatArtifactLayout(".kiro/", {
+      skills: "single-level",
+      commandsDir: ".kiro/prompts/",
+      agent: { ext: ".md" },
+    });
+    const under = layoutCommandsUnder(layout, "aidd");
+    expect([under("01-plan/plan.md"), under("plan.md")]).toStrictEqual([
+      ".kiro/prompts/aidd-plan.md",
+      ".kiro/prompts/aidd-plan.md",
     ]);
   });
 

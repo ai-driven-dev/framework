@@ -22,7 +22,6 @@ export interface PluginRemovalClaimsDeps {
   readonly isMachineOwnedNativeRef: IsMachineOwnedNativeRef;
   readonly detachNativePluginRefs: DetachNativePluginRefs;
   readonly detachUserPlugin: DetachUserPlugin;
-  readonly home: string;
   readonly resolveCacheCandidate: (
     cacheRoot: string,
     relativeSegments: string,
@@ -84,7 +83,6 @@ export function pluginRemovalClaims(
   guard: PluginRefGuardDeps
 ): PluginRemovalClaims {
   return {
-    home: deps.home,
     isMachineOwned: (toolId: ToolId, ref: string) =>
       deps.isMachineOwnedNativeRef.execute(toolId, ref),
     guardMessage: pluginRefGuardMessage(guard),

@@ -14,12 +14,14 @@ import {
   ManifestUnavailableError,
   ManifestUnreadableError,
   MissingPluginMetadataError,
+  ModelsWithoutProviderError,
   PluginNotFoundError,
   ProjectHooksEditedError,
   ProjectScopeUnsupportedError,
   SharedSourceUnregisteredError,
   ToolNotInstalledError,
   UnresolvableUserScopeError,
+  UnsupportedAgentProviderError,
   UserScopeIdeToolsError,
   UserScopeNoToolsError,
   UserScopePluginModeError,
@@ -65,6 +67,7 @@ describe("an installation error carries its data and says nothing itself", () =>
       "manifest-migration-failed",
     ],
     [new MissingPluginMetadataError(), {}, "missing-plugin-metadata"],
+    [new ModelsWithoutProviderError("opencode"), { host: "opencode" }, "models-without-provider"],
     [new PluginNotFoundError("aidd-dev"), { pluginName: "aidd-dev" }, "plugin-not-found"],
     [new ProjectHooksEditedError("edited"), { detail: "edited" }, "project-hooks-edited"],
     [new ProjectScopeUnsupportedError(), {}, "cursor-project-scope-unsupported"],
@@ -75,6 +78,11 @@ describe("an installation error carries its data and says nothing itself", () =>
       "tool-not-installed",
     ],
     [new UnresolvableUserScopeError("cursor"), { toolId: "cursor" }, "unresolvable-user-scope"],
+    [
+      new UnsupportedAgentProviderError("antigravity"),
+      { host: "antigravity" },
+      "unsupported-agent-provider",
+    ],
   ])("%s", (error, data, code) => {
     expect(error).toMatchObject({ ...data, message: "", code });
     expect(error.name).toBe(error.constructor.name);

@@ -11,6 +11,7 @@ import { parsePluginName } from "../../../../../src/shared/domain/plugin/plugin-
 import { buildContractOf } from "../../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 import { seedFromDirectory } from "../../../../shared/testing/seed-from-directory.builder.js";
 import { buildTree } from "../../testing/build-tree.builder.js";
@@ -37,7 +38,7 @@ function makeUseCase(
   const v = validator ?? makeValidator();
   const ap = makeAssetProvider();
   return buildTree(
-    memFs,
+    mergingFiles(memFs),
     v,
     ap,
     new CapturingLogger(),
@@ -73,7 +74,7 @@ describe("FlatOutputStrategy integration", () => {
       const v = makeValidator();
       const ap = makeAssetProvider();
       const useCase = buildTree(
-        emptyFs,
+        mergingFiles(emptyFs),
         v,
         ap,
         new CapturingLogger(),
@@ -92,7 +93,7 @@ describe("FlatOutputStrategy integration", () => {
       const v2 = makeValidator();
       const ap2 = makeAssetProvider();
       const useCase = buildTree(
-        fileFs,
+        mergingFiles(fileFs),
         v2,
         ap2,
         new CapturingLogger(),
@@ -121,7 +122,12 @@ describe("FlatOutputStrategy integration", () => {
         [`${pluginSrc}/.claude-plugin/plugin.json`]: "{}",
         [`${pluginSrc}/.mcp.json`]: memFs.getFile(`${pluginSrc}/.mcp.json`) ?? "",
       });
-      const sink = aDiskSink(mcpOnly, makeValidator(), makeAssetProvider(), new CapturingLogger());
+      const sink = aDiskSink(
+        mergingFiles(mcpOnly),
+        makeValidator(),
+        makeAssetProvider(),
+        new CapturingLogger()
+      );
       const target = {
         contract: buildContractOf(registeredTools(), TOOL.copilot, "flat"),
         mode: "flat",
@@ -142,7 +148,7 @@ describe("FlatOutputStrategy integration", () => {
       // No shipped flat contract declares hooks unsupported: a built one exercises that branch.
       const base = buildContractOf(registeredTools(), TOOL.opencode, "flat");
       const useCase = buildTree(
-        memFs,
+        mergingFiles(memFs),
         makeValidator(),
         makeAssetProvider(),
         captLogger,

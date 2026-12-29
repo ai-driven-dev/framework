@@ -5,6 +5,7 @@ import { InvalidSourceMarketplaceError } from "../../../../src/shared/domain/sha
 import { buildContractOf } from "../../../shared/testing/build-contract-of.builder.js";
 import { CapturingLogger } from "../../../shared/testing/capturing-logger.fake.js";
 import type { InMemoryFileAdapter } from "../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../shared/testing/registered-tools.builder.js";
 import { saying } from "../../../shared/testing/saying.builder.js";
 import {
@@ -231,7 +232,7 @@ describe("BuildNativeTree marketplace", () => {
       };
       const ap = makeAssetProvider();
       const uc = buildTree(
-        fs,
+        mergingFiles(fs),
         failingMarketplaceValidator,
         ap,
         logger,

@@ -1,6 +1,5 @@
 import { reshapeFrontmatter, serializeFrontmatter } from "../../../../shared/domain/markdown.js";
 import type { ReadonlyNoticeList } from "../../../../shared/domain/materialization/plugin-install-notice.js";
-import { carriesRelease } from "../../../../shared/domain/plugin/canon-paths.js";
 import type {
   PluginComponentFile,
   PluginDistribution,
@@ -38,7 +37,6 @@ export function nativeInstallPlan(
     plugins,
     pluginRoot,
     pluginName: dist.manifest.name,
-    carriesRelease: carriesRelease(dist.manifest.name, dist.components.hooks),
   };
   const { plans: hookPlans, skipped } = nativeHooksPlans(dist.files, at);
   const plans = [...dist.files.flatMap((file) => nativeFilePlan(file, at) ?? []), ...hookPlans];

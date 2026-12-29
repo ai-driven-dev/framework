@@ -105,44 +105,19 @@ describe("a target that runs no hook a plugin ships", () => {
 });
 
 describe("a command a flat target installs", () => {
-  const cases = [
-    { authored: "aidd:04:sub:greet", installed: "aidd-sample-plugin:sub:greet" },
-    { authored: "team:greet", installed: "aidd-sample-plugin:greet" },
-    { authored: "x:y", installed: "aidd-sample-plugin:y" },
-    { authored: "xaidd:1:sub:greet", installed: "aidd-sample-plugin:greet" },
-    { authored: "greet", installed: "aidd-sample-plugin:greet" },
-  ];
-
-  for (const { authored, installed } of cases) {
-    it(`names '${authored}' as '${installed}'`, () => {
+  it.each(["aidd:04:sub:greet", "team:greet", "greet", undefined])(
+    "carries no name where the host names it by its path, whatever it declares (%s)",
+    (authored) => {
+      const name = authored === undefined ? "" : `name: ${authored}\n`;
       const commands = [
-        makeFile(
-          "commands/greet.md",
-          `---\nname: ${authored}\ndescription: Greet command\n---\n\nGreet.\n`
-        ),
+        makeFile("commands/greet.md", `---\n${name}description: Greet command\n---\n\nGreet.\n`),
       ];
       const content = treeOf(opencode, distOf([...commands], { commands }))[
         ".opencode/commands/sample-plugin/greet.md"
       ];
-      expect(parseFrontmatter(content).frontmatter).toEqual({
-        name: installed,
-        description: "Greet command",
-      });
-    });
-  }
-
-  it("falls back to the file's own name when the command declares none", () => {
-    const commands = [
-      makeFile("commands/greet.md", "---\ndescription: Greet command\n---\n\nGreet.\n"),
-    ];
-    const content = treeOf(opencode, distOf([...commands], { commands }))[
-      ".opencode/commands/sample-plugin/greet.md"
-    ];
-    expect(parseFrontmatter(content).frontmatter).toEqual({
-      description: "Greet command",
-      name: "aidd-sample-plugin:greet.md",
-    });
-  });
+      expect(parseFrontmatter(content).frontmatter).toEqual({ description: "Greet command" });
+    }
+  );
 });
 
 describe("a target that hosts no plugin", () => {

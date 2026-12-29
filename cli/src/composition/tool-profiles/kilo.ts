@@ -1,9 +1,15 @@
 import kiloJson from "../../../assets/configs/kilo/kilo.json" with { type: "json" };
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import { buildKiloFlatContract } from "../../contexts/tools/domain/behaviours/kilo/kilo-build.model.js";
-import { declareBridgeHooks } from "../../contexts/tools/domain/bridges/event-bridge.js";
+import {
+  KILO_BRIDGE_NATIVES,
+  kiloBridge,
+} from "../../contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
+import {
+  BRIDGE_RUNTIME_FILE,
+  declareBridgeHooks,
+} from "../../contexts/tools/domain/bridges/event-bridge.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
   aiddCommandsUnder,
@@ -16,6 +22,7 @@ import { contract } from "../../contexts/tools/domain/profile/contract-builders.
 import type { McpJsonDeclaration } from "../../contexts/tools/domain/profile/declared-sections.js";
 import { defineAiTool } from "../../contexts/tools/domain/profile/define-tool.js";
 import { installUnder } from "../../contexts/tools/domain/profile/tool-suffix.js";
+import { coOwnedSettings } from "../../contexts/tools/domain/sections/config-section.js";
 import {
   flatGlobalFilePath,
   flatPlacement,
@@ -57,15 +64,23 @@ const AGENT_FRONTMATTER = agentFrontmatterOf({
 const TOOL_SUFFIX = ".kilo.md";
 
 const KILO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(KILO_DIRECTORY, {
-  skills: "nested",
+  skills: "single-level",
   rules: "top-level-no-frontmatter",
   agent: { ext: ".md" },
 });
 
+const BRIDGE_RUNTIME = {
+  asset: BRIDGE_RUNTIME_FILE,
+  path: `${KILO_DIRECTORY}hooks/${BRIDGE_RUNTIME_FILE}`,
+} as const;
+
 const hooks = declareBridgeHooks(
   { toolId: "kilo", directory: KILO_DIRECTORY, adapter },
-  ["session.created", "tool.execute.after", "session.idle", "tool.execute.before", "chat.message"],
-  { loaderEntry: { dir: `${KILO_DIRECTORY}plugin/`, baseName: "kilo-plugin.js" } }
+  KILO_BRIDGE_NATIVES,
+  {
+    loaderEntry: { dir: `${KILO_DIRECTORY}plugin/`, baseName: "kilo-plugin.js" },
+    bridgeRuntimes: [BRIDGE_RUNTIME],
+  }
 );
 const hooksDelivery = flatHooksSupport(hooks);
 
@@ -75,7 +90,6 @@ const MCP_CONFIG: McpJsonDeclaration = {
   format: "json",
   mergeStrategy: "framework-prime",
   transformContent: toTypedMcpSection,
-  consumes: [MCP_CONFIG_REF],
   keepsComments: true,
   outputPathCandidates: KILO_OUTPUT_PATH_CANDIDATES,
 };
@@ -92,14 +106,22 @@ export const kilo = defineAiTool(
       {
         name: "kilo.json",
         content: kiloJson,
-        destination: ".kilo/kilo.jsonc",
-        delivery: "install",
+        destination: KILO_PROJECT_CONFIG_JSONC,
+        delivery: "section",
+      },
+      {
+        name: BRIDGE_RUNTIME.asset,
+        content: kiloBridge.runtime(),
+        destination: BRIDGE_RUNTIME.path,
+        delivery: "runtime",
       },
     ],
     hooks,
     buildContracts: {
       flat: contract(buildKiloFlatContract, hooks, KILO_FLAT_LAYOUT, {
         agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
+        // Limit: no plugin ships a command, so no `.kilo/commands/` link is observed.
+        commandMarkdown: { namePrefix: "", unnamed: true, linkSyntax: [] },
         config: KILO_OUTPUT_PATH_CANDIDATES,
       }),
     },
@@ -110,6 +132,9 @@ export const kilo = defineAiTool(
         frontmatter: AGENT_FRONTMATTER,
       },
       skills: {},
+      config: [
+        coOwnedSettings(KILO_PROJECT_CONFIG_JSONC, "kilo.json", KILO_OUTPUT_PATH_CANDIDATES),
+      ],
       commands: {
         buildInstallPath: aiddCommandsUnder(KILO_DIRECTORY),
         convertFrontmatter: convertCommandFrontmatterNoHint,
@@ -125,7 +150,7 @@ export const kilo = defineAiTool(
         namespacePrefix: "aidd-",
         globalFiles: {
           dir: "{home}/.config/kilo",
-          map: flatGlobalFilePath(KILO_DIRECTORY),
+          map: flatGlobalFilePath(KILO_FLAT_LAYOUT),
         },
       }),
       models: new ModelsSection({

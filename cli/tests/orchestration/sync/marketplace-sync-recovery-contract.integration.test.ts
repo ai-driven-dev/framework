@@ -246,7 +246,7 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     const { activator, result, useCase, repo, fs, manifest } = await recovery({
       ...REAL,
       settings: JSON.stringify({
-        enabledPlugins: { [`review@${ALIAS}`]: true },
+        enabledPlugins: { [`review@${HOST}`]: true },
         permissions: { allow: ["Read"] },
       }),
     });
@@ -269,17 +269,16 @@ describe("marketplace sync recovery preserves public ownership and failure outco
   it.each(["null", "[]", "false", '"user value"'])(
     "rebuilds managed settings from a JSON root that is not a settings object: %s",
     async (settings) => {
-      const { fs, manifest, result, logger } = await recovery({ ...REAL, settings });
+      const { fs, result, logger } = await recovery({ ...REAL, settings });
       const content = await fs.readFile(resolve(ROOT, `.${tool}/settings.json`));
-      expect(JSON.parse(content)).toEqual({ enabledPlugins: { [`review@${ALIAS}`]: true } });
-      expect(manifest.getToolFiles(tool)[0]?.hash.value).toBe(FileHash.of(content).value);
+      expect(JSON.parse(content)).toEqual({ enabledPlugins: { [`review@${HOST}`]: true } });
       expect(logger.warnMessages).toEqual([RECLAIM]);
       expect(result.errors).toEqual([]);
     }
   );
 
   it("evicts only the obsolete marketplace key from otherwise empty managed settings", async () => {
-    const { fs, manifest, result } = await recovery({
+    const { fs, result } = await recovery({
       ...REAL,
       settings: JSON.stringify({
         extraKnownMarketplaces: {},
@@ -290,9 +289,12 @@ describe("marketplace sync recovery preserves public ownership and failure outco
     const content = await fs.readFile(resolve(ROOT, `.${tool}/settings.json`));
     expect(JSON.parse(content)).toEqual({
       permissions: { allow: ["Read"] },
-      enabledPlugins: { [`review@${ALIAS}`]: false, "personal@external": true },
+      enabledPlugins: {
+        [`review@${ALIAS}`]: false,
+        [`review@${HOST}`]: true,
+        "personal@external": true,
+      },
     });
-    expect(manifest.getToolFiles(tool)[0]?.hash.value).toBe(FileHash.of(content).value);
     expect(result.errors).toEqual([]);
   });
 });

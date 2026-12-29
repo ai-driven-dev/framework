@@ -99,6 +99,7 @@ function setup(
     command.execute({
       toolId,
       projectRoot: "/p",
+      consentToSwitch: async () => false,
       scope: options.scope ?? "project",
       marketplaces: [{ name: "aidd", scope: options.scope ?? "project" }],
       claims: { ...NONE, ...options.claims },
@@ -142,6 +143,7 @@ describe("register plugin with host", () => {
     const result = await command.execute({
       toolId: TOOL.claude,
       projectRoot: "/p",
+      consentToSwitch: async () => false,
       scope: "project",
       marketplaces: [],
       claims: NONE,

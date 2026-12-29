@@ -6,6 +6,7 @@ import { FileHash } from "../../../../../../src/shared/domain/file-hash.js";
 import { InstallationFile } from "../../../../../../src/shared/domain/installation-file.js";
 import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 import { aManifest } from "../../../testing/manifest.builder.js";
 
@@ -13,7 +14,7 @@ const ROOT = "/test-project";
 
 function deleterOver(fs: InMemoryFileAdapter): DeleteTrackedProjectFiles {
   return new DeleteTrackedProjectFiles(
-    { fs, logger: new CapturingLogger(), homedir: () => "/home/dev" },
+    { fs: mergingFiles(fs), logger: new CapturingLogger(), homedir: () => "/home/dev" },
     registeredTools()
   );
 }

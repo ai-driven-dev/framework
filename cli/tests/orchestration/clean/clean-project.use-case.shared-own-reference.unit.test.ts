@@ -8,6 +8,7 @@ import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js"
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
 import { InMemoryMarketplaceRegistry } from "../../shared/testing/in-memory-marketplace-registry.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { saying } from "../../shared/testing/saying.builder.js";
 import {
   SECOND_SYNTHETIC_TOOL,
@@ -66,7 +67,7 @@ describe("clean: shared source own reference", () => {
         await userSourceReferences.addReference("1.0.0", PROJECT_ROOT);
         await userSourceReferences.addReference("1.0.0", OTHER_PROJECT_ROOT);
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           manifestRepo,
           new CapturingLogger(),
           new UpdateGitignore(fs),
@@ -110,7 +111,7 @@ describe("clean: shared source own reference", () => {
           throw new Error("gitignore cleanup failed");
         };
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
           new CapturingLogger(),
           gitignore,
@@ -163,7 +164,7 @@ describe("clean: shared source own reference", () => {
         await userSourceReferences.addReference("1.0.0", PROJECT_ROOT);
         await userSourceReferences.addReference("1.0.0", OTHER_PROJECT_ROOT);
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           manifestRepo,
           new CapturingLogger(),
           new UpdateGitignore(fs),
@@ -205,7 +206,7 @@ describe("clean: shared source own reference", () => {
         await userSourceReferences.addReference("1.0.0", PROJECT_ROOT);
         await userSourceReferences.addReference("2.0.0", OTHER_PROJECT_ROOT);
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           manifestRepo,
           new CapturingLogger(),
           new UpdateGitignore(fs),
@@ -245,7 +246,7 @@ describe("clean: shared source own reference", () => {
         await userSourceReferences.addReference("0.9.0", OTHER_PROJECT_ROOT);
         const logger = new CapturingLogger();
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           manifestRepo,
           logger,
           new UpdateGitignore(fs),
@@ -291,7 +292,7 @@ describe("clean: shared source own reference", () => {
         );
         const logger = new CapturingLogger();
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           manifestRepo,
           logger,
           new UpdateGitignore(fs),
@@ -332,7 +333,7 @@ describe("clean: shared source own reference", () => {
         );
         const logger = new CapturingLogger();
         const useCase = new CleanWithKnownHostSource(
-          fs,
+          mergingFiles(fs),
           manifestRepo,
           logger,
           new UpdateGitignore(fs),

@@ -9,6 +9,7 @@ import type { MergeFileEntry } from "../../../../../../src/shared/domain/merge.j
 import type { ToolId } from "../../../../../../src/shared/domain/tool.js";
 import { CapturingLogger } from "../../../../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../../../../shared/testing/in-memory-file-adapter.fake.js";
+import { mergingFiles } from "../../../../../shared/testing/merging-files.builder.js";
 import { registeredTools, TOOL } from "../../../../../shared/testing/registered-tools.builder.js";
 
 const homedir = (): string => "/home/dev";
@@ -42,7 +43,12 @@ function removal(
   allToolIds: ToolId[],
   logger = new CapturingLogger()
 ): Promise<string[]> {
-  return new RemoveToolFiles(target.fs, logger, registeredTools(), () => "/home/dev").execute({
+  return new RemoveToolFiles(
+    mergingFiles(target.fs),
+    logger,
+    registeredTools(),
+    () => "/home/dev"
+  ).execute({
     toolId,
     allToolIds,
     manifest: target.manifest,

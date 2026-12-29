@@ -69,6 +69,8 @@ export interface RemovedFromHost {
   readonly withdrawal: RegisteredTool;
   readonly registrations: RegistrationRecord;
   readonly removedHostNames: ReadonlySet<string>;
+  /** Left registered on purpose, and already said so: their cache is not judged again. */
+  readonly keptHostNames: ReadonlySet<string>;
 }
 
 /** What a withdrawal reads and acts through: files, the log, and the host's ports. */

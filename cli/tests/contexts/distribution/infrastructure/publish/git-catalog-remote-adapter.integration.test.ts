@@ -1,6 +1,7 @@
 import { stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CatalogRemoteError } from "../../../../../src/contexts/distribution/contract/distribution.error.js";
 import { git, sandboxGitRunner } from "../../../../shared/testing/git-sandbox.builder.js";
 import { aFailingGit } from "../../../../shared/testing/stub-git.builder.js";
 import { anAwaitedGit } from "../../testing/awaited-git.fake.js";
@@ -191,5 +192,20 @@ describe("when the git adapter publishes to a bare repository", () => {
         );
       }
     );
+  });
+});
+
+describe("when the git adapter asks a remote for a tag", () => {
+  const sandbox = aPublishSandbox();
+
+  afterEach(sandbox.dispose);
+
+  it("throws for a remote it cannot reach, never reading it as holding no tag", async () => {
+    const bare = await sandbox.remote();
+    const missing = join(await sandbox.tempDir("aidd-missing-remote-"), "never-created.git");
+
+    await expect(
+      aGitCatalogRemote(sandboxGitRunner(bare.env)).holdsTag(missing, "claude-v1.0.0")
+    ).rejects.toThrow(CatalogRemoteError);
   });
 });

@@ -82,6 +82,64 @@ describe("recording the agent provider of each host", () => {
 
     await expect(
       record.execute({ hosts: [TOOL.antigravity], provider: "anthropic" })
-    ).rejects.toThrow('No agent provider is supported for "antigravity".');
+    ).rejects.toMatchObject({ name: "UnsupportedAgentProviderError", host: TOOL.antigravity });
+  });
+
+  it("saves the tier overrides of the hosts it records, handing back what they replaced", async () => {
+    const store = new InMemoryAgentModelStore(
+      {},
+      {},
+      { claude: { light: "old" }, cursor: { smart: "kept" } }
+    );
+    const record = new RecordAgentProviders(store, registeredTools());
+
+    const { overridesBefore } = await record.execute({
+      hosts: [TOOL.claude],
+      provider: "anthropic",
+      overrides: { smart: "claude-opus-9" },
+    });
+
+    expect(store.overrides).toStrictEqual({
+      claude: { smart: "claude-opus-9" },
+      cursor: { smart: "kept" },
+    });
+    expect(overridesBefore).toStrictEqual({ claude: { light: "old" }, cursor: { smart: "kept" } });
+  });
+
+  it("refuses tier models for a host saved on no provider before writing anything", async () => {
+    const { store, record } = recorder({ opencode: null });
+
+    await expect(
+      record.execute({ hosts: [TOOL.opencode], keepSaved: true, overrides: { smart: "x" } })
+    ).rejects.toMatchObject({ name: "ModelsWithoutProviderError", host: TOOL.opencode });
+    expect(store.providers).toStrictEqual({ opencode: null });
+    expect(store.overrides).toStrictEqual({});
+  });
+
+  it("writes the providers and their overrides in one save", async () => {
+    const { store, record } = recorder();
+
+    await record.execute({
+      hosts: [TOOL.claude],
+      provider: "anthropic",
+      overrides: { smart: "claude-opus-9" },
+    });
+
+    expect(store.choiceWrites).toBe(1);
+  });
+
+  it("forgets a host's overrides once it is saved on no provider, keeps them when saved ones are kept", async () => {
+    const store = new InMemoryAgentModelStore(
+      { claude: "anthropic" },
+      {},
+      { claude: { smart: "x" } }
+    );
+    const record = new RecordAgentProviders(store, registeredTools());
+
+    await record.execute({ hosts: [TOOL.claude], keepSaved: true });
+    expect(store.overrides).toStrictEqual({ claude: { smart: "x" } });
+
+    await record.execute({ hosts: [TOOL.claude] });
+    expect(store.overrides).toStrictEqual({});
   });
 });

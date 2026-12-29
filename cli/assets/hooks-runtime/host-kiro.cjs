@@ -45,6 +45,28 @@ function filesOf(event, files) {
   return event === "PreToolUse" ? files.map(({ path }) => ({ path })) : files;
 }
 
+/** Kiro payloads carry no continuation marker: a Stop this copy continued leaves one in the temp
+ * folder, which the session's next Stop takes, as that continuation's own end. Keyed by this copy's
+ * folder too, so one plugin's continuation never silences another's. No safe folder: no marker. */
+function continuedFile(sessionId, create) {
+  if (typeof sessionId !== "string") return null;
+  const folder = hooksFolder("kiro-continued", create);
+  if (folder === null) return null;
+  const key = require("node:crypto").createHash("sha256").update(`${__dirname}\0${sessionId}`);
+  return path.join(folder, key.digest("hex"));
+}
+
+/** Whether this copy continued the turn now ending; the marker is taken. */
+function takeContinued(sessionId) {
+  const file = continuedFile(sessionId, false);
+  try {
+    fs.unlinkSync(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function readEvent() {
   current = undefined;
   const raw = readPayload();
@@ -58,7 +80,7 @@ function readEvent() {
     ...(SHELLS.has(raw.tool_name) && typeof raw.tool_input?.command === "string"
       ? { command: raw.tool_input.command }
       : {}),
-    stopActive: false, // Kiro payloads carry no continuation marker
+    stopActive: event === "Stop" && takeContinued(raw.session_id),
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
     cwd,
     raw,
@@ -70,22 +92,25 @@ function print(output) {
   process.stdout.write(`${JSON.stringify(output)}\n`);
 }
 
-// A block decision at Stop: https://kiro.dev/docs/hooks/types/ (CLI tab)
-/** Asks the model to go on before the turn ends, with `text` as what it must do. Asks once: a
- * turn end that is already a continuation is never continued again. */
+/** Asks the model to go on before the turn ends, with `text` as what it must do, once: the
+ * marker it leaves makes the continuation's own Stop end. A block decision at Stop:
+ * https://kiro.dev/docs/hooks/types/ (CLI tab) */
 function continueTurn(text) {
   if (current?.event !== "Stop" || typeof text !== "string" || text === "") return;
   if (current.stopActive === true) return;
   print({ decision: "block", reason: text });
+  try {
+    const file = continuedFile(current.sessionId, true);
+    if (file !== null) fs.writeFileSync(file, "", { mode: 0o600 });
+  } catch {}
 }
 
 /** A SessionStart hook's standard output is added to the agent's context as printed
- * (https://kiro.dev/docs/hooks/types/), so the text goes out bare. At Stop, any answer continues
- * the turn. Output after a tool call was never seen reaching the model, so none is printed. */
+ * (https://kiro.dev/docs/hooks/types/), so the text goes out bare. Output after a tool call was
+ * never seen reaching the model, and at Stop only a block does, so neither prints anything. */
 function answer({ text } = {}) {
-  if (current === undefined || typeof text !== "string" || text === "") return;
-  if (current.event === "Stop") return continueTurn(text);
-  if (current.event === "SessionStart") process.stdout.write(`${text}\n`);
+  if (current?.event !== "SessionStart" || typeof text !== "string" || text === "") return;
+  process.stdout.write(`${text}\n`);
 }
 
 /** Refuses the tool call about to run, with `reason` as what the model is told. Does nothing at any
@@ -95,10 +120,11 @@ function refuse(reason) {
   denyToolCall(reason);
 }
 
-/** Exit code 2 with the reason on standard error. */
+/** The exit code by which the host refuses the tool call, the reason on standard error. */
+const EXIT_REFUSED = 2;
 function denyToolCall(reason) {
   process.stderr.write(reason);
-  process.exitCode = 2;
+  process.exitCode = EXIT_REFUSED;
 }
 
 /** Whether `folder` is a folder of this user's alone, created when `create` and missing; its parent must exist. */
@@ -132,4 +158,33 @@ function hooksFolder(name, create) {
   return ownFolder(hooks, create) && ownFolder(own, create) ? own : null;
 }
 
-module.exports = { readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
+/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`, which
+ * never holds a turn end, `continue` before the turn ends, or `refuse` the tool about to run. Its
+ * `text` for the model and `person` for the person are lists of `{ case, values }`, each a
+ * message of what `messages` loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
+ * case, answers nothing and exits 0, with one line on standard error. */
+function run(hook, messages = () => ({})) {
+  let loaded;
+  const told = (said = []) =>
+    said
+      .map(({ case: name, values = {} }) => {
+        if (!Object.hasOwn(loaded, name)) throw new Error(`no message for case ${name}`);
+        return loaded[name].replace(/\{(\w+)\}/gu, (whole, key) =>
+          key in values ? values[key] : whole
+        );
+      })
+      .join("\n");
+  try {
+    const event = readEvent();
+    const verdict = event === undefined ? undefined : hook(event);
+    loaded = messages();
+    const [text, person] = [told(verdict?.text), told(verdict?.person)];
+    if (verdict?.kind === "inform") answer({ text, person });
+    else if (verdict?.kind === "continue") continueTurn(text, person);
+    else if (verdict?.kind === "refuse") refuse(text);
+  } catch (error) {
+    process.stderr.write(`aidd hook failed: ${String(error?.message ?? error).split("\n")[0]}\n`);
+  }
+}
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

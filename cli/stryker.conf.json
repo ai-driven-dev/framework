@@ -7,6 +7,7 @@
   "coverageAnalysis": "perTest",
   "timeoutMS": 20000,
   "timeoutFactor": 3,
+  "dryRunTimeoutMinutes": 10,
   "thresholds": {
     "high": 80,
     "low": 60,

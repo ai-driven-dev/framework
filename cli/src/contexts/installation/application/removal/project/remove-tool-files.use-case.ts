@@ -1,16 +1,13 @@
 import { dirname, join } from "node:path";
-import {
-  isMergeContentEmpty,
-  type MergeFileEntry,
-  removeEntriesFromJson,
-} from "../../../../../shared/domain/merge.js";
 import type { ToolId } from "../../../../../shared/domain/tool.js";
 import type { FileReader } from "../../../../../shared/ports/file-reader.js";
 import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
 import type { Logger } from "../../../../../shared/ports/logger.js";
 import type { ToolCatalog } from "../../../../tools/contract/tool-catalog.js";
 import type { Manifest } from "../../../domain/manifest.js";
+import type { FileMerger } from "../../../ports/file-merger.js";
 import { deletePluginFilesForTool } from "../../plugin/files/delete-plugin-files.js";
+import { bundledSettingsAt, deleteMergedFile, leftOfMergedFile } from "./clean-merge-file-keys.js";
 
 /** One tool leaving a project, among the tools leaving with it. */
 export interface ToolRemoval {
@@ -23,7 +20,7 @@ export interface ToolRemoval {
 /** What other installed tools own is left in place. */
 export class RemoveToolFiles {
   constructor(
-    private readonly fs: FileReader & FileWriter,
+    private readonly fs: FileReader & FileWriter & FileMerger,
     private readonly logger: Logger,
     private readonly tools: ToolCatalog,
     private readonly homedir: () => string
@@ -90,60 +87,20 @@ export class RemoveToolFiles {
     return [...filePaths, ...mergePaths];
   }
 
+  /** Takes the tool's part out; the file goes only once nothing of anyone else's is left. */
   private async removeMergeFile(removal: ToolRemoval, relativePath: string): Promise<boolean> {
     const { toolId, manifest, projectRoot } = removal;
-    const mergeEntry = manifest.getMergeFiles(toolId).find((m) => m.relativePath === relativePath);
-    if (!mergeEntry) return false;
+    const mergeFile = manifest.getMergeFiles(toolId).find((m) => m.relativePath === relativePath);
     const fullPath = join(projectRoot, relativePath);
-    if (!(await this.fs.fileExists(fullPath))) return false;
-    const canDelete = this.computeDeletePermission(removal, relativePath);
-    if (mergeEntry.sectionKey === null && canDelete) {
-      await this.fs.deleteFile(fullPath);
-      await this.fs.deleteEmptyDirectories(dirname(fullPath));
+    if (!mergeFile || !(await this.fs.fileExists(fullPath))) return false;
+    const bundled = bundledSettingsAt(this.tools.profile(toolId), relativePath);
+    const left = await leftOfMergedFile(this.fs, fullPath, { mergeFile, bundled });
+    if (left === null) {
+      await deleteMergedFile(this.fs, fullPath);
       return true;
     }
-    return this.deleteOrWriteStripped(fullPath, mergeEntry, canDelete);
-  }
-
-  private computeDeletePermission(removal: ToolRemoval, relativePath: string): boolean {
-    const otherOwnersExist = this.otherToolsOwnMergeFile(removal, relativePath);
-    const isIdeTool = !this.tools.isAiTool(removal.toolId);
-    return !otherOwnersExist && !isIdeTool;
-  }
-
-  private async deleteOrWriteStripped(
-    fullPath: string,
-    mergeEntry: MergeFileEntry,
-    canDelete: boolean
-  ): Promise<boolean> {
-    const keys = Object.keys(mergeEntry.entries);
-    if (keys.length === 0) {
-      if (!canDelete) return false;
-      await this.deleteFileAndDir(fullPath);
-      return true;
-    }
-    const content = await this.fs.readFile(fullPath);
-    const cleaned = removeEntriesFromJson(content, mergeEntry.sectionKey, keys);
-    if (isMergeContentEmpty(cleaned, mergeEntry.sectionKey) || canDelete) {
-      await this.deleteFileAndDir(fullPath);
-      return true;
-    }
-    await this.fs.writeFile(fullPath, cleaned);
+    await this.fs.writeConfigFile(fullPath, left);
     return false;
-  }
-
-  private async deleteFileAndDir(fullPath: string): Promise<void> {
-    await this.fs.deleteFile(fullPath);
-    await this.fs.deleteEmptyDirectories(dirname(fullPath));
-  }
-
-  private otherToolsOwnMergeFile(removal: ToolRemoval, relativePath: string): boolean {
-    const { toolId, allToolIds, manifest } = removal;
-    const uninstallingSet = new Set([toolId, ...allToolIds]);
-    return manifest
-      .getInstalledToolIds()
-      .filter((id) => !uninstallingSet.has(id))
-      .some((id) => manifest.getMergeFiles(id).some((m) => m.relativePath === relativePath));
   }
 
   private computeSharedPaths(removal: ToolRemoval): Set<string> {

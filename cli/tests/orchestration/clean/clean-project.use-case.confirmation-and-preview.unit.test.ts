@@ -8,6 +8,7 @@ import { resolveHomeTemplate } from "../../../src/contexts/tools/contract/home-p
 import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
 import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
 import { InMemoryManifestRepository } from "../../shared/testing/in-memory-manifest-repository.fake.js";
+import { mergingFiles } from "../../shared/testing/merging-files.builder.js";
 import { RecordingPrompter } from "../../shared/testing/recording-prompter.fake.js";
 import {
   atProject,
@@ -50,7 +51,7 @@ describe("clean: confirmation and preview", () => {
       const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT);
       const logger = new CapturingLogger();
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         logger,
         new UpdateGitignore(fs)
@@ -87,7 +88,7 @@ describe("clean: confirmation and preview", () => {
       const manifestRepo = new InMemoryManifestRepository(manifest, PROJECT_ROOT);
       const logger = new CapturingLogger();
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         manifestRepo,
         logger,
         new UpdateGitignore(fs)
@@ -109,7 +110,7 @@ describe("clean: confirmation and preview", () => {
     it("reports nothing found and nothing to preview", async () => {
       const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(null, PROJECT_ROOT),
         new CapturingLogger(),
         new UpdateGitignore(fs)
@@ -132,7 +133,7 @@ describe("clean: confirmation and preview", () => {
       prompter: RecordingPrompter | undefined
     ) {
       return new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(seedTrackedFiles(HOST, fs, ["a.md"]), PROJECT_ROOT),
         new CapturingLogger(),
         new UpdateGitignore(fs),
@@ -211,7 +212,7 @@ describe("clean: confirmation and preview", () => {
       ]);
       manifest.addTool(HOST.codex, "1.0.0", [fileEntry("c.md")]);
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(manifest, PROJECT_ROOT),
         new CapturingLogger(),
         new UpdateGitignore(fs)
@@ -241,7 +242,7 @@ describe("clean: confirmation and preview", () => {
       });
       const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
         new CapturingLogger(),
         new UpdateGitignore(fs)
@@ -271,7 +272,7 @@ describe("clean: confirmation and preview", () => {
       });
       const fs = new InMemoryFileAdapter({}, [PROJECT_ROOT]);
       const useCase = new CleanWithKnownHostSource(
-        fs,
+        mergingFiles(fs),
         new InMemoryManifestRepository(manifest, PROJECT_ROOT, records),
         new CapturingLogger(),
         new UpdateGitignore(fs)

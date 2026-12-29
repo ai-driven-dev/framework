@@ -4,7 +4,6 @@ import type { FlatArtifactLayout } from "../../../shared/domain/materialization/
 import type { LinkSyntax } from "../../../shared/domain/materialization/link-syntax.js";
 import type { ConfigAsset } from "../../../shared/domain/reading/config-asset.js";
 import type { AiToolId, IdeToolId } from "../../../shared/domain/tool.js";
-import type { ConfigRef } from "./config-refs.js";
 import type { GlobalFiles, ProjectHooksLocation, SignalDirectory } from "./tool-vocabulary.js";
 
 /** How a tool takes plugins, asked and never read: each answer is a method. */
@@ -105,21 +104,14 @@ export interface McpPluginMerge {
 
 export interface ConfigFilePlace {
   readonly relativePath?: string;
-  readonly frameworkPath?: string;
 }
 
 /** A tool's mcp file, as an install asks it. */
 export interface McpConfigAnswers {
-  /** Whether the tool takes the framework config artifact named `configName` into this file. */
-  consumes(configName: string): boolean;
-  /** Every config artifact this file takes in, with where the canonical source keeps it. */
-  consumedRefs(): readonly ConfigRef[];
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** A plugin's mcp json rewritten to this tool's own shape. */
   transform(mcpJson: string): string;
-  /** Undefined when the platform needs no rewrite. */
-  launchTransformFor(platform: string): ((content: string) => string) | undefined;
   /** What the plugin contributed before is replaced; a user-owned server is a collision. */
   mergePluginServers(
     existing: string | null,
@@ -132,26 +124,12 @@ export interface McpConfigAnswers {
   withInstruction(existing: string | null, glob: string): string;
   /** The file without `glob` in its `instructions`; the file itself when it is not listed. */
   withoutInstruction(existing: string, glob: string): string;
-  /** Whether `relativePath` is the project file the tool's mcp servers live in by default. */
-  accepts(relativePath: string): boolean;
-  /** Whether the config asset named `fileName` is that file, merged over what a person keeps. */
-  isFrameworkPrimeJson(fileName: string): boolean;
   /** The file a project already keeps its mcp servers in, `exists` asking the project. */
   resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string>;
-  /** The tool's framework-owned config merged over what a person already keeps in the file. */
-  frameworkConfigOver(
-    baseConfig: string,
-    existing: string | null,
-    incoming: Record<string, unknown>
-  ): string;
 }
 
 /** A settings file a tool writes, as an install asks it. */
 export interface SettingsFileAnswers {
-  /** Whether the tool takes the framework config artifact named `configName` into this file. */
-  consumes(configName: string): boolean;
-  /** Every config artifact this file takes in, with where the canonical source keeps it. */
-  consumedRefs(): readonly ConfigRef[];
   /** Whether this file applies, `installed` telling which tools are there. */
   appliesWith(installed: (toolId: string) => boolean): boolean;
   /** Whether this file applies only because `toolId` is installed. */
@@ -159,6 +137,10 @@ export interface SettingsFileAnswers {
   /** Whether this file is the one at `destination`. */
   writes(destination: string): boolean;
   outputPath(): string;
+  /** Whether a value the person set in the file wins over the shipped one. */
+  keepsPersonsValues(): boolean;
+  /** The path a project already keeps the file at, else where it is created. */
+  resolveOutputPath(exists: (relativePath: string) => Promise<boolean>): Promise<string>;
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
   /** The file's fixed content, loaded through `loadAsset` when it lives in an asset. */
@@ -167,13 +149,14 @@ export interface SettingsFileAnswers {
 
 /** A hooks file a tool writes, as an install asks it. */
 export interface HooksFileAnswers {
-  /** Whether the tool takes the framework config artifact named `configName` into this file. */
-  consumes(configName: string): boolean;
   /** The file holding `content`, merged the tool's way, at its own path unless `place` says. */
   fileOf(content: string, place?: ConfigFilePlace): InstallationFile;
 }
 
-/** `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`. */
+/**
+ * `delivery` says who writes it: the tool's `install`, the `runtime` step, or its `section`. A
+ * `section` file is shared with the person and the host, so only what aidd ships goes in or out.
+ */
 export interface ShippedConfig {
   readonly name: string;
   readonly content: ConfigAsset;
@@ -181,7 +164,6 @@ export interface ShippedConfig {
   readonly delivery: "install" | "runtime" | "section";
 }
 
-/** In claiming order: the first that consumes a config artifact writes it. */
 export type ConfigWrite =
   | { readonly kind: "mcp"; readonly capability: McpConfigAnswers }
   | { readonly kind: "hooks"; readonly capability: HooksFileAnswers }
@@ -198,21 +180,41 @@ export interface RoleModels extends ModelChoice {
   readonly roles: readonly string[];
 }
 
+/** A model id a person chose for a tier, by tier name; an unnamed tier keeps the preset's. */
+export type TierOverrides = Readonly<Record<string, string>>;
+
+/** One tier a host is asked about: its preset model, the agent roles on it, the ids the table knows. */
+export interface TierChoice {
+  readonly tier: string;
+  readonly model: string;
+  readonly roles: readonly string[];
+  readonly known: readonly string[];
+}
+
 /** Which providers' models a tool's main session and agents run on, asked and never read. */
 export interface AgentModelAnswers {
   /** The providers it runs, in the framework's order. */
   providers(): readonly string[];
+  /** The provider whose models a hosted catalog variant pins, or undefined where it has none. */
+  hostedVariant(): string | undefined;
   /** The provider, once the tool is known to run it; else refused, naming the ones it runs. */
   supportedProvider(provider: string): string;
   /** The main session's model at the provider; its effort only where its settings take one. */
-  mainModel(provider: string): { readonly model: string; readonly effort?: string };
+  mainModel(
+    provider: string,
+    overrides?: TierOverrides
+  ): { readonly model: string; readonly effort?: string };
   /** The agent roles of each tier and their model at the provider, highest tier first. */
-  roleModels(provider: string): readonly RoleModels[];
+  roleModels(provider: string, overrides?: TierOverrides): readonly RoleModels[];
+  /** The tiers the tool asks about, lightest first; a tier whose model aidd leaves to the person is absent. */
+  tierChoices(provider: string): readonly TierChoice[];
+  /** Whether some plans of the tool refuse an agent that pins a model. */
+  pinRefusedOnSomePlans(): boolean;
   /** `file` is read from the machine-wide dir where the tool names no user settings file. */
   /** Null when the main session's model stays the tool's choice. */
   mainSettings(): { readonly file: string; readonly schema?: string } | null;
   /** The keys and values the main session's settings take for the provider. */
-  mainSettingsValues(provider: string): Readonly<Record<string, string>>;
+  mainSettingsValues(provider: string, overrides?: TierOverrides): Readonly<Record<string, string>>;
 }
 
 /** An AI assistant, as an outside caller asks it. */
@@ -228,7 +230,11 @@ export interface AiToolProfile {
   /** Flat when its plugins are injected into the project tree, a marketplace otherwise. */
   frameworkBuildMode(): FrameworkBuildMode;
   /** With a provider, each agent of a tiered role runs on that tier's model there. */
-  buildContract(mode: FrameworkBuildMode, provider?: string): ToolBuildContract | null;
+  buildContract(
+    mode: FrameworkBuildMode,
+    provider?: string,
+    overrides?: TierOverrides
+  ): ToolBuildContract | null;
   /** Where a flat plugin's file of `section` lands, relative to the project root. */
   flatInstallPath(section: FlatInstallSection, pluginName: string, fileName: string): string;
   /** Limit: matched by `<plugin>-`, so a name prefixing a sibling's claims its files; none does. */
@@ -251,8 +257,8 @@ export interface AiToolProfile {
   runtimeFiles(): Readonly<Record<string, string>>;
   /** The one shipped config of that name, or undefined when the tool ships none by it. */
   configAsset(name: string): ShippedConfig | undefined;
-  /** The mcp file the tool declares, or null. */
-  mcpConfig(): McpConfigAnswers | null;
+  /** Every config it ships, none when it ships none. */
+  configAssets(): readonly ShippedConfig[];
   flatPluginMcp(): McpConfigAnswers | null;
   /** The settings files the tool declares, none when it declares none. */
   settingsFiles(): readonly SettingsFileAnswers[];
@@ -282,6 +288,8 @@ export interface IdeToolProfile {
   settingsFiles(): readonly SettingsFileAnswers[];
   /** The one shipped config of that name, or undefined when the tool ships none by it. */
   configAsset(name: string): ShippedConfig | undefined;
+  /** Every config it ships, none when it ships none. */
+  configAssets(): readonly ShippedConfig[];
   /** The config files an install writes: each settings file. */
   configWrites(): readonly ConfigWrite[];
   /** Where its own commands sit in the project at `projectRoot`, or null when it declares none. */
