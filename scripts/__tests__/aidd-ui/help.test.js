@@ -98,10 +98,8 @@ describe("aidd-ui engine help", () => {
     for (const shape of [COUNT_LINE, ERROR_LINE, WARNING_LINE]) assert.ok(text.includes(shape), shape);
   });
 
-  it("names, as about the code, the errors validate reports on a file outside the design system", () => {
+  it("reports a code error on its file outside the design system, which --only leaves to others", () => {
     put(tmp, "src/ui/x.css", ".a { margin-left: 4px; color: #ff0000; }\n");
-    const named = engine("help", "validate").stdout.match(/((?:C\d+(?:, | and )?)+) are about the code/)[1].match(/C\d+/g);
-    assert.deepEqual(named, ["C4", "C6", "C10"]);
     const outside = validate(tmp).out.filter((line) => !line.startsWith(UI) && !line.includes(" warning ") && / C\d+ /.test(line)).map((line) => line.match(/ (C\d+) /)[1]);
     // C10 is pinned on a drifting token file in extract.test.js.
     assert.deepEqual(outside, ["C4", "C6"]);

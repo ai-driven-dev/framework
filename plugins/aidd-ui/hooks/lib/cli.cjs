@@ -8,8 +8,9 @@ const CREATED_FLAG = "--created";
 const REMOVED_FLAG = "--removed";
 const LANG_FLAG = "--lang";
 const TIMEOUT_FLAG = "--timeout";
+const ONLY_FLAG = "--only";
 
-const VALIDATE_USAGE = "node aidd-ui.cjs validate [project-root]";
+const VALIDATE_USAGE = `node aidd-ui.cjs validate [${ONLY_FLAG} <folder>,…] [project-root]`;
 const TOKENS_USAGE = "node aidd-ui.cjs tokens [project-root]";
 const IMPACT_USAGE = `node aidd-ui.cjs impact <id or token>… [${ROOT_FLAG} <dir>]`;
 const EXTRACT_USAGE = `node aidd-ui.cjs extract [${FORCE_FLAG}] [${ROOT_FLAG} <dir>]`;
@@ -32,6 +33,7 @@ module.exports = {
   REMOVED_FLAG,
   LANG_FLAG,
   TIMEOUT_FLAG,
+  ONLY_FLAG,
   VALIDATE_USAGE,
   TOKENS_USAGE,
   IMPACT_USAGE,

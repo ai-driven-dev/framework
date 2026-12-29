@@ -23,9 +23,11 @@ const HELP = {
       WARNING_LINE,
       "The fix names the engine command when the engine owns the write.",
       "It prints every problem, ungrouped.",
-      "C4, C6 and C10 are about the code, not the design system.",
+      "`--only` takes folders of `aidd_docs/ui/`, comma-separated, `.` for all.",
+      "With it, it prints only their problems, then counts the rest:",
+      "aidd-ui: <n> problem(s) outside <folders>, left to others",
     ],
-    exits: ["0 no error, a warning allowed.", "1 at least one error.", REFUSED],
+    exits: ["0 no error in the folders checked, a warning allowed.", "1 at least one error there.", REFUSED],
   },
   tokens: {
     summary: "Write the stylesheet from the tokens.",

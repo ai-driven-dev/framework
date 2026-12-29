@@ -16,7 +16,7 @@ const drafts = require("./lib/drafts.cjs");
 const { showcaseOf, languageOf } = require("./lib/showcase.cjs");
 const { bump, publish, validate: validateElements } = require("./lib/bump.cjs");
 const { HELP, commandList, helpText } = require("./lib/help.cjs");
-const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, TIMEOUT_FLAG, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
+const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, TIMEOUT_FLAG, ONLY_FLAG, VALIDATE_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
 const { handoff } = require("./lib/handoff.cjs");
 const { review } = require("./lib/review.cjs");
 const { look } = require("./lib/look.cjs");
@@ -65,10 +65,22 @@ function findingsOf(problems) {
 /** Every problem through the shared formatter, the file relative to the project root. */
 const formatAll = (problems) => formatFindings(PLUGIN, findingsOf(problems));
 
-function validate([root = process.cwd()]) {
+/** Whether a file sits in one of the folders of `aidd_docs/ui/` a run writes, `.` for all of it. */
+const inScope = (scope, file) => scope.map((folder) => path.posix.join(UI_DIR, folder)).some((base) => file === base || file.startsWith(`${base}/`));
+
+function validate(args) {
+  const { values, rest, error } = parse(args, { options: [ONLY_FLAG] });
+  if (error || rest.length > 1) {
+    console.error(`usage: ${VALIDATE_USAGE}`);
+    return EXIT_USAGE;
+  }
   return refusing(() => {
-    const problems = problemsOf(required(root));
+    const all = problemsOf(required(rest[0] ?? process.cwd()));
+    const scope = values[ONLY_FLAG]?.split(",").filter(Boolean);
+    const problems = scope ? all.filter((problem) => inScope(scope, problem.file)) : all;
     console.log(problems.length ? formatAll(problems) : VERDICT_VALID);
+    const left = all.length - problems.length;
+    if (scope && left) console.log(`${PLUGIN}: ${left} problem${left === 1 ? "" : "s"} outside ${scope.join(", ")}, left to others`);
     return problems.some(isError) ? EXIT_INVALID : EXIT_VALID;
   });
 }

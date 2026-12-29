@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { describe, it, beforeEach, afterEach } = require("node:test");
-const { UI, PATHS, HOOKS, LIB, ENGINE, makeTmp, removeTmp, lines, validate, writeProject, edit, editTokens, propose } = require("../fixtures/aidd-ui/project.js");
+const { UI, PATHS, HOOKS, LIB, ENGINE, engine, makeTmp, removeTmp, lines, validate, writeProject, edit, editTokens, propose } = require("../fixtures/aidd-ui/project.js");
 
 // The entries are scripts a user's machine runs, so each is driven as a subprocess with its
 // argument or its hook payload on stdin, which is what ships.
@@ -202,6 +202,42 @@ describe("aidd-ui validator entries", () => {
         err: "",
       });
     });
+  });
+
+  describe("E17 validate narrowed to the folders a run writes", () => {
+    const only = (scope) => {
+      const run = engine("validate", "--only", scope, tmp);
+      return { code: run.status, out: lines(run.stdout), err: run.stderr };
+    };
+    beforeEach(() => {
+      fs.appendFileSync(path.join(tmp, "src/ui/Button.tsx"), 'const style = "color: #ff0000";\n');
+      fs.rmSync(path.join(tmp, UI, "components/button.html"));
+    });
+
+    it("prints the problems in its folders, counts the others as left to others, and fails on its own errors", () => {
+      assert.deepEqual(only("components"), {
+        code: 1,
+        out: [
+          "aidd-ui: 1 error, 0 warnings",
+          `${UI}/components/button.md V1 "button.html" => write the render beside it`,
+          "aidd-ui: 1 problem outside components, left to others",
+        ],
+        err: "",
+      });
+    });
+
+    it("takes . as the whole design system, leaving the code's errors to others", () => {
+      assert.deepEqual(only("."), {
+        code: 1,
+        out: ["aidd-ui: 1 error, 0 warnings", `${UI}/components/button.md V1 "button.html" => write the render beside it`, "aidd-ui: 1 problem outside ., left to others"],
+        err: "",
+      });
+    });
+
+    it("passes when every error is outside its folders", () => {
+      assert.deepEqual(only("screens,drafts"), { code: 0, out: ["VALID", "aidd-ui: 2 problems outside screens, drafts, left to others"], err: "" });
+    });
+
   });
 
   describe("E9 commands", () => {
