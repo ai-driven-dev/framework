@@ -48,8 +48,8 @@ Source: {{file, ticket, or text}}
 
 ## Decisions
 
-<!-- Architecture-magnitude only, one you'd regret reversing. Omit if none. -->
+<!-- Architecture-magnitude only, one you'd regret reversing, or one a project rule decides or sets aside. Omit if none. -->
 
-| Decision   | Why   |
-| ---------- | ----- |
-| {{decision}} | {{why}} |
+| Decision   | Why   | Rule   |
+| ---------- | ----- | ------ |
+| {{decision}} | {{why}} | {{the project rule it follows or sets aside, or `none`}} |

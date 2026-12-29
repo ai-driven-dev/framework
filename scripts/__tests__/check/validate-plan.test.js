@@ -131,6 +131,7 @@ describe("validate-plan", () => {
     ["an unknown section", "plan.md", (s) => `${s}\n## Extra\n`, /plan\.md:\d+ PLAN-01 section "Extra" is not in the template/],
     ["sections out of order", "plan.md", (s) => s.replace("## Rules", "## Zzz").replace("## Impact", "## Rules").replace("## Zzz", "## Impact"), /out of order/],
     ["a table header renamed", "plan.md", (s) => s.replace("| Rule ", "| Law  "), /table header differs/],
+    ["a decision table naming no rule", "plan.md", (s) => s.replace(/(## Decisions[\s\S]*?)\| Decision +\| Why +\|[^\n]*\n\|[^\n]*\n\|[^\n]*/, "$1| Decision | Why |\n| --- | --- |\n| x | x |"), /section "Decisions": table header differs/],
     ["a front matter key missing", "plan.md", (s) => s.replace(/objective:.*\n/, ""), /front matter key "objective" missing/],
     ["a status outside the lifecycle", "phase-1.md", (s) => s.replace("status: pending", "status: implemented"), /phase-1\.md:\d+ PLAN-02 front matter "status" must be one of pending, in-progress, done/],
     ["an empty objective", "plan.md", (s) => s.replace(/objective:.*\n/, 'objective: ""\n'), /"objective" empty/],
