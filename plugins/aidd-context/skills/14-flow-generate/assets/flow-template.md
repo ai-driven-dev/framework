@@ -6,7 +6,7 @@ argument-hint: "[--auto] {{argument}}"
 
 # {{title}}
 
-Before any other step, start the run with this flow's `scripts/flow-state.cjs <task-folder> start <auto|interactive>`, then follow what it prints: the task folder is the request's own, reused or created under `{task-folder}`, and the mode is `auto` only when the request opens with `--auto`.
+Before any other step, start the run with this flow's `scripts/flow-state.cjs <task-folder> start <auto|interactive>`, then follow what it prints: the task folder is the request's own, reused or created under `{task-folder}`, and the mode is `auto` only when the request carries `--auto`.
 
 ```mermaid
 flowchart TD

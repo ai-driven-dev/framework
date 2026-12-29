@@ -170,11 +170,11 @@ describe("flow state", () => {
       assert.ok(started.includes(path.join(flow, "assets", "brief.md")), started);
     }));
 
-  it("hands each call to the agent it names, whatever the task's size", () =>
+  it("runs each call through the skill or agent it names, whatever the task's size", () =>
     withFlow(({ run }) => {
       const started = run("start", "auto").out;
 
-      assert.match(started, /a call that names an agent goes through that agent, even for a small change, never yourself/u);
+      assert.match(started, /each through what it names: a skill is loaded, an agent is handed the work, never done yourself, even for a small change/u);
     }));
 
   it("lists the calls of the phase a resumed run stands in", () =>
