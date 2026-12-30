@@ -77,46 +77,31 @@ For a native plugin install, [choose your tool](docs/INSTALL.md#marketplace). Th
 
 ## Quick start
 
-<table>
-<thead><tr><th width="800">Run</th><th width="1200">When</th></tr></thead>
-<tbody>
-<tr><td><code>/aidd-context:00-onboard</code></td><td>First time, or unsure what to do next. It reads the project and tells you.</td></tr>
-<tr><td><code>/aidd-context:02-project-memory</code></td><td>You want the AI to learn your project once, then remember it.</td></tr>
-</tbody>
-</table>
+One command to remember. It reads your project, skips what is done and shows the next step:
 
-## Flows
-
-One command chains the skills and agents, and stops for your approval at each key step.
-
-| You have | Run | You approve |
-| --- | --- | --- |
-| A feature | `/aidd-orchestrator:01-sdlc` | the contract, the plan, the outcome |
-| A bug | `/aidd-orchestrator:03-fix-bug` | the diagnosis, the plan, the outcome |
-| A small, clear change | `/aidd-orchestrator:04-small-change` | the stated change, the outcome |
-| Code to refactor | `/aidd-orchestrator:06-refactor` | the scope, the plan, the outcome |
-| A review to answer | `/aidd-orchestrator:05-answer-review` | the triage, the plan, the outcome |
-| A backlog to refine | `/aidd-orchestrator:02-backlog` | the triage, the changes |
-
-A feature, with your approvals in yellow:
+```text
+/aidd-context:00-onboard
+```
 
 ```mermaid
 flowchart LR
-  contract["contract"] --> plan["plan"] --> build["build"] --> checks["checks"] --> review["review"] --> pr(["draft PR"])
-  checks -. "red" .-> build
-  review -. "findings" .-> build
+  onboard(["<b>onboard</b>"]) --> memory["<b>1. Memory</b><br/>the AI learns<br/>your project"] --> harness["<b>2. Harness</b><br/>your skills, rules,<br/>agents, hooks, flows"] --> need["<b>3. Your need</b><br/>the flow or skill<br/>that answers it"]
+  need -. "next need" .-> need
 
   classDef step fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
-  classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
-  class build,checks step
-  class contract,plan,review you
-  class pr plain
+  classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
+  class memory,harness,need step
+  class onboard entry
 ```
 
-- Add `--auto` to the request to skip the approvals.
-- Your own process: `/aidd-context:15-flow-generate` writes a flow on the same rules.
-- Every skill also runs by hand: [guides by goal](docs/GUIDES.md).
+| Step | Run it directly |
+| --- | --- |
+| 1. Memory, once per project | `/aidd-context:02-project-memory` |
+| 2. Harness, when you repeat yourself | `/aidd-context:03-context-generate` |
+| 3. Your need, such as a feature | `/aidd-orchestrator:01-sdlc` |
+
+- A flow takes your request to a draft pull request and stops for your approval; `--auto` skips the stops.
+- Every flow and skill, by goal: [guides](docs/GUIDES.md#4-flows).
 
 ## Plugins
 
