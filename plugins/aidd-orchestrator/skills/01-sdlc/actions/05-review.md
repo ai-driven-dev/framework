@@ -47,9 +47,8 @@ flowchart TD
 
 - The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reproduced finding.
 - Challenge that each Done-when of spec.md is met and no Non-goal changed, hidden or removed, reporting nothing outside the ticket.
-- A finding goes back to deliver only with an input that reproduces it and that already exists in the request's source (ticket.md, spec.md), the tests or the fixtures.
-- Any other finding is a theoretical limit: keep it out of the findings, for publish to list in the pull request notes.
-- Each agent's brief states this rule and asks it to mark each finding reproduced (with the input) or limit.
+- A finding goes back to deliver only with an input that reproduces it and that already exists in the request's source (ticket.md, spec.md), the tests or the fixtures: mark it reproduced, with that input.
+- Mark any other finding a theoretical limit and keep it out of the findings, for publish to list in the pull request notes.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the merged findings as the brief's Findings to answer, with each report path.
 - Turn each objection of a refused outcome into a finding.

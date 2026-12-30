@@ -416,16 +416,29 @@ describe("flow state refusals", () => {
       }));
   }
 
-  it("refuses as usage a task folder that is missing, the project root, or a path the printed command cannot quote, naming it", () =>
+  it("creates the task folder a start names by its absolute path", () =>
+    withFlow(({ runIn, root }) => {
+      const task = path.join(root, "2026_12", "new-task");
+
+      assert.equal(runIn(task, "start", "auto").status, 0);
+
+      assert.ok(fs.existsSync(path.join(task, "flow.json")));
+    }));
+
+  it("refuses as usage a missing folder past the start or named relatively, the project root, or a path the printed command cannot quote, naming it", () =>
     withFlow(({ runIn, root }) => {
       fs.mkdirSync(path.join(root, "a$b"));
+      fs.writeFileSync(path.join(root, "a-file"), "");
+      const absent = path.join(root, "absent");
       const cases = [
-        [path.join(root, "absent"), "misuse-folder", path.join(root, "absent")],
+        [absent, "misuse-folder", absent, ["route", "ready"]],
+        ["absent-relative", "misuse-folder", "absent-relative"],
+        [path.join(root, "a-file"), "misuse-folder", path.join(root, "a-file")],
         [root, "misuse-root", root],
         [path.join(root, "a$b"), "misuse-unquotable", path.join(root, "a$b")],
       ];
-      for (const [folder, message, named] of cases) {
-        const result = runIn(folder, "start", "auto");
+      for (const [folder, message, named, args = ["start", "auto"]] of cases) {
+        const result = runIn(folder, ...args);
         assert.equal(result.status, 2, message);
         assert.ok(result.err.includes(said(message, { folder: named })), result.err);
       }

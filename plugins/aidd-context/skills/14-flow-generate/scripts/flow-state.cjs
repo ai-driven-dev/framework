@@ -220,6 +220,8 @@ function main() {
   let file = folder;
   try {
     if (!folder || !name) misuse("misuse-arguments");
+    // A relative path would be created wherever the model happens to stand, such as inside the skill.
+    if (name === "start" && path.isAbsolute(folder) && !fs.existsSync(folder)) fs.mkdirSync(folder, { recursive: true });
     if (!fs.existsSync(folder) || !fs.statSync(folder).isDirectory()) misuse("misuse-folder", { folder });
     // A project root would make the task folder commit the whole tree.
     if (fs.existsSync(path.join(folder, ".git"))) misuse("misuse-root", { folder });
