@@ -120,6 +120,14 @@ test("tool_used: counts calls matching input_match within min and max", () => {
   assert.equal(run(g("tool_used", { tool: "Skill" })).explanation, "Skill called 0x (expected 1..∞)");
 });
 
+test("codex: a file written by patch counts as a write, its content in the trace", () => {
+  const input = 'const patch = "*** Begin Patch\\n*** Add File: /t/changes.md\\n+# Changes\\n+- export-notes-to-word\\n*** End Patch"; await tools.apply_patch(patch)';
+  const rollout = JSON.stringify({ type: "response_item", payload: { type: "custom_tool_call", name: "exec", call_id: "c", input } });
+  const [write] = normalizeCodex("", rollout).calls;
+  assert.equal(write?.tool, "Write");
+  assert.match(write.input.patch, /changes\.md.*export-notes-to-word/u);
+});
+
 test("tool_order: the first before precedes the first after", () => {
   const before = { tool: "Bash", input_match: "start\\b" };
   assert.equal(run(g("tool_order", { before, after: "Agent" })).passed, true);

@@ -122,6 +122,7 @@ function rolloutCalls(rollout) {
       calls.push({ tool: "Bash", input: { command: p.input }, id: p.call_id });
       for (const skill of skillsRead(p.input)) calls.push({ tool: "Skill", input: { skill }, output: "" });
     }
+    if (p.type === "custom_tool_call" && p.input.includes("*** Begin Patch")) calls.push({ tool: "Write", input: { patch: p.input }, output: "" });
     if (p.type === "function_call" && p.name === "spawn_agent") {
       const { agent_type: role, task_name: task } = JSON.parse(p.arguments);
       calls.push({ tool: "Agent", input: { subagent_type: role, description: task }, output: "" });
