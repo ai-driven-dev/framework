@@ -1,6 +1,6 @@
 # AIDD kits for Docker Sandboxes
 
-Docker Sandbox mixin kits that install the [AI-Driven Dev (AIDD)](https://github.com/ai-driven-dev/framework) framework into a sandbox: the recommended plugins, installed through the `aidd` CLI at the release the kit was published from. One kit per coding agent, `aidd-sbx-<agent>`, from one template (`spec.yaml`) and one list of agents (`targets.yaml`).
+Docker Sandbox mixin kits that install the [AI-Driven Dev (AIDD)](https://github.com/ai-driven-dev/framework) framework into a sandbox: the recommended plugins, installed through the `aidd` CLI at the release the kit was published from. One kit per coding agent, `aidd-sbx-<agent>`, from one template (`aidd-sbx.yaml`, kit spec v3, `sbx` 0.45 or later) and one list of agents (`targets.yaml`).
 
 Agents: `claude`. Others follow once their kit has run in a real sandbox.
 
@@ -18,11 +18,11 @@ On a new one:
 sbx run <agent> --kit ghcr.io/ai-driven-dev/aidd-sbx-<agent>:<version>
 ```
 
-Against this checkout, before it is published (`spec.yaml` holds placeholders until stamped):
+Against this checkout, before it is published (`aidd-sbx.yaml` holds placeholders until stamped; the output directory names the kit, so it must be `aidd-sbx-<agent>`):
 
 ```bash
-node scripts/stamp-kit.js <agent> <release> <cli-version> /tmp/aidd-kit
-sbx run <agent> --kit /tmp/aidd-kit
+node scripts/stamp-kit.js <agent> <release> <cli-version> /tmp/aidd-sbx-<agent>
+sbx run <agent> --kit /tmp/aidd-sbx-<agent>
 ```
 
 ## Add an agent

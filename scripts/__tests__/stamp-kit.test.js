@@ -12,10 +12,16 @@ const targetsPath = path.join(root, "kits/aidd-sbx/targets.yaml");
 
 const tools = () => Object.keys(yaml.load(fs.readFileSync(targetsPath, "utf8")));
 
-function stamp(tool, dir) {
+/** A v3 kit is named after its directory, so the output directory carries the kit name. */
+function stamp(tool, parent) {
+  const dir = path.join(parent, `aidd-sbx-${tool}`);
   execFileSync("node", [stampPath, tool, "1.2.3", "4.5.6", dir], { stdio: "pipe" });
-  return yaml.load(fs.readFileSync(path.join(dir, "spec.yaml"), "utf8"));
+  const text = fs.readFileSync(path.join(dir, `aidd-sbx-${tool}.yaml`), "utf8");
+  assert.ok(text.startsWith("# syntax=docker/sandbox-kit:3\n"), "the descriptor opens with the v3 syntax line");
+  return yaml.load(text);
 }
+
+const capability = (spec, type) => spec.capabilities.find((c) => c.type.startsWith(`com.docker.sandbox/${type}@`)).config;
 
 /** Runs the merge command verbatim, pointed at fixture paths instead of its hardcoded
  * `/etc/claude-code/managed-settings.json` and `~agent/.claude/settings.json`. */
@@ -27,7 +33,7 @@ function runMerge(mergeCommand, managed, user) {
 }
 
 function claudeMergeCommand() {
-  return withTempDir((dir) => stamp("claude", path.join(dir, "kit")).setup.install[1].command);
+  return withTempDir((dir) => capability(stamp("claude", dir), "lifecycle").install[1].command);
 }
 
 function withTempDir(fn) {
@@ -42,14 +48,17 @@ function withTempDir(fn) {
 test("every target stamps a kit named after its agent, installed through the aidd CLI at the release", () => {
   for (const tool of tools()) {
     withTempDir((dir) => {
-      const spec = stamp(tool, path.join(dir, "kit"));
-      const command = spec.setup.install[0].command.replace(/\\\n\s*/g, "");
+      const spec = stamp(tool, dir);
+      const command = capability(spec, "lifecycle").install[0].command.replace(/\\\n\s*/g, "");
 
-      assert.equal(spec.name, `aidd-sbx-${tool}`);
+      assert.equal(spec.schemaVersion, "3");
+      assert.equal(spec.name, undefined, "a v3 kit is named by its directory");
       assert.equal(spec.version, "1.2.3");
       assert.match(command, new RegExp(`@ai-driven-dev/cli@4\\.5\\.6 setup --global --source remote --ide ${tool} --plugins recommended --release "v1\\.2\\.3"`));
       assert.doesNotMatch(JSON.stringify(spec), /@TOOL@|@RELEASE@|@CLI@|claude plugin install|for plugin in/);
-      assert.deepEqual(spec.permissions.network.allow, ["github.com", "registry.npmjs.org"]);
+      const network = capability(spec, "network-policy");
+      assert.deepEqual(network.install.allow, ["github.com", "registry.npmjs.org"]);
+      assert.deepEqual(network.runtime.allow, ["github.com", "registry.npmjs.org"]);
     });
   }
 });
@@ -58,7 +67,7 @@ test("only a target that asks for it mirrors the install into managed settings",
   const wanted = yaml.load(fs.readFileSync(targetsPath, "utf8"));
   for (const tool of tools()) {
     withTempDir((dir) => {
-      const steps = stamp(tool, path.join(dir, "kit")).setup.install.length;
+      const steps = capability(stamp(tool, dir), "lifecycle").install.length;
       assert.equal(steps, wanted[tool].managedSettings === true ? 2 : 1, tool);
     });
   }
