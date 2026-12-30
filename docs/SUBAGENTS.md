@@ -69,18 +69,19 @@ aidd setup --global --ide codex,opencode --plugins all --provider openai   # eve
 aidd setup --global --ide codex,opencode --plugins all --agents-only   # every project, agents refreshed on each tool's saved provider, main session untouched
 ```
 
-| Tier | Runs | openai | anthropic | mistral |
-| --- | --- | --- | --- | --- |
-| smart | Reviewer | `gpt-6.1-sol` | `claude-opus-5-5` | `mistral-large-4` |
-| standard | Main session | `gpt-6.1-terra` | `claude-sonnet-5-5` | `mistral-large-4` |
-| light | Explorer, executor, validator | `gpt-6-luna` | `claude-haiku-5-5` | `mistral-small-latest` |
+| Tier | Runs | openai | anthropic | mistral | claude-agent |
+| --- | --- | --- | --- | --- | --- |
+| smart | Reviewer | `gpt-6.1-sol` | `claude-opus-5-5` | `mistral-large-4` | `opus` |
+| standard | Main session | `gpt-6.1-terra` | `claude-sonnet-5-5` | `mistral-large-4` | `sonnet` |
+| light | Explorer, executor, validator | `gpt-6-luna` | `claude-haiku-5-5` | `mistral-small-latest` | `haiku` |
 
-Claude Code takes anthropic, Codex openai, Copilot openai or anthropic, Cursor anthropic, OpenCode and Kilo all three. OpenCode names the anthropic models `claude-code/<model>`: it reaches them through Claude Code. A run takes one provider, so every `--ide` it names must take it: `--ide claude,codex` is refused.
+Claude Code takes anthropic, Codex openai, Copilot openai or anthropic, Cursor anthropic, Kilo those three, OpenCode all four. A run takes one provider, so every `--ide` it names must take it: `--ide claude,codex` is refused.
 
 The tiers are the only knobs, the roles stay fixed: `--model light=<id>,smart=<id>` changes a tier's model and keeps its effort. An id outside the table is installed with a warning, and some Copilot plans refuse an agent that pins any model.
 
 - `--model` needs a provider and starts from its preset; a new `--provider`, `none` included, forgets it. A custom id goes to every `--ide` of the run.
-- On OpenCode and Kilo, an id that already names a provider is written as given: `--provider anthropic --model light=claude-code/claude-haiku-5-5` runs the light agents through OpenCode's `claude-code` provider.
+- On OpenCode, `anthropic` needs an API key. `claude-agent` runs Claude on a subscription instead: it needs OpenCode 2, Claude Code signed in, and `opencode auth login claude-agent`. OpenCode 1 has no such provider and its runs fail.
+- On OpenCode and Kilo, an id that already names a provider is written as given: `--provider anthropic --model light=openai/gpt-6-luna` runs the light agents on OpenAI.
 - Claude Code writes the anthropic tiers as `haiku`, `sonnet` and `opus`, which follow each new model. A model the calling session passes when it starts an agent wins over the agent's own.
 - On Claude Code and Codex, a preset with no `--model`, from a released source, installs the hosted catalog with models; a tier override, a local source or a release without that catalog builds it locally with the same models.
 

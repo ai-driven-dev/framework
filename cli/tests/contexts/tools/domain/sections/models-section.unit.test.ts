@@ -4,7 +4,7 @@ import { ModelsSection } from "../../../../../src/contexts/tools/domain/sections
 import type { ToolBuildContract } from "../../../../../src/shared/domain/materialization/build-contract.js";
 import type { AiToolId } from "../../../../../src/shared/domain/tool.js";
 import { builtAgent } from "../../../../shared/testing/built-agent.builder.js";
-import { registeredAiProfile } from "../../../../shared/testing/catalog-of.builder.js";
+import { catalogOf, registeredAiProfile } from "../../../../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 
 /** The tool's flat build, its agents on the provider's models. */
@@ -56,14 +56,32 @@ Review.
 `);
   });
 
-  it("names an OpenCode agent's Anthropic model under OpenCode's claude-code provider", () => {
-    expect(write(withAgentModels(TOOL.opencode, "anthropic"), "explorer.md")).toBe(`---
-description: 'Reviews the work'
-model: 'claude-code/claude-haiku-5-5#medium'
-mode: 'subagent'
----
-Review.
-`);
+  it("runs OpenCode agents on a Claude subscription through its claude-agent provider", () => {
+    const contract = withAgentModels(TOOL.opencode, "claude-agent");
+    expect(write(contract, "explorer.md")).toContain("model: 'claude-agent/haiku#medium'");
+    expect(write(contract, "reviewer.md")).toContain("model: 'claude-agent/opus#high'");
+    expect(
+      registeredAiProfile(TOOL.opencode).agentModels()?.mainModel("claude-agent")
+    ).toStrictEqual({ model: "claude-agent/sonnet" });
+  });
+
+  it("keeps OpenCode's anthropic models on the API key provider", () => {
+    expect(write(withAgentModels(TOOL.opencode, "anthropic"), "explorer.md")).toContain(
+      "model: 'anthropic/claude-haiku-5-5#medium'"
+    );
+  });
+
+  it("offers claude-agent on OpenCode alone, after the providers it already had", () => {
+    const offering = catalogOf()
+      .idsInCanonicalOrder("ai")
+      .filter((id) => registeredAiProfile(id).agentModels()?.providers().includes("claude-agent"));
+    expect(offering).toStrictEqual([TOOL.opencode]);
+    expect(registeredAiProfile(TOOL.opencode).agentModels()?.providers()).toStrictEqual([
+      "openai",
+      "anthropic",
+      "mistral",
+      "claude-agent",
+    ]);
   });
 
   it("gives a Cursor agent the model of its role", () => {
@@ -231,11 +249,9 @@ describe("the tiers a host asks about", () => {
 
   it("does not prefix again a model that already names its provider", () => {
     const models = registeredAiProfile(TOOL.opencode).agentModels();
-    expect(
-      models?.roleModels("anthropic", { smart: "claude-code/claude-opus-5-5" })
-    ).toContainEqual({
+    expect(models?.roleModels("anthropic", { smart: "anthropic/claude-opus-5-5" })).toContainEqual({
       roles: ["reviewer"],
-      model: "claude-code/claude-opus-5-5",
+      model: "anthropic/claude-opus-5-5",
       effort: "high",
     });
   });
