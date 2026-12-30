@@ -1,6 +1,6 @@
 ---
 name: 06-review
-description: Reviews a project's wireframes, screens and components, built ones beside their captures, then publishes the OK ones, when the user wants a review.
+description: Reviews a project's wireframes, screens and components, then publishes the OK ones, when the user wants to judge its design, not its coded app.
 argument-hint: request
 ---
 # Review
@@ -38,8 +38,7 @@ flowchart LR
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
 - Never hand over a capture or a temp file, and leave no temp file in the project.
-- End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
+- End on what was done, or on the one decision the person has to take, never on an offer nor on what to do next.
 - Save by writing the design files, and never use git unless asked.
 - Under `aidd_docs/ui/`, write only `reviews/`, the records sent back for rework, and a missing `status` or `version`.
 - Never write in the code, nor by hand what the engine writes.
-- Never write a capture: the user saves it.

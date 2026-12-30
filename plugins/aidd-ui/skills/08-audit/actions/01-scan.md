@@ -1,6 +1,6 @@
 # 01 - Scan
 
-Collect the gaps between the design and the code.
+Collect the gaps between the design, the code and the app.
 
 ## Input
 
@@ -18,7 +18,11 @@ The request.
    - a word the glossary forbids, in text a person reads
    - a button or label over 40 characters
    - a control with no name a person can hear: no text, no label
-5. Read [report](02-report.md).
+5. Run `compare`, then look at both pictures of each pair: `design` is right, `capture` is the app.
+   - Each difference a person would see is a gap, source `judgment`, at the line of `code` that draws it: a part missing or added, a text, a colour, a size, a space, an order.
+   - Sample data and the way letters are smoothed are no gap.
+   - Name each missing or failed state in Coverage.
+6. Read [report](02-report.md).
 
 ## Output
 

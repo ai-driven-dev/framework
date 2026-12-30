@@ -7,10 +7,10 @@ const { UI, makeTmp, removeTmp, engine, validate, writeProject, edit, editTokens
 // A placeholder the table does not know fails: a template cannot grow a slot nothing fills.
 const PLUGIN = path.resolve(__dirname, "../../../plugins/aidd-ui");
 const SKILLS = path.join(PLUGIN, "skills");
-const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review", "07-handoff", "08-audit"];
+const FOLDERS = ["01-brand", "02-foundations", "03-components", "04-journeys", "05-screens", "06-review", "07-handoff", "08-audit"];
 const SKILL = (name) => path.join(SKILLS, name);
-const JOURNEYS = SKILL("01-journeys");
-const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens" };
+const JOURNEYS = SKILL("04-journeys");
+const OWNER = { system: "02-foundations", brand: "01-brand", component: "03-components", asset: "03-components", render: "03-components", screen: "05-screens", "screen-render": "05-screens" };
 
 const PLACEHOLDER = /\{\{([^}]+)\}\}/g;
 const COMMENT = /<!--[\s\S]*?-->\n?/g;

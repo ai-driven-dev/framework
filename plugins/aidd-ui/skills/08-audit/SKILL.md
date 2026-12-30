@@ -1,6 +1,6 @@
 ---
 name: 08-audit
-description: Audits a project's UI against its design into a report that fixes nothing, when the user wants its UI gaps listed, not reviewed.
+description: Reports where a project's code and app captures depart from its design, fixing nothing, when the user wants its UI checked or audited.
 argument-hint: request
 ---
 # UI audit

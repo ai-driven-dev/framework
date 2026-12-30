@@ -8,7 +8,7 @@ The gaps.
 
 ## Process
 
-1. Rate each gap: critical when a person cannot use it, major for an error `validate` names or a brand breach, minor otherwise.
+1. Rate each gap: critical when a person cannot use it, major for an error `validate` names, a brand breach or an app that shows other than its design, minor otherwise.
 2. Write `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_ui-audit/report.md` from [report-template](../assets/report-template.md), the worst first, one row per gap.
 3. Check it per [engine](../references/engine.md), and fix what it names.
 4. Reply in a few short lines:

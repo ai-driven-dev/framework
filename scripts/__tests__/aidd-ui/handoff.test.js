@@ -35,7 +35,7 @@ describe("handoff", () => {
       [
         "# UI",
         "",
-        "Build each screen as its record and render show, reusing the components' code. Once a screen is built, set its record's `code` link to its version, then save each capture, loading each state as its Load cell says: with the project's test tools, else by the person. Change nothing else in a record: a gap with the design goes back to the design.",
+        "Build each screen as its record and render show, reusing the components' code. A plan links each screen's record in the phase that builds it, and ends that phase with two tasks: set the record's `code` link to its version, then save each of its captures below. Load each state as its Load cell says, at a device scale of 1, with the project's test tools, else ask the person. Change nothing else in a record: a gap with the design goes back to the design.",
         "",
         "| Screen | Version | Route | Code | Record |",
         "| --- | --- | --- | --- | --- |",

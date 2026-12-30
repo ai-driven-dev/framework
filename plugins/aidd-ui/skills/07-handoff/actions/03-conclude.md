@@ -1,6 +1,6 @@
 # 03 - Conclude
 
-Write the folder's `ui.md`, and tell the person what follows.
+Write the folder's `ui.md`, and tell the person what it asks.
 
 ## Input
 
@@ -13,7 +13,6 @@ The folder and the screens agreed.
    - the path of `ui.md`
    - the screens and components to build, then those to bring up to date, by title
    - the captures to save once built, each state loaded as its Load cell says: by the project's tests, else by the person
-   - the single next step: plan the code from `ui.md`
 
 ## Output
 

@@ -1,5 +1,5 @@
 // What `aidd-ui.cjs help <command>` prints: usage, effects, output and exit codes.
-const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
+const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, COMPARE_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
 
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
 const ERROR_LINE = '<file>[:<line>] <rule> ["<excerpt>"] => <fix>';
@@ -87,8 +87,6 @@ const HELP = {
       "A journey needs no verdict, as the person agrees in conversation.",
       "Any other needs an `ok` verdict for each current state.",
       "A `revise` or `pending` verdict does not count.",
-      "A screen whose `code` link is at its version also needs captures.",
-      "A capture is `screens/<id>.<state>@<version>.png`, beside the record.",
       "It writes its fingerprint in its version's `history.md` row.",
       "It refuses a deprecated id, or one that is no record.",
       "`brand` and `system` count as elements here.",
@@ -147,6 +145,20 @@ const HELP = {
     ],
     output: ["Prints JSON `captures` and `failed`: page, width, file."],
     exits: ["0 the captures are taken, or named failed.", REFUSED],
+  },
+  compare: {
+    summary: "Draw the design of each captured state, to compare with the app.",
+    usage: [COMPARE_USAGE],
+    effects: [
+      "Takes each screen whose `code` link is at its version.",
+      "A capture is `screens/<id>.<state>@<version>.png`, beside the record.",
+      "Draws the design of each captured state at its capture's size.",
+      "Uses the browser `look` uses, needed only when a capture exists.",
+      "Writes each PNG in a folder under the system's temp folder.",
+      "Starts no server, and writes nothing in the project.",
+    ],
+    output: ["Prints JSON `pairs`: screen, state, capture, code, design.", "Then `missing` and `failed`: screen, state, capture."],
+    exits: ["0 the designs are drawn, or named missing or failed.", REFUSED],
   },
   handoff: {
     summary: "Write a task's ui.md from its validated screens.",

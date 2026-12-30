@@ -1,6 +1,6 @@
 # 04 - Conclude
 
-Leave screens that validate, and tell the user what follows.
+Leave screens that validate, and tell the user what was done.
 
 ## Input
 
@@ -24,7 +24,7 @@ The screens kept.
    - each screen left without `code`, and why
    - an error left, in plain words
    - that the code is untouched
-   - the single next step: give a verdict in the showcase
+   - that each screen awaits their verdict in the showcase
 
 ## Output
 

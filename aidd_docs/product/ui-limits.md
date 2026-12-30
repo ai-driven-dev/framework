@@ -8,11 +8,12 @@
 - `showcase` does not run `validate`. A record whose id is not its file name, or is another record's, gets a wrong or shared page, and an id written as a list stops it with a stack trace. An id naming a folder makes it refuse. `validate` names all three (R4).
 - A set page is a file to open, with no server. Its feedback is copied and pasted in the chat, in any browser.
 - A render shows a variant or state when its text holds the attribute; native behaviour (focus, validity) no render shows.
-- `look` reads only pages under `aidd_docs/ui/`. No test runs it on Windows.
+- `look` reads only pages under `aidd_docs/ui/`. No test runs it on Windows, nor `compare`.
+- `compare` draws the base theme at the capture's pixel size: a capture taken at a device scale above 1, or in another theme, is compared to another layout.
 
 ## Records
 
-- A journey step may name an existing screen without a wireframe, and a screen without a `wireframe` key only warns. A wireframe or screen stays `proposed` until its review. A coded screen also needs a capture of the real app per state.
+- A journey step may name an existing screen without a wireframe, and a screen without a `wireframe` key only warns. A wireframe or screen stays `proposed` until its review.
 - A screen that lists no component only warns (R20), and the rule reads the list, never the render: a screen may list a component and not draw it.
 - `bump` migrates no history table from before its Fingerprint column: such a table gets rows one cell longer than its header.
 - A validated element's fingerprint covers its record, render, asset file and the resolved value of each token it uses: adding or removing a theme, platform or breakpoint changes it for every element using a token, and so does a checkout that changes an asset's line ends.

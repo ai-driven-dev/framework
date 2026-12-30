@@ -10,10 +10,10 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 - [`hooks`](#hooks)
   - [`hooks/lib`](#hookslib)
 - [`skills`](#skills)
-  - [`skills/01-journeys`](#skills01-journeys)
-  - [`skills/02-brand`](#skills02-brand)
-  - [`skills/03-foundations`](#skills03-foundations)
-  - [`skills/04-components`](#skills04-components)
+  - [`skills/01-brand`](#skills01-brand)
+  - [`skills/02-foundations`](#skills02-foundations)
+  - [`skills/03-components`](#skills03-components)
+  - [`skills/04-journeys`](#skills04-journeys)
   - [`skills/05-screens`](#skills05-screens)
   - [`skills/06-review`](#skills06-review)
   - [`skills/07-handoff`](#skills07-handoff)
@@ -47,6 +47,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [code.cjs](hooks/lib/code.cjs) |
 | [colour.cjs](hooks/lib/colour.cjs) |
 | [common-rules.cjs](hooks/lib/common-rules.cjs) |
+| [compare.cjs](hooks/lib/compare.cjs) |
 | [css.cjs](hooks/lib/css.cjs) |
 | [drafts.cjs](hooks/lib/drafts.cjs) |
 | [extract.cjs](hooks/lib/extract.cjs) |
@@ -75,67 +76,67 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 ### `skills`
 
-#### `skills/01-journeys`
+#### `skills/01-brand`
 
 | Group | File | Description |
 |-------|------|---|
-| `actions` | [01-prepare.md](skills/01-journeys/actions/01-prepare.md) | - |
-| `actions` | [02-write.md](skills/01-journeys/actions/02-write.md) | - |
-| `actions` | [03-conclude.md](skills/01-journeys/actions/03-conclude.md) | - |
-| `assets` | [journey-template.md](skills/01-journeys/assets/journey-template.md) | - |
-| `assets` | [wireframe-template.md](skills/01-journeys/assets/wireframe-template.md) | - |
-| `references` | [cases.md](skills/01-journeys/references/cases.md) | - |
-| `references` | [engine.md](skills/01-journeys/references/engine.md) | - |
-| `references` | [wireframes.md](skills/01-journeys/references/wireframes.md) | - |
-| `-` | [SKILL.md](skills/01-journeys/SKILL.md) | `Writes a persona's journeys and wireframes when the user wants to map a journey, a user flow or wireframes, not styled screens or reviews.` |
+| `actions` | [01-prepare.md](skills/01-brand/actions/01-prepare.md) | - |
+| `actions` | [02-propose.md](skills/01-brand/actions/02-propose.md) | - |
+| `actions` | [03-choose.md](skills/01-brand/actions/03-choose.md) | - |
+| `actions` | [04-conclude.md](skills/01-brand/actions/04-conclude.md) | - |
+| `assets` | [brand-template.md](skills/01-brand/assets/brand-template.md) | - |
+| `references` | [cases.md](skills/01-brand/references/cases.md) | - |
+| `references` | [engine.md](skills/01-brand/references/engine.md) | - |
+| `references` | [variants.md](skills/01-brand/references/variants.md) | - |
+| `-` | [SKILL.md](skills/01-brand/SKILL.md) | `Writes or evolves a project's brand and style guide when the user wants its identity, users and tone, not tokens or screens.` |
 
-#### `skills/02-brand`
-
-| Group | File | Description |
-|-------|------|---|
-| `actions` | [01-prepare.md](skills/02-brand/actions/01-prepare.md) | - |
-| `actions` | [02-propose.md](skills/02-brand/actions/02-propose.md) | - |
-| `actions` | [03-choose.md](skills/02-brand/actions/03-choose.md) | - |
-| `actions` | [04-conclude.md](skills/02-brand/actions/04-conclude.md) | - |
-| `assets` | [brand-template.md](skills/02-brand/assets/brand-template.md) | - |
-| `references` | [cases.md](skills/02-brand/references/cases.md) | - |
-| `references` | [engine.md](skills/02-brand/references/engine.md) | - |
-| `references` | [variants.md](skills/02-brand/references/variants.md) | - |
-| `-` | [SKILL.md](skills/02-brand/SKILL.md) | `Writes or evolves a project's brand and style guide when the user wants its identity, users and tone, not tokens or screens.` |
-
-#### `skills/03-foundations`
+#### `skills/02-foundations`
 
 | Group | File | Description |
 |-------|------|---|
-| `actions` | [01-prepare.md](skills/03-foundations/actions/01-prepare.md) | - |
-| `actions` | [02-write.md](skills/03-foundations/actions/02-write.md) | - |
-| `actions` | [03-conclude.md](skills/03-foundations/actions/03-conclude.md) | - |
-| `assets` | [system-template.md](skills/03-foundations/assets/system-template.md) | - |
-| `references` | [cases.md](skills/03-foundations/references/cases.md) | - |
-| `references` | [engine.md](skills/03-foundations/references/engine.md) | - |
-| `references` | [extraction.md](skills/03-foundations/references/extraction.md) | - |
-| `references` | [tokens.md](skills/03-foundations/references/tokens.md) | - |
-| `references` | [variants.md](skills/03-foundations/references/variants.md) | - |
-| `references` | [versions.md](skills/03-foundations/references/versions.md) | - |
-| `-` | [SKILL.md](skills/03-foundations/SKILL.md) | `Lays a project's design system and tokens, or carries a token change, when the user wants to set up, extract or change them, not brand or screens.` |
+| `actions` | [01-prepare.md](skills/02-foundations/actions/01-prepare.md) | - |
+| `actions` | [02-write.md](skills/02-foundations/actions/02-write.md) | - |
+| `actions` | [03-conclude.md](skills/02-foundations/actions/03-conclude.md) | - |
+| `assets` | [system-template.md](skills/02-foundations/assets/system-template.md) | - |
+| `references` | [cases.md](skills/02-foundations/references/cases.md) | - |
+| `references` | [engine.md](skills/02-foundations/references/engine.md) | - |
+| `references` | [extraction.md](skills/02-foundations/references/extraction.md) | - |
+| `references` | [tokens.md](skills/02-foundations/references/tokens.md) | - |
+| `references` | [variants.md](skills/02-foundations/references/variants.md) | - |
+| `references` | [versions.md](skills/02-foundations/references/versions.md) | - |
+| `-` | [SKILL.md](skills/02-foundations/SKILL.md) | `Lays a project's design system and tokens, or carries a token change, when the user wants to set up, extract or change them, not brand or screens.` |
 
-#### `skills/04-components`
+#### `skills/03-components`
 
 | Group | File | Description |
 |-------|------|---|
-| `actions` | [01-prepare.md](skills/04-components/actions/01-prepare.md) | - |
-| `actions` | [02-write.md](skills/04-components/actions/02-write.md) | - |
-| `actions` | [03-conclude.md](skills/04-components/actions/03-conclude.md) | - |
-| `assets` | [asset-template.md](skills/04-components/assets/asset-template.md) | - |
-| `assets` | [component-template.md](skills/04-components/assets/component-template.md) | - |
-| `references` | [cases.md](skills/04-components/references/cases.md) | - |
-| `references` | [elements.md](skills/04-components/references/elements.md) | - |
-| `references` | [engine.md](skills/04-components/references/engine.md) | - |
-| `references` | [extraction.md](skills/04-components/references/extraction.md) | - |
-| `references` | [look.md](skills/04-components/references/look.md) | - |
-| `references` | [variants.md](skills/04-components/references/variants.md) | - |
-| `references` | [versions.md](skills/04-components/references/versions.md) | - |
-| `-` | [SKILL.md](skills/04-components/SKILL.md) | `Writes a project's components and assets, or carries a change, when the user wants to add, extract, change or retire one, not brand or screens.` |
+| `actions` | [01-prepare.md](skills/03-components/actions/01-prepare.md) | - |
+| `actions` | [02-write.md](skills/03-components/actions/02-write.md) | - |
+| `actions` | [03-conclude.md](skills/03-components/actions/03-conclude.md) | - |
+| `assets` | [asset-template.md](skills/03-components/assets/asset-template.md) | - |
+| `assets` | [component-template.md](skills/03-components/assets/component-template.md) | - |
+| `references` | [cases.md](skills/03-components/references/cases.md) | - |
+| `references` | [elements.md](skills/03-components/references/elements.md) | - |
+| `references` | [engine.md](skills/03-components/references/engine.md) | - |
+| `references` | [extraction.md](skills/03-components/references/extraction.md) | - |
+| `references` | [look.md](skills/03-components/references/look.md) | - |
+| `references` | [variants.md](skills/03-components/references/variants.md) | - |
+| `references` | [versions.md](skills/03-components/references/versions.md) | - |
+| `-` | [SKILL.md](skills/03-components/SKILL.md) | `Writes a project's components and assets, or carries a change, when the user wants to add, extract, change or retire one, not brand or screens.` |
+
+#### `skills/04-journeys`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-prepare.md](skills/04-journeys/actions/01-prepare.md) | - |
+| `actions` | [02-write.md](skills/04-journeys/actions/02-write.md) | - |
+| `actions` | [03-conclude.md](skills/04-journeys/actions/03-conclude.md) | - |
+| `assets` | [journey-template.md](skills/04-journeys/assets/journey-template.md) | - |
+| `assets` | [wireframe-template.md](skills/04-journeys/assets/wireframe-template.md) | - |
+| `references` | [cases.md](skills/04-journeys/references/cases.md) | - |
+| `references` | [engine.md](skills/04-journeys/references/engine.md) | - |
+| `references` | [wireframes.md](skills/04-journeys/references/wireframes.md) | - |
+| `-` | [SKILL.md](skills/04-journeys/SKILL.md) | `Writes a persona's journeys and wireframes when the user wants to map a journey, a user flow or wireframes, not styled screens or reviews.` |
 
 #### `skills/05-screens`
 
@@ -166,7 +167,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [engine.md](skills/06-review/references/engine.md) | - |
 | `references` | [look.md](skills/06-review/references/look.md) | - |
 | `references` | [review.md](skills/06-review/references/review.md) | - |
-| `-` | [SKILL.md](skills/06-review/SKILL.md) | `Reviews a project's wireframes, screens and components, built ones beside their captures, then publishes the OK ones, when the user wants a review.` |
+| `-` | [SKILL.md](skills/06-review/SKILL.md) | `Reviews a project's wireframes, screens and components, then publishes the OK ones, when the user wants to judge its design, not its coded app.` |
 
 #### `skills/07-handoff`
 
@@ -188,5 +189,5 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [engine.md](skills/08-audit/references/engine.md) | - |
 | `scripts` | [contract.json](skills/08-audit/scripts/contract.json) | - |
 | `scripts` | [validate-ui-audit.cjs](skills/08-audit/scripts/validate-ui-audit.cjs) | - |
-| `-` | [SKILL.md](skills/08-audit/SKILL.md) | `Audits a project's UI against its design into a report that fixes nothing, when the user wants its UI gaps listed, not reviewed.` |
+| `-` | [SKILL.md](skills/08-audit/SKILL.md) | `Reports where a project's code and app captures depart from its design, fixing nothing, when the user wants its UI checked or audited.` |
 

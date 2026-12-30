@@ -18,13 +18,11 @@ The request.
 5. Take the records the request names.
    - Else take each `proposed` one the showcase lists to review.
    - If there is none, stop and say so.
-6. For each coded screen, list the captures it needs, per [review](../references/review.md).
-7. Take the task folder per [engine](../references/engine.md).
-8. Read [propose](02-propose.md).
+6. Take the task folder per [engine](../references/engine.md).
+7. Read [propose](02-propose.md).
 
 ## Output
 
 - The case and the engine.
 - The records to review.
-- The captures to save.
 - The task folder.
