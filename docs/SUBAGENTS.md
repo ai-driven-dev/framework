@@ -105,6 +105,5 @@ To forget the saved provider and restore your model: `aidd clean --global --forc
 | --- | --- |
 | Every tool | Agents have your session's permissions; "no writes" is an instruction, not a lock |
 | Codex | Plugins cannot carry agents: install them with `aidd setup`. Project agents load only in a trusted project |
-| OpenCode 1 | Agents installed with a provider do not start: use OpenCode 2, or `--provider none` |
 
 Sources: [Claude Code sub-agents](https://code.claude.com/docs/en/sub-agents), [Copilot custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration), [OpenCode agents](https://opencode.ai/v2/docs/agents), [Codex subagents](https://developers.openai.com/codex/subagents), [Cursor subagents](https://cursor.com/docs/subagents).

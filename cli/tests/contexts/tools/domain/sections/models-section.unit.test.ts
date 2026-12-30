@@ -49,7 +49,8 @@ developer_instructions = "Review.\\n"
   it("gives the reviewer the smart model, prefixed by the provider where the host wants it", () => {
     expect(write(withAgentModels(TOOL.opencode, "mistral"), "reviewer.md")).toBe(`---
 description: 'Reviews the work'
-model: 'mistral/mistral-large-4#high'
+model: 'mistral/mistral-large-4'
+variant: 'high'
 mode: 'subagent'
 ---
 Review.
@@ -58,8 +59,10 @@ Review.
 
   it("runs OpenCode agents on a Claude subscription through its claude-agent provider", () => {
     const contract = withAgentModels(TOOL.opencode, "claude-agent");
-    expect(write(contract, "explorer.md")).toContain("model: 'claude-agent/haiku#medium'");
-    expect(write(contract, "reviewer.md")).toContain("model: 'claude-agent/opus#high'");
+    expect(write(contract, "explorer.md")).toContain(
+      "model: 'claude-agent/haiku'\nvariant: 'medium'"
+    );
+    expect(write(contract, "reviewer.md")).toContain("model: 'claude-agent/opus'\nvariant: 'high'");
     expect(
       registeredAiProfile(TOOL.opencode).agentModels()?.mainModel("claude-agent")
     ).toStrictEqual({ model: "claude-agent/sonnet" });
@@ -67,7 +70,7 @@ Review.
 
   it("keeps OpenCode's anthropic models on the API key provider", () => {
     expect(write(withAgentModels(TOOL.opencode, "anthropic"), "explorer.md")).toContain(
-      "model: 'anthropic/claude-haiku-5-5#medium'"
+      "model: 'anthropic/claude-haiku-5-5'\nvariant: 'medium'"
     );
   });
 
