@@ -10,15 +10,13 @@ argument-hint: setup | refresh
 
 ```mermaid
 flowchart LR
-  request((request)) --> read["read<br>actions/01-read.md"]
+  request((request)) --> read["read actions/01-read.md"]
   read -->|"nothing to change"| done((done))
   read -->|"one message"| user((user answers))
-  user --> write["write<br>actions/02-write.md"]
-  write --> wire["wire<br>actions/03-wire.md"]
+  user --> write["read actions/02-write.md"]
+  write --> wire["read actions/03-wire.md"]
   wire --> done
 ```
-
-- Each box: read its action file, then follow it.
 
 ## Transversal rules
 

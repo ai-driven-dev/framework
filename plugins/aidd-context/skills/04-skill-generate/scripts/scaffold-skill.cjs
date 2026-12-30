@@ -65,7 +65,7 @@ const number = (index) => String(index + 1).padStart(2, "0");
 const arrow = (edge) => (edge.label ? `-->|"${edge.label}"|` : "-->");
 
 function diagram(plan, files) {
-  const boxes = plan.actions.map((action) => `  ${action.slug}["actions/${files.get(action.slug)}"]`);
+  const boxes = plan.actions.map((action) => `  ${action.slug}["read actions/${files.get(action.slug)}"]`);
   const edges = plan.actions.flatMap((action) =>
     action.next.map((edge) => `  ${action.slug} ${arrow(edge)} ${edge.to ?? `${edge.end}((${edge.end}))`}`),
   );

@@ -8,13 +8,13 @@ argument-hint: goal
 
 ```mermaid
 flowchart LR
-  entry([request]) --> frame["actions/01-frame.md"]
+  entry([request]) --> frame["read actions/01-frame.md"]
   frame <-->|"part to ask"| user((user answers))
   frame -->|"breaches C1 or no host keeps commands"| skill((use a skill))
-  frame --> plan["actions/02-plan.md"]
+  frame --> plan["read actions/02-plan.md"]
   plan <-->|"plan to approve"| user
   plan -->|"cancelled"| cancelled((cancelled))
-  plan --> write["actions/03-write.md"]
+  plan --> write["read actions/03-write.md"]
   write --> done((written))
   plan -->|"writer error"| stopped((stopped))
   write -->|"writer error"| stopped

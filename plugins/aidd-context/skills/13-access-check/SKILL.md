@@ -8,7 +8,7 @@ argument-hint: tool
 
 ```mermaid
 flowchart LR
-  entry([no argument, or a tool]) --> check["actions/01-check.md"]
+  entry([no argument, or a tool]) --> check["read actions/01-check.md"]
   check --> reported((access report))
   check -->|"no memory, no ecosystem.md, or unknown tool"| stopped((stopped))
 ```

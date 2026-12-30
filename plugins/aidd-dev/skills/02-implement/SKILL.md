@@ -7,10 +7,10 @@ argument-hint: plan
 
 ```mermaid
 flowchart LR
-  entry([plan]) --> prepare["actions/01-prepare.md"]
-  prepare --> execute["actions/02-execute.md"]
+  entry([plan]) --> prepare["read actions/01-prepare.md"]
+  prepare --> execute["read actions/02-execute.md"]
   execute -->|"a phase is not done"| execute
-  execute -->|"every phase is done"| finalize["actions/03-finalize.md"]
+  execute -->|"every phase is done"| finalize["read actions/03-finalize.md"]
   finalize --> done((done))
   prepare -->|"no plan"| stop((stop))
   execute -->|"human needed, or another scope"| stop
