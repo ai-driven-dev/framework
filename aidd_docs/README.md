@@ -123,7 +123,7 @@ A typical change cycles through skills from several plugins. The order below is 
 9. **Ship**: `aidd-vcs:01-commit`, `aidd-vcs:02-pull-request`, then `aidd-vcs:03-release-tag` when the work is in production. File issues with `aidd-vcs:04-issue-create`.
 10. **Refactor and maintain**: `aidd-orchestrator:06-refactor` to refactor under a pinned behavior, `aidd-dev:04-audit` for technical-debt sweeps, `aidd-orchestrator:03-fix-bug` to fix a bug, `aidd-dev:08-debug` to find its cause only.
 
-To run a request into a draft pull request in one go, invoke `aidd-orchestrator:01-sdlc` for a feature (frame the contract with `03-shadow-areas` and `04-spec`, plan, implement, assert, review, challenge the outcome, publish), `03-fix-bug` for a bug, `04-small-change` for a small, clearly stated change, or `06-refactor` to refactor without changing behavior. Each pauses for your approval; start the request with `--auto` to skip the pauses.
+To run a request into a draft pull request in one go, use a flow: see [Guides, flows](../docs/GUIDES.md#4-flows).
 
 ---
 

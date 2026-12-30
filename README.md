@@ -178,7 +178,7 @@ Brainstorm, challenge, fact-check
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🎼 aidd-orchestrator</h3>
 6 skills · 4 agents · 3 hooks<br />
-Feature flow, issue-to-PR automation, backlog
+Feature, bug and refactor flows, backlog
 </a>
 </td>
 </tr>

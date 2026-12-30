@@ -63,7 +63,7 @@ Bundled how-to sheets:
 
 ## 4. Flows
 
-### Build a feature
+### Change the code
 
 | Goal | Run |
 | --- | --- |
@@ -75,8 +75,7 @@ Bundled how-to sheets:
 | Go step by step | The skills below, in order |
 
 > [!NOTE]
-> A flow pauses for your approval (yellow): the contract (`01-sdlc`), the diagnosis (`03-fix-bug`), the source (`04-small-change`), the scope (`06-refactor`), the triage (`05-answer-review`), the plan (all but `04-small-change`), and the outcome.
-> Start the request with `--auto` to delegate it all when you are sure of the task.
+> A flow stops for your approval (yellow). Start the request with `--auto` to skip the stops.
 
 ```mermaid
 flowchart TD
@@ -118,72 +117,6 @@ flowchart TD
   style frame fill:none,stroke:#8c959f
   style deliver fill:none,stroke:#8c959f
   style check fill:none,stroke:#8c959f
-```
-
-### Make a small change
-
-```mermaid
-flowchart TD
-  subgraph z0["Code"]
-    direction LR
-    n0["/aidd-orchestrator:04-small-change<br/><i>states the change, builds it, asserts and reviews, opens a draft PR</i>"]
-  end
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  class n0 code
-  style z0 fill:none,stroke:#8c959f
-```
-
-### Fix a bug
-
-```mermaid
-flowchart TD
-  subgraph z0["Specify"]
-    direction LR
-    n0["/aidd-pm:09-defect<br/><i>if no issue exists</i>"]
-  end
-  subgraph z1["Code"]
-    direction LR
-    n1["/aidd-orchestrator:03-fix-bug<br/><i>diagnoses, fixes test first, asserts and reviews, opens a draft PR</i>"]
-  end
-  z0 --> z1
-  classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
-  classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef codeOpt fill:#ffffff,stroke:#6f42c1,stroke-dasharray:4 3,color:#3b1d78
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0 specOpt
-  class n1 code
-  style z0 fill:none,stroke:#8c959f
-  style z1 fill:none,stroke:#8c959f
-```
-
-### Refactor code
-
-```mermaid
-flowchart TD
-  subgraph z0["Code"]
-    direction LR
-    n0["/aidd-orchestrator:06-refactor<br/><i>pins the behavior, refactors one axis, asserts and reviews, opens a draft PR</i>"]
-  end
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  class n0 code
-  style z0 fill:none,stroke:#8c959f
-```
-
-### Answer a review
-
-```mermaid
-flowchart TD
-  subgraph z0["Ship"]
-    direction LR
-    n0["/aidd-orchestrator:05-answer-review<br/><i>triages the threads, fixes what is wrong, asserts and reviews, replies on each thread</i>"]
-  end
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  class n0 ship
-  style z0 fill:none,stroke:#8c959f
 ```
 
 ### Commit and open a pull request

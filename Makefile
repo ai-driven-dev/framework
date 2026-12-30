@@ -1,13 +1,9 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup doctor check validate eval eval-interactive eval-host reload check-hosts
+.PHONY: help setup doctor check validate eval reload check-hosts
 
-# The model the eval suite runs on, how many runs each case gets, and how many go at once.
+EVAL_CASE ?= *
 EVAL_MODEL ?= claude-sonnet-5-5
-EVAL_JOBS ?= 3
 EVAL_RUNS ?= 5
-EVAL_CONFIG ?= $(HOME)/.claude-eval
-EVAL_BUDGET_USD ?= 30
-EVAL_OUT := evals/results/$(shell date -u +%Y-%m-%dT%H-%M-%SZ)
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
@@ -26,16 +22,11 @@ check: ## Run the pre-commit checks
 validate: ## Check the framework content against its contracts and baseline
 	node scripts/check/run.cjs
 
-eval: ## Run the skill and flow eval suite in evals/ with Claude Code (spends tokens: EVAL_MODEL, EVAL_RUNS, EVAL_JOBS, EVAL_BUDGET_USD)
-	@status=0; claude plugin eval . --model $(EVAL_MODEL) --runs $(EVAL_RUNS) --concurrency $(EVAL_JOBS) --ablation none --scaffold --trust-plugin --no-publish --allow-tools Bash Write Edit --threshold 1 --max-cost-usd $(EVAL_BUDGET_USD) --keep-temp --output-dir $(EVAL_OUT) || status=$$?; \
-	node scripts/eval/digest-runs.cjs $(EVAL_OUT)/aggregate-result.json || status=$$?; \
+eval: ## Run the evals/ cases on Claude Code, spends tokens (EVAL_CASE=<flow>/<case>, EVAL_MODEL, EVAL_RUNS)
+	@out=evals/results/$$(date -u +%Y-%m-%dT%H-%M-%SZ); status=0; \
+	claude plugin eval . --case '$(EVAL_CASE)' --model $(EVAL_MODEL) --runs $(EVAL_RUNS) --concurrency 3 --ablation none --scaffold --trust-plugin --no-publish --allow-tools Bash Write Edit --threshold 1 --max-cost-usd 30 --keep-temp --output-dir $$out || status=$$?; \
+	node scripts/eval/digest-runs.cjs $$out/aggregate-result.json || status=$$?; \
 	exit $$status
-
-eval-interactive: ## Run the interactive evals/ cases in tmux, held then answered (CLAUDE_CONFIG_DIR logged in: EVAL_CONFIG, EVAL_MODEL, EVAL_RUNS, EVAL_JOBS)
-	node scripts/eval/interactive.cjs --config $(EVAL_CONFIG) --model $(EVAL_MODEL) --runs $(EVAL_RUNS) --jobs $(EVAL_JOBS)
-
-eval-host: ## Run the evals/ suite on another tool, llm graders unscored (HOST=opencode|codex, MODEL=<id>, EVAL_RUNS, EVAL_JOBS)
-	node scripts/eval/run.cjs --host $(HOST) --model $(MODEL) --runs $(EVAL_RUNS) --jobs $(EVAL_JOBS)
 
 reload: ## Dev: reload all plugins into Claude, Codex, OpenCode, Kilo, Copilot, and Cursor via aidd setup --global
 	pnpm --dir cli build
