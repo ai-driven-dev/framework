@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.6.0](https://github.com/ai-driven-dev/framework/compare/aidd-telemetry-v0.5.0...aidd-telemetry-v0.6.0) (2026-11-30)
+
+
+### Features
+
+* **cli:** let a plugin hook refuse a file write on every host ([#1370](https://github.com/ai-driven-dev/framework/issues/1370)) ([5e6fd25](https://github.com/ai-driven-dev/framework/commit/5e6fd2589e3cb2ef8f4768b215cf60a1d7987839))
+
+
+### Miscellaneous
+
+* **aidd-ui:** merge next into the compare page branch ([f20b663](https://github.com/ai-driven-dev/framework/commit/f20b663ab54c538cd963e34f45992ade5d0b835f))
+* **aidd-ui:** merge the compare page branch, next included, into the screens branch ([bd32580](https://github.com/ai-driven-dev/framework/commit/bd3258044c50cf203c2c1dbedeb41f68a423058c))
+
+
+### Documentation
+
+* say per host whether a hook's person message reaches the person ([#1399](https://github.com/ai-driven-dev/framework/issues/1399)) ([5a4f63e](https://github.com/ai-driven-dev/framework/commit/5a4f63ee35e2da644f9999420e9409c833eb9c38))
+
+
+### Refactoring
+
+* **cli:** one owner for each rule, helper and adapter part after the merge wave ([#1398](https://github.com/ai-driven-dev/framework/issues/1398)) ([31034ca](https://github.com/ai-driven-dev/framework/commit/31034cacaebfd7369f78d422f9a545399992ef58))
+* **hooks:** one owner for the hooks state folder ([#1392](https://github.com/ai-driven-dev/framework/issues/1392)) ([dee7be2](https://github.com/ai-driven-dev/framework/commit/dee7be204055174a136d48d9511cec8d8fbd3a8e))
+* **telemetry:** leave no equivalent or unreached branch behind ([#1439](https://github.com/ai-driven-dev/framework/issues/1439)) ([dbeeada](https://github.com/ai-driven-dev/framework/commit/dbeeada435783e942c3f0871c1a744fdd624ff01))
+
 ## [0.5.0](https://github.com/ai-driven-dev/framework/compare/aidd-telemetry-v0.4.0...aidd-telemetry-v0.5.0) (2026-11-13)
 
 

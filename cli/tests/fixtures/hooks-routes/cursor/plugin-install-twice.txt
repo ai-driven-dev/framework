@@ -6,45 +6,39 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
   "hooks": {
     "sessionStart": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
         "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/session-start.cjs",
-        "timeout": 10
+        "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+        "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/catch-up.cjs",
-        "timeout": 120
+        "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+        "timeout": 5
       }
     ],
     "postToolUse": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
+        "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
         "matcher": "Write|Edit|Bash|Shell|bash|PowerShell",
         "timeout": 5
       }
     ],
     "stop": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
       }
     ],
     "sessionEnd": [
       {
-        "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
+        "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
         "timeout": 5
-      }
-    ],
-    "beforeSubmitPrompt": [
-      {
-        "command": "node ./.cursor/hooks/aidd-telemetry/prompt-gate.cjs",
-        "timeout": 30
       }
     ]
   }
@@ -54,13 +48,23 @@ second install threw DuplicatePluginError: Plugin 'aidd-context' is already inst
 ## project/.cursor/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
+## project/.cursor/hooks/aidd-context/artifacts.messages.json
+{
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## project/.cursor/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "skill",
   "unit": "folder",
   "targets": "plugins/*/skills/*",
-  "scope": [".claude/skills/*", ".cursor/skills/*", ".opencode/skills/*", ".kilo/skills/*", ".github/skills/*", ".agents/skills/*"],
+  "scope": [".claude/skills/*", ".cursor/skills/*", ".opencode/skills/*", ".kilo/skills/*", ".github/skills/*", ".agents/skills/*", ".codex/skills/*", ".agent/skills/*", ".kimi-code/skills/*", ".kiro/skills/*"],
   "shell": false,
   "marker": "SKILL.md",
   "rules": {
@@ -75,9 +79,26 @@ script, identical to the plugin source
     "SKILL-05": { "op": "sections", "in": "SKILL.md", "allowed": ["Transversal rules"],
       "why": "the router loads on every call; detail belongs in actions", "fix": "keep only the diagram and the transversal rules after the title" },
     "SKILL-06": { "op": "custom", "in": "SKILL.md", "check": "router-diagram",
-      "why": "the diagram is the only route to an action" },
+      "why": "the diagram is the only route to an action",
+      "fix": {
+        "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
+        "no-diagram": "draw the actions as a flowchart LR diagram",
+        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "missing-node": "draw a node labeled `read {action}`",
+        "node-without-action": "remove the node or write its action file",
+        "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
+        "box-without-read": "label the box `read {action}`",
+        "several-entries": "start from one entry, with an edge labeled per case",
+        "node-id-not-plain": "name the node with a plain id; cite a file from the step that uses it"
+      }
+    },
     "SKILL-07": { "op": "custom", "in": "SKILL.md", "check": "router-edges",
-      "why": "an edge the model cannot follow is a dead route", "fix": "link the target action from the source step" },
+      "why": "an edge the model cannot follow is a dead route",
+      "fix": {
+        "unlinked-edge": "link {name} from the step of {source} that takes this edge",
+        "unlabeled-edges": "label the condition of each edge but the default one"
+      }
+    },
     "SKILL-08": { "op": "pattern", "in": "actions/*.md", "line": 1, "regex": "^# \\d\\d - \\S",
       "why": "the number orders actions across hosts", "fix": "start with `# <NN> - <Title>`" },
     "SKILL-09": { "op": "sections", "in": "actions/*.md", "allowed": ["Input", "Process", "Output", "Rules"], "order": true,
@@ -105,7 +126,9 @@ script, identical to the plugin source
     "SKILL-21": { "op": "links", "in": "**/*.md", "inside": true,
       "why": "a link leaving the skill is dead in every installed copy", "fix": "name the file in prose, {target} is outside the skill" },
     "SKILL-22": { "op": "custom", "in": ["SKILL.md", "actions/**/*.md", "references/**/*.md"], "check": "sibling-plugin",
-      "why": "a plugin works without its siblings installed" }
+      "why": "a plugin works without its siblings installed",
+      "fix": "name the concept {plugin} owns, not its skill"
+    }
   }
 }
 
@@ -130,6 +153,7 @@ script, identical to the plugin source
 description: "{{when the rule applies, one line}}"
 paths:
 targets: [{{host tools}}]
+nativeOptions: {{host-keyed JSON object or omit}}
 ---
 
 # {{title}}
@@ -140,12 +164,11 @@ targets: [{{host tools}}]
 
 - {{requirement}}
 
-> Fill every `{{...}}`, add one `  - "glob"` line under `paths:` per file pattern or delete `paths:` for a rule on every file, delete the group section when unused, and delete this line.
+> Fill every `{{...}}`, add one `  - "glob"` line under `paths:` per file pattern or delete `paths:` for a rule on every file, omit `nativeOptions:` when unused, delete the group section when unused, and delete this line.
 
 
 ## project/.cursor/hooks/aidd-context/lib/contracts/05-rule-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "rule",
   "unit": "file",
   "scope": ["aidd_docs/rules/*/*.md"],
@@ -154,7 +177,7 @@ targets: [{{host tools}}]
       "op": "template",
       "in": "*.md",
       "template": "../assets/rule-template.md",
-      "optional": ["paths", "{{group}}"],
+      "optional": ["paths", "nativeOptions", "{{group}}"],
       "why": "every host copy is rendered from the source, so its shape must hold",
       "fix": "follow rule-template.md"
     }
@@ -164,21 +187,25 @@ targets: [{{host tools}}]
 
 ## project/.cursor/hooks/aidd-context/lib/contracts/06-agent-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "agent",
   "unit": "file",
   "targets": "plugins/*/agents/*.md",
   "scope": [
     ".claude/agents/*.md",
-    ".cursor/agents/*.md"
+    ".cursor/agents/*.md",
+    ".github/agents/*.agent.md",
+    ".agents/agents/*/agent.md",
+    ".opencode/agents/*.md",
+    ".kilo/agents/*.md",
+    ".kiro/agents/*.md",
+    ".kimi-code/agents/*.md"
   ],
   "shell": false,
   "rules": {
     "AGENT-02": {
-      "op": "equals",
+      "op": "custom",
       "in": "*.md",
-      "field": "name",
-      "to": "basename",
+      "check": "name",
       "why": "hosts resolve the agent by file name",
       "fix": "set name to {expected}"
     },
@@ -219,6 +246,9 @@ targets: [{{host tools}}]
 }
 
 
+## project/.cursor/hooks/aidd-context/lib/contracts/06-agent-generate/scripts/custom/name.cjs
+script, identical to the plugin source
+
 ## project/.cursor/hooks/aidd-context/lib/contracts/07-command-generate/assets/command-template.md
 ---
 description: "{{what the command does, one line}}"
@@ -241,7 +271,6 @@ disable-model-invocation:
 
 ## project/.cursor/hooks/aidd-context/lib/contracts/07-command-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "command",
   "unit": "file",
   "scope": [
@@ -258,6 +287,12 @@ disable-model-invocation:
       "template": "../assets/command-template.md",
       "why": "one shape per command",
       "fix": "follow command-template.md",
+      "additionalFrontmatterIn": [
+        "**/.claude/commands/*.md",
+        "**/.github/prompts/*.prompt.md",
+        "**/.opencode/commands/*.md",
+        "**/.kilo/commands/*.md"
+      ],
       "optional": [
         "argument-hint",
         "model",
@@ -279,8 +314,14 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## project/.cursor/hooks/aidd-context/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## project/.cursor/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter host-cursor.cjs
+
+## project/.cursor/hooks/aidd-context/lib/lost-lines.cjs
+script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
@@ -288,19 +329,24 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/catch-up.cjs
+## project/.cursor/hooks/aidd-context/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped",
+  "lost-line": "aidd-context: the memory lost 1 line since the last commit, `git diff -- {dir}` shows it",
+  "lost-lines": "aidd-context: the memory lost {count} lines since the last commit, `git diff -- {dir}` shows them"
+}
+
+
+## project/.cursor/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-telemetry/lib/aidd.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/binding.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/codex-session-file.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-telemetry/lib/consent.cjs
@@ -309,35 +355,26 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-telemetry/lib/context.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/declaration.cjs
-script, identical to the plugin source
-
 ## project/.cursor/hooks/aidd-telemetry/lib/git.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/hook-io.cjs
-script, identical to the plugin source
+## project/.cursor/hooks/aidd-telemetry/lib/host.cjs
+script, identical to the host adapter host-cursor.cjs
 
 ## project/.cursor/hooks/aidd-telemetry/lib/jsonl.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/lookup.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/presence.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-telemetry/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/tool.cjs
+## project/.cursor/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/prompt-gate.cjs
-script, identical to the plugin source
+## project/.cursor/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
 
-## project/.cursor/hooks/aidd-telemetry/session-start.cjs
-script, identical to the plugin source
 
 ## project/.cursor/settings.json
 {
@@ -353,28 +390,28 @@ project cursor aidd-context scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
-      "digest": "fa58cef07bb127e2fdf83bf433462395"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
+      "digest": "c1fb5750ee1255101c7dd0e9c95ea08d"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
-      "digest": "1b999af9224ec26d8cf4c296645be0df"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
+      "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
     },
     {
       "event": "postToolUse",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
-      "digest": "b059998b151a539de7cce87d4cb6214d"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+      "digest": "438c727541ef3460568301d189c8596e"
     },
     {
       "event": "stop",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     },
     {
       "event": "sessionEnd",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     }
   ],
   "scripts": {}
@@ -385,18 +422,13 @@ project cursor aidd-telemetry scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/session-start.cjs",
-      "digest": "daac9d4ea10fff9226f4b1604070a0f5"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/catch-up.cjs",
-      "digest": "0a4ab6089fa2ff8a93f649eceff1a720"
-    },
-    {
-      "event": "beforeSubmitPrompt",
-      "command": "node ./.cursor/hooks/aidd-telemetry/prompt-gate.cjs",
-      "digest": "9cd664ac5f179902b97cbfd28ab6bb51"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
     }
   ],
   "scripts": {}
@@ -408,28 +440,28 @@ machine cursor aidd-context scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
-      "digest": "fa58cef07bb127e2fdf83bf433462395"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
+      "digest": "c1fb5750ee1255101c7dd0e9c95ea08d"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
-      "digest": "1b999af9224ec26d8cf4c296645be0df"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
+      "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
     },
     {
       "event": "postToolUse",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
-      "digest": "b059998b151a539de7cce87d4cb6214d"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+      "digest": "438c727541ef3460568301d189c8596e"
     },
     {
       "event": "stop",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     },
     {
       "event": "sessionEnd",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     }
   ],
   "scripts": {}
@@ -440,18 +472,13 @@ machine cursor aidd-telemetry scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/session-start.cjs",
-      "digest": "daac9d4ea10fff9226f4b1604070a0f5"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/catch-up.cjs",
-      "digest": "0a4ab6089fa2ff8a93f649eceff1a720"
-    },
-    {
-      "event": "beforeSubmitPrompt",
-      "command": "node ./.cursor/hooks/aidd-telemetry/prompt-gate.cjs",
-      "digest": "9cd664ac5f179902b97cbfd28ab6bb51"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
     }
   ],
   "scripts": {}

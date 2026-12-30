@@ -5,8 +5,7 @@ const { describe, it, beforeEach, afterEach } = require("node:test");
 const { UI, LIB, makeTmp, removeTmp, engine, validate, put, record, editTokens } = require("../fixtures/aidd-ui/project.js");
 const { WEB_CSS, MOBILE_TS } = require("../fixtures/aidd-ui/token-sources.js");
 
-// The extract command is driven as a subprocess, as the skill calls it. Its output is judged by the
-// engine itself: `tokens` then `validate` must find no token rule broken in what it wrote.
+// `tokens` then `validate` must find no token rule broken in what extract wrote.
 const { pathsOf } = require(path.join(LIB, "extract.cjs"));
 const { fromCss, fromNumber } = require(path.join(LIB, "values.cjs"));
 const { objectsOf } = require(path.join(LIB, "script.cjs"));
@@ -20,7 +19,7 @@ beforeEach(() => {
 
 afterEach(() => removeTmp(tmp));
 
-/** Writes `system.md` for these settings and each token file of `files`; `tokens` are the ones it names. */
+/** Writes `system.md` for these settings and each file of `files`; `tokens` are those it names. */
 function setup({ platforms = ["web"], themes = ["light", "dark"], breakpoints = ["mobile", "desktop"], widths = { desktop: "(min-width: 48rem)" }, roots = ["src"], tokens = ["src/tokens.css"], files = { "src/tokens.css": WEB_CSS } } = {}) {
   const rows = breakpoints.map((name, at) => `| ${name} | ${widths[name] ?? (at === 0 ? "below the next" : "")} |`);
   put(
@@ -224,6 +223,16 @@ describe("aidd-ui extract", () => {
       assert.deepEqual(validate(tmp).out.filter((line) => / C10 /.test(line)), []);
     });
 
+    it("reads a bare number as px when its export names a size, though the token drops that name", () => {
+      const ts = "export const spacing = {\n  12: 48,\n} as const\n\nexport const fontSize = {\n  label: 12,\n} as const\n\nexport const opacity = {\n  muted: 0.4,\n} as const\n";
+      setup({ tokens: ["src/tokens.ts"], files: { "src/tokens.ts": ts } });
+      extract();
+      const tree = read("tokens.json");
+      assert.deepEqual([tree["12"].$type, tree["12"].$value], ["dimension", { value: 48, unit: "px" }]);
+      assert.deepEqual([tree.label.$type, tree.label.$value], ["dimension", { value: 12, unit: "px" }]);
+      assert.deepEqual([tree.muted.$type, tree.muted.$value], ["number", 0.4]);
+    });
+
     it("reads the platform a code-tokens item names, a token file outside every code root included", () => {
       const files = { "apps/web/src/styles/tokens.css": WEB_CSS, "apps/mobile/src/theme/tokens.ts": MOBILE_TS };
       setup({ platforms: ["web", "mobile"], roots: ["web=apps/web/src/components", "mobile=apps/mobile/src"], tokens: ["web=apps/web/src/styles/tokens.css", "apps/mobile/src/theme/tokens.ts"], files });
@@ -249,8 +258,7 @@ describe("aidd-ui extract", () => {
     });
   });
 
-  // A token change stops at aidd_docs/ui/ while the code reads its own token files: C10 names each of
-  // their values that is no longer the design system's, so neither side drifts unseen.
+  // C10 names each code token value no longer the design system's, so neither side drifts unseen.
   describe("C10 the code's token files against the design system", () => {
     beforeEach(() => setup({ platforms: ["web", "mobile"], roots: ["web=src/web", "mobile=src/mobile"], tokens: ["src/web/tokens.css", "src/mobile/tokens.ts"], files: { "src/web/tokens.css": WEB_CSS, "src/mobile/tokens.ts": MOBILE_TS } }));
     const drift = () => validate(tmp).out.filter((line) => / C10 /.test(line));

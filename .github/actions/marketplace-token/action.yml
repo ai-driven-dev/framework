@@ -1,0 +1,44 @@
+name: Marketplace distribution
+description: Names the distribution repository, and mints a GitHub App token that can write to it and nothing else when an app id is given.
+
+inputs:
+  app-id:
+    description: The GitHub App id. Leave empty to only name the repository.
+    required: false
+    default: ""
+  private-key:
+    description: The GitHub App private key.
+    required: false
+    default: ""
+  owner:
+    description: The distribution repository owner.
+    required: false
+    default: ai-driven-dev
+  repo:
+    description: The distribution repository name.
+    required: false
+    default: marketplaces
+
+outputs:
+  token:
+    description: The installation token, scoped to the distribution repository with contents write.
+    value: ${{ steps.app-token.outputs.token }}
+  owner:
+    description: The distribution repository owner.
+    value: ${{ inputs.owner }}
+  repo:
+    description: The distribution repository name.
+    value: ${{ inputs.repo }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      id: app-token
+      if: inputs.app-id != ''
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: ${{ inputs.owner }}
+        repositories: ${{ inputs.repo }}
+        permission-contents: write

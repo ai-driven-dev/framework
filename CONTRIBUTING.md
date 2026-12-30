@@ -55,8 +55,18 @@ Board status:
 | [Node](https://nodejs.org) | 22.18+ or 24.11+ (26 and later also work) |
 | [pnpm](https://pnpm.io) | any recent version |
 | `gh` and `jq` | for the skills that talk to GitHub |
+| `expect` | Linux and macOS, for the CLI's terminal tests |
+| [Developer Mode](https://learn.microsoft.com/windows/apps/get-started/enable-your-device-for-development) | Windows: on, so the CLI tests can create symbolic links |
 
-Fork the repository, or branch from it if you have write access.
+Without push access, fork the repository and branch off `upstream/next`:
+
+```bash
+git clone https://github.com/<you>/framework.git && cd framework
+git remote add upstream https://github.com/ai-driven-dev/framework.git
+git fetch upstream && git switch -c <type>/<short-description> upstream/next
+```
+
+What each AI tool receives, and where a host limits it: [Compatibility](docs/COMPATIBILITY.md). To add a tool: [Add a tool](.claude/skills/working-on-cli/actions/01-tool.md).
 
 | Run | Does |
 | --- | --- |
@@ -65,6 +75,26 @@ Fork the repository, or branch from it if you have write access.
 | `make reload` | Reloads your checkout into your tools |
 | `make check-hosts` | Tables what each installed tool really loads of the plugins |
 | `make check` | Runs the pre-commit checks |
+
+### Reload flow
+
+`make reload` builds the checkout's CLI (running `scripts/dev-sync.sh` on an unbuilt checkout falls back to the published CLI, which may predate `--agents-only`), then runs from your home directory for each detected tool:
+
+```text
+setup --global --source local --path <checkout> --ide <tool> --plugins all --yes
+  add --agents-only
+→ Claude / Codex: refresh native plugin copies, repeat setup without --agents-only
+→ doctor --global --tool <tool>
+→ sync the managed Agents instruction section
+```
+
+The CLI owns installation and model generation; tiers, models and what `--agents-only` leaves alone are in [`docs/SUBAGENTS.md`](docs/SUBAGENTS.md#-models). A managed OpenCode installation uses its existing reload helper.
+
+Commands and model/plugin details appear as they run, followed by one result per tool: `OK`, `WARN` or `FAIL` (`DELEGATED` for managed OpenCode). Any warning (a `Warning:` line in the CLI output) or failure exits nonzero; fix the reported cause and rerun. `OK` covers the CLI installation and registration checks, not a live agent session; restart your tools to load the changes.
+
+A Codex build that refuses to upgrade a local marketplace makes the CLI print a `Warning:` line, so reload fails on every Codex run there; that refusal is unverified here and not worked around.
+
+Native copies are released only after setup succeeds. A later failure has no automatic rollback. Manually changed owned files remain protected and can block installation; reload reports the conflict instead of overwriting them.
 
 ## 3. The rules
 
@@ -83,6 +113,7 @@ Fork the repository, or branch from it if you have write access.
 | Do | Where |
 | --- | --- |
 | Branch off `next` and target `next` | [Exceptions](aidd_docs/memory/vcs.md#branches) |
+| Open it from a fork | `gh pr create --repo ai-driven-dev/framework --base next --head <you>:<branch>` |
 | Fill in the template | [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) |
 | Wait for a Maintainer review | [Governance](GOVERNANCE.md#code-decisions) |
 

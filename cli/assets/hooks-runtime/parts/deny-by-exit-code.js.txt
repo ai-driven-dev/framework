@@ -1,0 +1,6 @@
+/** The exit code by which the host refuses the tool call, the reason on standard error. */
+const EXIT_REFUSED = 2;
+function denyToolCall(reason) {
+  process.stderr.write(reason);
+  process.exitCode = EXIT_REFUSED;
+}

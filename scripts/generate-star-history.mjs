@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-// Renders the repository's star history as an SVG on stdout. The stargazers API answers
-// only a repository's own admins and collaborators, which killed the third-party chart
-// services, so a live chart has to be rendered here with the repository's own credentials.
-//
-// Identical star data yields identical bytes, so a scheduled run finding no new star
-// produces no commit. Nothing renders the current date, and no <style> or <script> is
-// emitted: GitHub strips both when it serves an SVG into a README.
+// The stargazers API answers only the repository's collaborators, so the chart is rendered here.
+
+// Identical stars yield identical bytes, so a run with no new star commits nothing.
+
+// Nothing renders the current date; no <style> or <script>, which GitHub strips from a README SVG.
 
 const REPO = process.env.GITHUB_REPOSITORY ?? "ai-driven-dev/framework";
 const TOKEN = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
@@ -56,8 +54,7 @@ function nextPage(linkHeader) {
   return linkHeader?.match(/<([^>]+)>;\s*rel="next"/)?.[1] ?? null;
 }
 
-// One point per pixel at most: the chart is 800px wide, so the file stays small with no
-// visible loss.
+// One point per pixel at most: the chart is 800px wide.
 function sample(dates) {
   if (dates.length <= MAX_POINTS) {
     return dates.map((date, index) => ({ date, count: index + 1 }));
@@ -70,8 +67,6 @@ function sample(dates) {
   });
 }
 
-// Up to the next 1, 2 or 5 x 10^k, so labels read as round numbers rather than arbitrary
-// fractions of the total.
 function niceStep(rawStep) {
   const magnitude = 10 ** Math.floor(Math.log10(rawStep));
   const normalized = rawStep / magnitude;

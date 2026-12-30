@@ -16,7 +16,7 @@ afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 /** Findings of one rule applied to one file's text. */
 function findings(rule, text, file = "a.md") {
   fs.writeFileSync(path.join(dir, file), text);
-  fs.writeFileSync(path.join(dir, "contract.json"), JSON.stringify({ version: 1, kind: "demo", unit: "file", rules: { "DEMO-01": { in: file, why: "w", fix: "f {actual}", ...rule } } }));
+  fs.writeFileSync(path.join(dir, "contract.json"), JSON.stringify({ kind: "demo", unit: "file", rules: { "DEMO-01": { in: file, why: "w", fix: "f {actual}", ...rule } } }));
   return apply(path.join(dir, "contract.json"), path.join(dir, file));
 }
 const lines = (list) => list.map((f) => f.line);
@@ -105,6 +105,15 @@ describe("ops", () => {
     assert.match(findings({ op: "template", template: "t.md" }, '---\ntitle: "demo"\n---\n\n# T\n')[0].message, /key "note" missing/u);
   });
 
+  it("template lets a front matter key named in extraKeys be present or absent, and still names any other", () => {
+    fs.writeFileSync(path.join(dir, "t.md"), "---\ntype: story\n---\n\n# T\n");
+    const rule = { op: "template", template: "t.md", extraKeys: ["parent"] };
+    assert.deepEqual(findings(rule, "---\ntype: story\nparent: a.md\n---\n\n# T\n"), []);
+    assert.deepEqual(findings(rule, "---\ntype: story\n---\n\n# T\n"), []);
+    assert.match(findings(rule, "---\ntype: story\nparent: a.md\nother: b\n---\n\n# T\n")[0].message, /key "other" is not in the template/u);
+    assert.match(findings({ op: "template", template: "t.md" }, "---\ntype: story\nparent: a.md\n---\n\n# T\n")[0].message, /key "parent" is not in the template/u);
+  });
+
   it("template reads a front matter value the same bare, single- or double-quoted", () => {
     fs.writeFileSync(path.join(dir, "t.md"), "---\ntype: story\nstatus: proposed\n---\n\n# T\n");
     const rule = { op: "template", template: "t.md", values: { status: ["proposed", "done"] } };
@@ -124,6 +133,17 @@ describe("ops", () => {
     fs.writeFileSync(path.join(dir, "t.md"), "---\nmodel:\n---\n\n# T\n");
     const rule = { op: "template", template: "t.md" };
     assert.deepEqual(findings(rule, "---\nmodel: sonnet\n---\n\n# T\n"), []);
+  });
+
+  it("template with filled names a section the template fills and the file leaves empty", () => {
+    fs.writeFileSync(path.join(dir, "t.md"), "# T\n\n## A\n\n{{a}}\n\n## B\n\n## C\n\n### D\n\n{{d}}\n");
+    const rule = { op: "template", template: "t.md", filled: true };
+    assert.deepEqual(findings(rule, "# T\n\n## A\n\ntext\n\n## B\n\n## C\n\n### D\n\nmore\n"), []);
+    const hit = findings(rule, "# T\n\n## A\n\n## B\n\n## C\n\n### D\n\n");
+    assert.deepEqual(lines(hit), [3, 9]);
+    assert.match(hit[0].message, /^section "A" holds no text, fill it$/u);
+    assert.match(hit[1].message, /^heading "D" holds no text, fill it$/u);
+    assert.deepEqual(findings({ op: "template", template: "t.md" }, "# T\n\n## A\n\n## B\n\n## C\n\n### D\n"), []);
   });
 
   describe("template heading tree", () => {
@@ -161,9 +181,16 @@ describe("ops", () => {
       assert.deepEqual(findings({ ...rule, optional: ["B"] }, doc), []);
     });
 
-    it("shows a missing slotted heading as a fill-in", () => {
+    it("shows a missing slotted heading as a fill-in, with what it must hold, so one pass names it all", () => {
       const hit = findings(rule, "# T demo\n");
-      assert.match(hit[0].message, /^section "## Round <n>" missing: write it with <n> filled in$/u);
+      assert.equal(hit.length, 1);
+      assert.match(hit[0].message, /^section "## Round <n>" missing: write it with <n> filled in, holding "### A", "### B" with the table "\| h1 \| h2 \|"$/u);
+    });
+
+    it("names the table a missing section holds directly, and a section holding nothing stays bare", () => {
+      fs.writeFileSync(path.join(dir, "t.md"), "# T {{x}}\n\n## Round\n\n| Check | Exit |\n| --- | --- |\n\n## Notes\n\ntext\n");
+      const hit = findings(rule, "# T demo\n");
+      assert.deepEqual(hit.map((f) => f.message), ['section "Round" missing, holding the table "| Check | Exit |"', 'section "Notes" missing']);
     });
 
     it("attributes a table after a second title to no heading", () => {
@@ -232,6 +259,6 @@ describe("ops", () => {
   it("custom runs the named check of the contract's custom folder", () => {
     fs.mkdirSync(path.join(dir, "custom"));
     fs.writeFileSync(path.join(dir, "custom", "always.cjs"), "module.exports = () => [{ line: 2, offending: 'x' }];\n");
-    assert.deepEqual(lines(findings({ op: "custom", check: "always" }, "a\n")), [2]);
+    assert.deepEqual(lines(findings({ op: "custom", check: "always", fix: "f" }, "a\n")), [2]);
   });
 });

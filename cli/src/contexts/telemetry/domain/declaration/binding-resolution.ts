@@ -24,15 +24,12 @@ export interface BindingFacts {
   readonly at: Date;
   readonly declarations: readonly SessionDeclaration[];
   readonly carries: readonly SessionCarry[];
-  /** The declaration of the branch being worked on, as `parseBranchConfig` keeps it: `null`
-   * when it is not a working branch or the command did not declare it. */
   readonly branch: BranchConfigBinding | null;
 }
 
 type SessionBinding = Extract<Binding, { state: "bound" }>;
 
-/** The latest of the entries up to `at`, by their own time; of two at one instant, the one
- * written later. */
+/** Of two at one instant, the one written later. */
 function latestUpTo<T>(entries: readonly T[], timeOf: (entry: T) => string, at: number): T | null {
   let latest: T | null = null;
   let latestTime = Number.NEGATIVE_INFINITY;
@@ -57,15 +54,18 @@ function declared(declaration: TaskDeclaration): SessionBinding {
   };
 }
 
-/** A session's own binding at an instant: what it declared, else what it carried. A carry
- * takes the carried session's binding as it stood when the carry was made, whatever was
- * declared there since. */
-function sessionBinding(
-  facts: BindingFacts,
-  sessionId: string,
-  at: number,
-  visiting: ReadonlySet<string>
-): SessionBinding | null {
+/** A carry binds as the carried session stood when carried, whatever it declared since. */
+function sessionBinding({
+  facts,
+  sessionId,
+  at,
+  visiting,
+}: {
+  readonly facts: BindingFacts;
+  readonly sessionId: string | null;
+  readonly at: number;
+  readonly visiting: ReadonlySet<string | null>;
+}): SessionBinding | null {
   if (visiting.has(sessionId)) return null;
   const own = latestUpTo(
     facts.declarations.filter((entry) => entry.session_id === sessionId),
@@ -79,22 +79,23 @@ function sessionBinding(
     at
   );
   if (carry === null) return null;
-  const from = sessionBinding(
+  const from = sessionBinding({
     facts,
-    carry.from,
-    Date.parse(carry.at),
-    new Set(visiting).add(sessionId)
-  );
+    sessionId: carry.from,
+    at: Date.parse(carry.at),
+    visiting: new Set(visiting).add(sessionId),
+  });
   return from === null ? null : { ...from, source: "session-carried", carriedFrom: carry.from };
 }
 
-/** Whether a piece of work is bound to a task: the session's own declaration, then the one
- * it carried across a `/clear`, then its branch's. */
 export function resolveBinding(facts: BindingFacts): Binding {
-  if (facts.sessionId !== null) {
-    const session = sessionBinding(facts, facts.sessionId, facts.at.getTime(), new Set());
-    if (session !== null) return session;
-  }
+  const session = sessionBinding({
+    facts,
+    sessionId: facts.sessionId,
+    at: facts.at.getTime(),
+    visiting: new Set(),
+  });
+  if (session !== null) return session;
   const branch = facts.branch;
   if (branch !== null) {
     return {

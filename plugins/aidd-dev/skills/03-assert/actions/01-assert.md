@@ -9,8 +9,8 @@ The work, and its task folder if any.
 ## Process
 
 1. Pick the assertions the work concerns:
-   - from `aidd_docs/memory/coding-assertions.md`;
-   - else from the project's own checks;
+   - from `aidd_docs/memory/coding-assertions.md`, its `Agent` rows, reading the `Hooks` and `CI` results, never rerunning them;
+   - else the narrowest project checks covering the work;
    - none: stop and say so.
 2. Run them:
    - in parallel when you can;

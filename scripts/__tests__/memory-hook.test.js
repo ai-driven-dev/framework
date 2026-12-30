@@ -5,14 +5,15 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 
+const { readHookOutput } = require("../lib/hook-output.cjs");
+const { samplesOf: samples, captured } = require("../lib/captured-payload.cjs");
+
 const REPO = path.resolve(__dirname, "../..");
 const HOOKS = path.join(REPO, "plugins/aidd-context/hooks");
 const ENTRY = "memory.cjs";
 const RUNTIME = path.join(REPO, "cli/assets/hooks-runtime");
-const PAYLOADS = path.join(__dirname, "fixtures/hook-payloads");
 const HOSTS = ["claude", "codex", "copilot", "cursor", "opencode", "kilo"];
 const MEMORY = "aidd_docs/memory";
-const SCRUBBED_PROJECT = "/Users/user/project";
 const ALWAYS = ["project-brief.md", "architecture.md", "coding-assertions.md", "testing.md", "vcs.md", "ecosystem.md"];
 
 // The project's own git must never be reached from a temp project, and a session's project dir never redirects one.
@@ -68,25 +69,16 @@ function write(root, name, text) {
   fs.writeFileSync(full, text);
 }
 
-function samples(file) {
-  return JSON.parse(fs.readFileSync(path.join(PAYLOADS, file), "utf8")).samples;
-}
-
-/** A captured sample, the scrubbed project pointed at `root`. */
-function captured(file, index, root) {
-  // Replaced inside the JSON text, so the value goes in JSON-escaped: a Windows path's backslashes.
-  const text = JSON.stringify(samples(file)[index].payload).replaceAll(SCRUBBED_PROJECT, JSON.stringify(root).slice(1, -1));
-  return JSON.parse(text);
-}
-
 const SESSION_START = { claude: "claude-SessionStart.json", codex: "codex-SessionStart.json", copilot: "copilot-SessionStart.json", cursor: "cursor-sessionStart.json" };
 const STOP = { claude: "claude-Stop.json", codex: "codex-Stop.json", copilot: "copilot-Stop.json", cursor: "cursor-stop.json" };
 const PAYLOAD_HOSTS = Object.keys(SESSION_START);
 
-// OpenCode and Kilo send no stdin: their bridge runs the hook with a payload built from the
-// plugin's arguments (`opencode-hooks-bridge.ts`, read by the CLI's `hooks-runtime-bridges.integration.test.ts`).
+// OpenCode and Kilo send no stdin: their bridge builds the payload from the plugin's arguments.
 function sessionStartPayload(host, root) {
-  if (BRIDGED.has(host)) return { hook_event_name: "SessionStart", session_id: null, cwd: root };
+  if (BRIDGED.has(host)) {
+    const session = samples(`${host}-session.created.json`)[0].payload.properties.sessionID;
+    return { hook_event_name: "SessionStart", session_id: session, cwd: root };
+  }
   return captured(SESSION_START[host], 0, root);
 }
 
@@ -193,7 +185,7 @@ test("Stop fills a marker pair added to a context file, and answers nothing", ()
 test("Stop says which context file misses a bank file it could not sync, and leaves the team's line in place", () => {
   const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
-  assert.match(stopped(root).reason, NOT_SYNCED);
+  assert.match(stopped(root).systemMessage, NOT_SYNCED);
   assert.equal(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), TEAM_BLOCK);
 });
 
@@ -209,20 +201,115 @@ test("Stop: a continuation turn answers nothing", () => {
   assert.equal(stopped(root, { active: true }), null);
 });
 
+/** A claude write of `rel` noted by the artifact check bundled beside memory.cjs, in the turn's temp folder `tmp`. */
+function markWrite(root, rel, tmp) {
+  const payload = captured("claude-PostToolUse.json", 0, root);
+  payload.tool_input.file_path = path.join(root, rel);
+  const result = spawnSync(process.execPath, [path.join(path.dirname(hookFor("claude")), "artifacts.cjs"), "mark"], { input: JSON.stringify(payload), encoding: "utf8", cwd: os.tmpdir(), env: { ...ENV, ...tempEnv(tmp) } });
+  assert.equal(result.status, 0, result.stderr);
+}
+
+test("Stop continues the turn on the artifact findings alone, and shows the person memory's text with them", () => {
+  const agent = ".claude/agents/a.md";
+  const root = project({ "CLAUDE.md": TEAM_BLOCK, [agent]: "# nope\n" });
+  write(root, `${MEMORY}/internal/new.md`, "# New\n");
+  const tmp = tempDir("memory-hook-state-");
+  markWrite(root, agent, tmp);
+
+  const result = run("claude", stopPayload("claude", root), { tmp });
+
+  const answer = JSON.parse(readHookOutput(result.stdout).answer);
+  const [, ...continued] = answer.reason.split("\n");
+  const shown = answer.systemMessage.split("\n");
+  assert.ok(continued.some((line) => line.startsWith(`${agent}:`)), answer.reason);
+  assert.ok(!continued.some((line) => NOT_SYNCED.test(line)), answer.reason);
+  assert.ok(shown.some((line) => line.startsWith(`${agent}:`)), answer.systemMessage);
+  assert.ok(shown.some((line) => NOT_SYNCED.test(line)), answer.systemMessage);
+});
+
 // ---- Stop: what the person sees -------------------------------------------------------------
 
+// The model cannot always fix a line the team wrote: the person is told, the turn ends.
+const SHOWN_TO_THE_PERSON = { claude: "systemMessage", codex: "systemMessage", copilot: "progress", cursor: null };
+
 for (const host of PAYLOAD_HOSTS) {
-  test(`${host}: Stop continues the turn with the file it could not sync, and only the claude adapter prints it for the person`, () => {
+  test(`${host}: Stop never holds the turn end on a file it could not sync, and shows it to the person where the host can`, () => {
     const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
     write(root, `${MEMORY}/internal/new.md`, "# New\n");
     const result = run(host, stopPayload(host, root));
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /not synced/u, `${host} printed ${result.stdout}`);
-    const out = JSON.parse(result.stdout);
-    if (host === "claude") assert.equal(out.systemMessage, out.reason);
-    else assert.ok(!result.stdout.includes("systemMessage"), result.stdout);
+    const { progress, answer } = readHookOutput(result.stdout);
+    const shown = { systemMessage: answer === "" ? undefined : JSON.parse(answer).systemMessage, progress: progress.join("\n") };
+    assert.ok(!/"(?:decision|followup_message)"/u.test(answer), `${host} printed ${result.stdout}`);
+    if (SHOWN_TO_THE_PERSON[host] === null) assert.equal(result.stdout, "");
+    else assert.match(shown[SHOWN_TO_THE_PERSON[host]], NOT_SYNCED);
   });
 }
+
+const LOST = /^aidd-context: the memory lost 2 lines since the last commit, `git diff -- aidd_docs\/memory` shows them$/u;
+
+function committed(root) {
+  const git = (...args) => assert.equal(spawnSync("git", args, { cwd: root, env: ENV }).status, 0, args.join(" "));
+  git("add", "-A");
+  git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "bank");
+  return root;
+}
+
+for (const host of PAYLOAD_HOSTS) {
+  test(`${host}: Stop shows the person, in one line, the bank lines lost since the last commit, where the host can`, () => {
+    const root = committed(project({ [VCS]: BANK, [`${MEMORY}/testing.md`]: BANK }));
+    write(root, VCS, BANK.replace("- release pipeline\n", ""));
+    write(root, `${MEMORY}/testing.md`, BANK.replace("- release pipeline\n", ""));
+    const result = run(host, stopPayload(host, root));
+    assert.equal(result.status, 0, result.stderr);
+    const { progress, answer } = readHookOutput(result.stdout);
+    const shown = { systemMessage: answer === "" ? undefined : JSON.parse(answer).systemMessage, progress: progress.join("\n") };
+    if (SHOWN_TO_THE_PERSON[host] === null) assert.equal(result.stdout, "");
+    else assert.match(shown[SHOWN_TO_THE_PERSON[host]], LOST);
+  });
+}
+
+test("Stop is silent on bank lines only added, or a bank file only moved, since the last commit", () => {
+  const root = committed(project({ [VCS]: BANK }));
+  write(root, VCS, `${BANK}- added\n`);
+  assert.equal(stopped(root), null);
+  fs.mkdirSync(path.join(root, MEMORY, "internal"), { recursive: true });
+  assert.equal(spawnSync("git", ["mv", VCS, `${MEMORY}/internal/vcs.md`], { cwd: root, env: ENV }).status, 0);
+  assert.equal(stopped(root), null);
+});
+
+// ---- once per change: a problem is not told again until it changes --------------------------
+
+/** The claude answer to `payload` in session `session`, its state in `tmp`; null when it printed nothing. */
+function answered(payload, session, tmp) {
+  const result = run("claude", { ...payload, session_id: session }, { tmp });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout === "" ? null : JSON.parse(result.stdout).systemMessage;
+}
+
+test("a turn end shows what memory could not sync once, then again only once it changed or came back", () => {
+  const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
+  write(root, `${MEMORY}/internal/new.md`, "# New\n");
+  const tmp = tempDir("memory-hook-state-");
+  const stop = () => answered(stopPayload("claude", root), "once-per-change", tmp);
+  assert.match(stop(), NOT_SYNCED);
+  assert.equal(stop(), null, "the same problem is not told twice");
+  write(root, "CLAUDE.md", PAIR);
+  assert.equal(stop(), null);
+  write(root, "CLAUDE.md", TEAM_BLOCK);
+  assert.match(stop(), NOT_SYNCED, "a problem fixed then back is told again");
+  write(root, "CLAUDE.md", TEAM_BLOCK.replace("French", "German"));
+  assert.match(stop(), /\("- Answer in German\."\), not synced$/u);
+});
+
+test("a session start shows what memory could not sync, and its turn ends do not repeat it", () => {
+  const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
+  write(root, `${MEMORY}/internal/new.md`, "# New\n");
+  const tmp = tempDir("memory-hook-state-");
+  assert.match(answered(sessionStartPayload("claude", root), "start-then-stop", tmp), NOT_SYNCED);
+  assert.equal(answered(stopPayload("claude", root), "start-then-stop", tmp), null);
+  assert.match(answered(sessionStartPayload("claude", root), "next-session", tmp), NOT_SYNCED, "each session is told once");
+});
 
 // ---- a failed write leaves the destination as it was ------------------------------------------
 
@@ -277,7 +364,7 @@ test("Stop: a partial write then EIO keeps CLAUDE.md byte for byte, leaves no te
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), BEFORE_FIX);
   assert.deepEqual(listing(root), before);
-  assert.match(JSON.parse(result.stdout).reason, /CLAUDE\.md not written \(EIO\)/u);
+  assert.match(JSON.parse(result.stdout).systemMessage, /CLAUDE\.md not written \(EIO\)/u);
 });
 
 test("Stop: with two destinations, the one already renamed stays updated, the failing one is unchanged, and the failure is named", () => {
@@ -288,7 +375,7 @@ test("Stop: with two destinations, the one already renamed stays updated, the fa
   assert.match(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), /^@aidd_docs\/memory\/vcs\.md$/mu);
   assert.equal(fs.readFileSync(path.join(root, "AGENTS.md"), "utf8"), BEFORE_FIX);
   assert.deepEqual(listing(root), before);
-  assert.match(JSON.parse(result.stdout).reason, /AGENTS\.md not written \(EIO\)/u);
+  assert.match(JSON.parse(result.stdout).systemMessage, /AGENTS\.md not written \(EIO\)/u);
 });
 
 const staleTemp = (root, name, age) => {
@@ -327,7 +414,7 @@ test("Stop: a rename always held by EPERM keeps CLAUDE.md byte for byte, leaves 
   assert.equal(result.status, 0, result.stderr);
   assert.equal(fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"), BEFORE_FIX);
   assert.deepEqual(listing(root), before);
-  assert.match(JSON.parse(result.stdout).reason, /CLAUDE\.md not written \(EPERM\)/u);
+  assert.match(JSON.parse(result.stdout).systemMessage, /CLAUDE\.md not written \(EPERM\)/u);
 });
 
 test("a write keeps the file's mode and leaves a symlinked context file a link to the written target", (t) => {
@@ -351,12 +438,12 @@ for (const host of HOSTS) {
   });
 }
 
-test("an engine that throws answers nothing", () => {
+test("an engine that throws answers nothing, and says why on one line of standard error", () => {
   const root = project({ "CLAUDE.md": TEAM_BLOCK, [VCS]: BANK });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
   const preload = path.join(tempDir("memory-hook-throw-"), "throw.js");
   fs.writeFileSync(preload, 'const fs = require("node:fs");\nfs.readdirSync = () => { throw new Error("boom"); };\n');
-  assert.deepEqual(run("claude", stopPayload("claude", root), { preload }), { status: 0, stdout: "", stderr: "" });
+  assert.deepEqual(run("claude", stopPayload("claude", root), { preload }), { status: 0, stdout: "", stderr: "aidd hook failed: boom\n" });
 });
 
 test("the hook loads in a project whose package.json declares an ES module", () => {
@@ -399,17 +486,15 @@ test("hooks.json names each event's goal, loads at session start and syncs at th
   assert.equal(hooks.Stop.length, 1, "one Stop entry: a second one is silenced by the OpenCode and Kilo bridges");
   assert.equal(hooks.Stop[0].hooks.length, 1);
   for (const event of ["SessionStart", "Stop"]) {
-    assert.equal(hooks[event][0].hooks[0].command, `node \${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs ${goals[event]}`, event);
+    assert.equal(hooks[event][0].hooks[0].command, `node "\${CLAUDE_PLUGIN_ROOT}/hooks/memory.cjs" ${goals[event]}`, event);
     assert.equal(hooks[event][0].hooks[0].timeout, 5, `${event} declares the contract's 5 s timeout`);
   }
   assert.equal(hooks.Stop[0].hooks[0].statusMessage, "AIDD Context: sync project memory");
 });
 
-test("the engine runs only as the hook: load and sync; guard, check and the older commands are gone", () => {
+test("a goal other than load and sync answers nothing and exits 0", () => {
   for (const command of ["guard", "check", "plan", "answer", "report", "changes"]) {
     const result = spawnSync(process.execPath, [path.join(HOOKS, ENTRY), command], { encoding: "utf8" });
-    assert.equal(result.stderr, "usage: memory.cjs load | sync\n", command);
-    assert.equal(result.status, 1, command);
+    assert.deepEqual([result.status, result.stdout, result.stderr], [0, "", ""], command);
   }
-  for (const lib of ["plan", "fact-sheet", "report", "changes", "bank-guard", "memory-rules"]) assert.equal(fs.existsSync(path.join(HOOKS, "lib", `${lib}.cjs`)), false, lib);
 });

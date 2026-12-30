@@ -7,7 +7,7 @@ const { engine, makeTmp, removeTmp, writeProject, put, validate, UI, LIB, ENGINE
 // The engine documents its commands once: `help` is the only text a skill points at.
 const { COMMANDS } = require(ENGINE);
 const cli = require(path.join(LIB, "cli.cjs"));
-const { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE, GROUPED_LINE } = require(path.join(LIB, "help.cjs"));
+const { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE } = require(path.join(LIB, "help.cjs"));
 
 const MAX_WORDS = 12;
 const TASK = "aidd_docs/tasks/help";
@@ -54,17 +54,12 @@ describe("aidd-ui engine help", () => {
     const runs = {
       validate: { 0: ["validate", tmp], 1: () => (withoutTokens(), ["validate", tmp]), 2: ["validate", empty] },
       tokens: { 0: ["tokens", tmp], 1: () => (withoutTokens(), ["tokens", tmp]), 2: ["tokens", empty] },
-      hook: { 0: ["hook"] },
       impact: { 0: ["impact", "color.action.default", "--root", tmp], 2: ["impact", "no.such.token", "--root", tmp] },
       extract: { 0: ["extract", "--force", "--root", tmp], 2: ["extract", "--root", tmp] },
       bump: { 0: ["bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp], 2: ["bump", "--root", tmp] },
       publish: { 0: () => (engine("bump", "--task", TASK, "--change", "c", "color.action.default", "--root", tmp), ["publish", "--root", tmp]), 2: ["publish", "--root", tmp] },
-      compare: {
-        0: () => (draft(tmp, "ok", PAIR), ["compare", "ok", "--root", tmp]),
-        1: () => (draft(tmp, "one", PAIR.slice(0, 1)), ["compare", "one", "--root", tmp]),
-        2: ["compare", "none", "--root", tmp],
-      },
       keep: { 0: () => (draft(tmp, "ok", PAIR), ["keep", "ok", "a", "--root", tmp]), 2: ["keep", "none", "a", "--root", tmp] },
+      showcase: { 0: () => (fs.rmSync(path.join(tmp, UI, "drafts"), { recursive: true, force: true }), ["showcase", "--root", tmp]), 1: () => (draft(tmp, "one", PAIR.slice(0, 1)), ["showcase", "--root", tmp]), 2: ["showcase", "extra", "--root", tmp] },
       help: { 0: ["help", "validate"], 2: ["help", "nothing"] },
     };
     assert.deepEqual(Object.keys(runs).sort(), Object.keys(HELP).sort());
@@ -100,7 +95,8 @@ describe("aidd-ui engine help", () => {
     const named = engine("help", "validate").stdout.match(/((?:C\d+(?:, | and )?)+) are about the code/)[1].match(/C\d+/g);
     assert.deepEqual(named, ["C4", "C6", "C10"]);
     const outside = validate(tmp).out.filter((line) => !line.startsWith(UI) && !line.includes(" warning ") && / C\d+ /.test(line)).map((line) => line.match(/ (C\d+) /)[1]);
-    assert.deepEqual(outside, ["C4", "C6"]); // C10 is pinned on a drifting token file in extract.test.js
+    // C10 is pinned on a drifting token file in extract.test.js.
+    assert.deepEqual(outside, ["C4", "C6"]);
   });
 
   it("says what bump leaves as it prints it: a record with the reason it was not raised", () => {
@@ -122,8 +118,12 @@ describe("aidd-ui engine help", () => {
     for (const [name, entry] of Object.entries(HELP)) assert.deepEqual(entry.output.filter((line) => /^Refuses/.test(line)), [], name);
   });
 
-  it("shows the grouped line of the hook alone", () => {
-    for (const name of Object.keys(HELP)) assert.equal(engine("help", name).stdout.includes(GROUPED_LINE), name === "hook", name);
+  it("names the verdict of a set entry, and no rating", () => {
+    const { output, effects } = HELP.showcase;
+    assert.ok(output.includes('An entry is {"name", "verdict", "comment"}.'));
+    assert.ok(output.includes('A verdict is "keep", "revise", "discard", or null if undecided.'));
+    assert.ok(effects.includes("The review is remembered across reloads, until the set changes."));
+    assert.doesNotMatch(engine("help", "showcase").stdout, /rating|discarded/);
   });
 
   it("shows in its usage lines the flags the engine parses, and no other", () => {

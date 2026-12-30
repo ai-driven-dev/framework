@@ -12,9 +12,9 @@ The request.
    - Rename or drop a host: read the source in full.
    - Rename: confirm an add under the new name, then a remove of the old one.
    - Drop a host: confirm a remove, then an add from that source.
-2. Confirm the hosts per [hosts.md](../references/hosts.md).
+2. Confirm the hosts: run the writer with `--detect` per [writer.md](../references/writer.md), and name them by their [IDs](../references/hosts.md).
    - Existing rule: reuse its `targets`.
-   - Otherwise: propose the detected hosts, naming what each receives, and let the user change them at the plan.
+   - Otherwise: propose the detected hosts, and let the user change them at the plan, which lists the files each one gets.
    - None detected: offer `codex`, a line in the root `AGENTS.md` index.
    - Index declined: stop, unsupported.
    - Publish: keep each source's own `targets`, adding hosts only when the user asks.

@@ -1,6 +1,5 @@
 "use strict";
-// No tracked source file holds a raw NUL byte. Anchor: marketplace.json.
-// A NUL makes `file` report `data` and every grep over the file return nothing, indistinguishable from an absence; the `\u0000` escape compiles to the same string.
+// A NUL makes `file` report `data` and every grep return nothing, like an absence.
 const fs = require("node:fs");
 const path = require("node:path");
 const { trackedFiles } = require("./no-local-paths.cjs");
@@ -19,7 +18,7 @@ module.exports = (ctx) => {
       throw error;
     }
     const at = bytes.indexOf(0);
-    if (at >= 0) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: bytes.subarray(0, at).toString("utf8").split("\n").length, fix: "raw NUL byte, write the \\u0000 escape instead" });
+    if (at >= 0) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: bytes.subarray(0, at).toString("utf8").split("\n").length });
   }
   return found;
 };

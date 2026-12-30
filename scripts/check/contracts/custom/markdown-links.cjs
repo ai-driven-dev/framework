@@ -1,14 +1,32 @@
 "use strict";
-// Every markdown link, `@import` and `src:` target of the repository's markdown resolves, anchors included. Anchor: README.md.
-// The logic of the former check-markdown-links script, bound to a root so a fixture tree can be checked.
+const cp = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const GIT_MAX_OUTPUT_MEBIBYTES = 64;
+const GIT_MAX_OUTPUT_BYTES = GIT_MAX_OUTPUT_MEBIBYTES * 1024 * 1024;
+// Outside a git repository nothing says what is ignored, so these generated trees stay skipped by name.
 const SKIPPED_DIRS = new Set([".git", "node_modules", "worktrees", ".specstory", ".stryker-tmp", ".e2e-build", ".aidd"]);
 const SKIPPED_DIR_PREFIXES = [".tmp-check-markdown-links-"];
-// Both trees hold targets meant not to resolve: synthetic mock references, and a historical record left as it was written.
-const DEFAULT_IGNORES = ["cli/tests/fixtures", "cli/aidd_docs/tasks"];
+// Synthetic mock references, meant not to resolve.
+const DEFAULT_IGNORES = ["cli/tests/fixtures"];
 const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx"]);
+
+/**
+ * The files git would track under `root`, absolute: tracked plus untracked and not ignored, by
+ * .gitignore, .git/info/exclude and the global excludes. Null outside a git repository.
+ * A nested checkout lists as its folder (trailing slash), never its files.
+ */
+function gitVisibleFiles(root) {
+  // The session's own GIT_ variables (a hook's index file) never redirect git to another repository.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+  try {
+    const listing = cp.execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, env, encoding: "utf8", maxBuffer: GIT_MAX_OUTPUT_BYTES, stdio: ["ignore", "pipe", "ignore"] });
+    return listing.split("\0").filter((entry) => entry && !entry.endsWith("/")).map((entry) => path.resolve(root, entry));
+  } catch {
+    return null;
+  }
+}
 
 function linkChecker(ROOT) {
   function normalizePathForDisplay(filePath) {
@@ -39,6 +57,9 @@ function linkChecker(ROOT) {
       throw new Error(`Path not found: ${missingInputs.join(", ")}`);
     }
 
+    const visible = gitVisibleFiles(ROOT);
+    const visibleSet = visible && new Set(visible);
+
     function visit(currentPath) {
       const absolute = path.resolve(ROOT, currentPath);
       if (!fs.existsSync(absolute)) {
@@ -51,6 +72,13 @@ function linkChecker(ROOT) {
 
       const stat = fs.statSync(absolute);
       if (stat.isDirectory()) {
+        if (visibleSet) {
+          // Git already decided what is generated: only its files are judged.
+          for (const file of visible) {
+            if (pathStartsWith(file, absolute) && file !== absolute) visit(file);
+          }
+          return;
+        }
         const basename = path.basename(absolute);
         if (SKIPPED_DIRS.has(basename) || SKIPPED_DIR_PREFIXES.some((prefix) => basename.startsWith(prefix))) {
           return;
@@ -62,7 +90,7 @@ function linkChecker(ROOT) {
         return;
       }
 
-      if (stat.isFile() && MARKDOWN_EXTENSIONS.has(path.extname(absolute).toLowerCase())) {
+      if (stat.isFile() && (!visibleSet || visibleSet.has(absolute)) && MARKDOWN_EXTENSIONS.has(path.extname(absolute).toLowerCase())) {
         files.push(absolute);
       }
     }
@@ -173,8 +201,7 @@ function linkChecker(ROOT) {
     return hashIndex === -1 ? "" : target.slice(hashIndex + 1);
   }
 
-  /** GitHub's rule, reproduced: nothing is collapsed, which is why a leading emoji leaves
-   * the hyphen it was separated by and an `&` leaves two. */
+  /** GitHub's rule: nothing is collapsed, so a leading emoji leaves its hyphen and `&` two. */
   function headingSlug(text) {
     return text
       .replace(/\[([^\]]*)\]\([^)]*\)/gu, "$1")
@@ -183,8 +210,7 @@ function linkChecker(ROOT) {
       .replaceAll(" ", "-");
   }
 
-  /** A duplicate heading takes GitHub's `-1`, `-2` suffix, so both the bare slug and the
-   * numbered one resolve. */
+  /** Both the bare slug and the `-1`, `-2` numbered one resolve. */
   function headingSlugs(absolutePath) {
     const slugs = new Set();
     const seen = new Map();
@@ -242,8 +268,7 @@ function linkChecker(ROOT) {
       if (!fs.existsSync(absolute) && fs.existsSync(generatedTemplateAbsolute)) {
         return { absolute: generatedTemplateAbsolute };
       }
-      // A *-template.md scaffold links to siblings emitted at runtime, so a dot-relative
-      // target resolving nowhere is a placeholder rather than a broken link.
+      // A *-template.md links to siblings emitted at runtime: a dot-relative miss is a placeholder.
       if (!fs.existsSync(absolute) && /-template\.md$/u.test(sourceRelative) && /^\.\.?\//u.test(decoded)) {
         return { ignored: true };
       }
@@ -288,8 +313,7 @@ function linkChecker(ROOT) {
       return { raw: target, reason: "local-path-not-found" };
     }
 
-    // A fragment is checked only once the file itself resolves, or a missing file reports
-    // twice for one fix. `#L119` is GitHub's line fragment: it answers to no heading.
+    // Check a fragment only once the file resolves; `#L119` is GitHub's line fragment, no heading.
     const anchor = /^L\d+(-L\d+)?$/u.test(anchorOf(validationTarget)) ? "" : anchorOf(validationTarget);
     if (anchor && MARKDOWN_EXTENSIONS.has(path.extname(resolved.absolute).toLowerCase())) {
       if (!headingSlugs(resolved.absolute).has(safeDecodeUri(anchor).toLowerCase())) {
@@ -326,17 +350,11 @@ function linkChecker(ROOT) {
   return { normalizePathForDisplay, isIgnored, collectMarkdownFiles, extractLinks, problemForTarget, checkFile };
 }
 
-const REASONS = {
-  "cross-repo-relative-link": (p) => `${p.raw} (cross-repo relative link; suggestion: ${p.suggestion})`,
-  "local-path-not-found": (p) => `${p.raw} (local path not found)`,
-  "anchor-not-found": (p) => `${p.raw} (no heading in the target file answers that fragment)`,
-};
-
 module.exports = (ctx) => {
   const core = linkChecker(ctx.root);
-  // Skill markdown is SKILL-17's: its links resolve from the skill's own folder; a hook's contract copies hold those skills' raw templates.
+  // Skill markdown is SKILL-17's: links resolve from the skill's folder, not a hook's copy.
   const files = core.collectMarkdownFiles(["."], DEFAULT_IGNORES).filter((file) => !/^plugins\/[^/]+\/(?:skills|hooks\/lib\/contracts)\//u.test(core.normalizePathForDisplay(file)));
-  return files.flatMap((file) => core.checkFile(file)).map((p) => ({ file: core.normalizePathForDisplay(p.file), line: p.line, offending: p.raw, fix: REASONS[p.reason](p) }));
+  return files.flatMap((file) => core.checkFile(file)).map((p) => ({ file: core.normalizePathForDisplay(p.file), line: p.line, offending: p.raw, case: p.reason, values: { raw: p.raw, suggestion: p.suggestion } }));
 };
 module.exports.linkChecker = linkChecker;
 module.exports.DEFAULT_IGNORES = DEFAULT_IGNORES;

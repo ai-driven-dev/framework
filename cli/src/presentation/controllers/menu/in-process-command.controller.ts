@@ -1,0 +1,41 @@
+import { Command, CommanderError } from "commander";
+import { failCommand } from "../../errors/error-translator.presenter.js";
+import { outputOf } from "./global-options.controller.js";
+
+class RunEnded extends Error {
+  constructor(readonly exitCode: number) {
+    super(`exit ${String(exitCode)}`);
+  }
+}
+
+function endRun(code: number): never {
+  throw new RunEnded(code);
+}
+
+function endsTheRun(error: unknown): error is RunEnded | CommanderError {
+  return error instanceof RunEnded || error instanceof CommanderError;
+}
+
+/** One program is built on first run: commander resets options per parse; none sets `exitCode`. */
+export function inProcessCommand(register: (program: Command, end: typeof endRun) => void) {
+  let built: Command | undefined;
+  const programOf = (): Command => {
+    if (built) return built;
+    built = new Command().exitOverride();
+    register(built, endRun);
+    return built;
+  };
+  return async (argv: string[]): Promise<number> => {
+    const program = programOf();
+    try {
+      await program.parseAsync(argv, { from: "user" }).catch((error: unknown) => {
+        if (endsTheRun(error)) throw error;
+        return failCommand(outputOf(program), error);
+      });
+      return 0;
+    } catch (error) {
+      if (endsTheRun(error)) return error.exitCode;
+      throw error;
+    }
+  };
+}

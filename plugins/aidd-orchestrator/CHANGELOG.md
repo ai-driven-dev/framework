@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.5.1](https://github.com/ai-driven-dev/framework/compare/aidd-orchestrator-v2.5.0...aidd-orchestrator-v2.5.1) (2026-11-30)
+
+
+### Miscellaneous
+
+* **aidd-ui:** merge next into the compare page branch ([f20b663](https://github.com/ai-driven-dev/framework/commit/f20b663ab54c538cd963e34f45992ade5d0b835f))
+* **aidd-ui:** merge the compare page branch, next included, into the screens branch ([bd32580](https://github.com/ai-driven-dev/framework/commit/bd3258044c50cf203c2c1dbedeb41f68a423058c))
+
+
+### Documentation
+
+* say per host whether a hook's person message reaches the person ([#1399](https://github.com/ai-driven-dev/framework/issues/1399)) ([5a4f63e](https://github.com/ai-driven-dev/framework/commit/5a4f63ee35e2da644f9999420e9409c833eb9c38))
+
 ## [2.5.0](https://github.com/ai-driven-dev/framework/compare/aidd-orchestrator-v2.4.0...aidd-orchestrator-v2.5.0) (2026-11-13)
 
 

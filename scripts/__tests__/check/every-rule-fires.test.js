@@ -22,7 +22,7 @@ function ruleIds() {
   return contracts.flatMap((file) => Object.keys(JSON.parse(fs.readFileSync(file, "utf8")).rules));
 }
 
-/** The rule ids that fire on a scratch fixture while the contract suites run, the repository's own findings left out. */
+/** The rule ids that fire on a scratch fixture while the contract suites run. */
 function firedByFixtures() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fired-"));
   try {

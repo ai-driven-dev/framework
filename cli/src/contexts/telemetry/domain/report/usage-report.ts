@@ -1,55 +1,19 @@
-import type { StoredUsage } from "../stored-usage.js";
-import { compareText } from "../text-order.js";
 import {
-  type Attribution,
-  type AttributionFacts,
-  attribute,
+  type AxisValue,
+  byCounter,
+  COUNTERS,
+  type CounterSum,
+  type ReportAxis,
+  type ReportRow,
+  type Tally,
   UNATTRIBUTED_REASONS,
   type UnattributedReason,
-} from "./attribution.js";
-
-export const REPORT_AXES = [
-  "total",
-  "person",
-  "session",
-  "model",
-  "agent",
-  "day",
-  "repository",
-  "task",
-  "ticket",
-  "tool",
-] as const;
-export type ReportAxis = (typeof REPORT_AXES)[number];
-
-export const COUNTERS = ["input", "output", "cache_read", "cache_write"] as const;
-export type Counter = (typeof COUNTERS)[number];
-
-export interface CounterSum {
-  readonly known: number;
-  readonly unknownRecords: number;
-}
-
-export type AxisValue =
-  | { readonly kind: "value"; readonly value: string }
-  | { readonly kind: "unattributed"; readonly reason: UnattributedReason }
-  | { readonly kind: "absent" };
-
-export interface Tally {
-  readonly records: number;
-  readonly counters: Readonly<Record<Counter, CounterSum>>;
-  readonly total: CounterSum;
-}
-
-export interface ReportRow extends Tally {
-  readonly value: AxisValue;
-}
-
-export interface UsageReport {
-  readonly axis: ReportAxis;
-  readonly rows: readonly ReportRow[];
-  readonly totals: Tally;
-}
+  type UsageReport,
+} from "../../contract/usage-report.js";
+import type { StoredUsage } from "../stored-usage.js";
+import { compareText } from "../text-order.js";
+import { type Attribution, type AttributionFacts, attribute } from "./attribution.js";
+import { dayOf } from "./period.js";
 
 const ABSENT: AxisValue = { kind: "absent" };
 
@@ -63,16 +27,12 @@ function addCounter(sum: CounterSum, value: number | null): CounterSum {
 const EMPTY_SUM: CounterSum = { known: 0, unknownRecords: 0 };
 const EMPTY_TALLY: Tally = {
   records: 0,
-  counters: Object.fromEntries(
-    COUNTERS.map((counter) => [counter, EMPTY_SUM])
-  ) as Tally["counters"],
+  counters: byCounter(() => EMPTY_SUM),
   total: EMPTY_SUM,
 };
 
 function tally(held: Tally, record: StoredUsage): Tally {
-  const counters = Object.fromEntries(
-    COUNTERS.map((counter) => [counter, addCounter(held.counters[counter], record[counter])])
-  ) as Tally["counters"];
+  const counters = byCounter((counter) => addCounter(held.counters[counter], record[counter]));
   const known = COUNTERS.reduce((sum, counter) => sum + (record[counter] ?? 0), 0);
   const unknown = COUNTERS.some((counter) => record[counter] === null);
   return {
@@ -85,19 +45,22 @@ function tally(held: Tally, record: StoredUsage): Tally {
   };
 }
 
-function unattributedValue(
-  attribution: Extract<Attribution, { state: "unattributed" }>
-): AxisValue {
-  return { kind: "unattributed", reason: attribution.reason };
+function unattributedValue(reason: UnattributedReason): AxisValue {
+  return { kind: "unattributed", reason };
 }
 
 /** What a call is on one axis: the row it lands on, and what a filter on that axis compares. */
-export function axisValueOf(
-  axis: ReportAxis,
-  record: StoredUsage,
-  attribution: Attribution,
-  person: string | null
-): AxisValue {
+export function axisValueOf({
+  axis,
+  record,
+  attribution,
+  person,
+}: {
+  readonly axis: ReportAxis;
+  readonly record: StoredUsage;
+  readonly attribution: Attribution;
+  readonly person: string | null;
+}): AxisValue {
   const value = (text: string | null): AxisValue =>
     text === null ? ABSENT : { kind: "value", value: text };
   switch (axis) {
@@ -114,54 +77,70 @@ export function axisValueOf(
     case "tool":
       return value(record.tool);
     case "day":
-      return value(new Date(record.at).toISOString().slice(0, 10));
+      return value(dayOf(record.at));
     case "repository":
       return value(record.repository_id);
     case "task":
       return attribution.state === "attributed"
         ? value(attribution.task)
-        : unattributedValue(attribution);
+        : unattributedValue(attribution.reason);
     case "ticket":
       return attribution.state === "attributed"
         ? value(attribution.ticket)
-        : unattributedValue(attribution);
+        : unattributedValue(attribution.reason);
   }
 }
 
-/** Where a row stands among the others: values first, then calls the axis has no value for,
- * then work with no task, by reason. */
-function rank(value: AxisValue): number {
-  if (value.kind === "value") return 0;
-  return value.kind === "absent" ? 1 : 2 + UNATTRIBUTED_REASONS.indexOf(value.reason);
+/** The row a value lands on: one per value, and what a filter is compared through. */
+export function rowKeyOf(value: AxisValue): string {
+  return JSON.stringify(value);
 }
 
-function textOf(value: AxisValue): string {
-  return value.kind === "value" ? value.value : "";
+type ValueRow = ReportRow & { readonly value: Extract<AxisValue, { kind: "value" }> };
+type OtherRow = ReportRow & { readonly value: Exclude<AxisValue, { kind: "value" }> };
+
+const isValueRow = (row: ReportRow): row is ValueRow => row.value.kind === "value";
+const isOtherRow = (row: ReportRow): row is OtherRow => row.value.kind !== "value";
+
+/** Calls the axis has no value for, then work with no task, by reason. */
+const OTHER_ORDER = [ABSENT, ...UNATTRIBUTED_REASONS.map(unattributedValue)].map(rowKeyOf);
+
+function rank({ value }: OtherRow): number {
+  return OTHER_ORDER.indexOf(rowKeyOf(value));
 }
 
-/** Only value rows tie on rank. Days read in order; every other axis reads largest first. */
-function compareRows(axis: ReportAxis, a: ReportRow, b: ReportRow): number {
-  const byRank = rank(a.value) - rank(b.value);
-  if (byRank !== 0) return byRank;
-  const byText = compareText(textOf(a.value), textOf(b.value));
+/** Days read in order; every other axis reads largest first. */
+function compareValueRows(axis: ReportAxis, a: ValueRow, b: ValueRow): number {
+  const byText = compareText(a.value.value, b.value.value);
   return axis === "day" ? byText : b.total.known - a.total.known || byText;
 }
 
-/** What the calls cost, split along one axis. Every axis is a partition of the same calls, so
- * every axis adds up to the same totals: a call lands on exactly one row. */
-export function buildReport(
-  records: readonly StoredUsage[],
-  facts: AttributionFacts,
-  person: string | null,
-  axis: ReportAxis
-): UsageReport {
+function ordered(axis: ReportAxis, rows: readonly ReportRow[]): ReportRow[] {
+  return [
+    ...rows.filter(isValueRow).sort((a, b) => compareValueRows(axis, a, b)),
+    ...rows.filter(isOtherRow).sort((a, b) => rank(a) - rank(b)),
+  ];
+}
+
+/** Every axis is a partition of the same calls, so a call lands on exactly one row. */
+export function buildReport({
+  records,
+  facts,
+  person,
+  axis,
+}: {
+  readonly records: readonly StoredUsage[];
+  readonly facts: AttributionFacts;
+  readonly person: string | null;
+  readonly axis: ReportAxis;
+}): UsageReport {
   const rows = new Map<string, ReportRow>();
   let totals = EMPTY_TALLY;
   for (const record of records) {
-    const value = axisValueOf(axis, record, attribute(record, facts), person);
-    const key = JSON.stringify(value);
+    const value = axisValueOf({ axis, record, attribution: attribute(record, facts), person });
+    const key = rowKeyOf(value);
     rows.set(key, { value, ...tally(rows.get(key) ?? EMPTY_TALLY, record) });
     totals = tally(totals, record);
   }
-  return { axis, rows: [...rows.values()].sort((a, b) => compareRows(axis, a, b)), totals };
+  return { axis, rows: ordered(axis, [...rows.values()]), totals };
 }

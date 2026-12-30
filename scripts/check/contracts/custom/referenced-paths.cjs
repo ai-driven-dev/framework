@@ -1,23 +1,37 @@
 "use strict";
-// A path the prose names in backticks, anchored on a real top-level entry, exists. Anchor: README.md.
-// Whole tree, never the staged files: a path dies when the file it names is deleted, in a commit that touches no page.
-// A reference is anchored on a real top-level entry rather than on "looks like a path": widening it to any `a/b` token reports MIME types and shell fragments.
+// Whole tree, not staged files: a path dies when its file is deleted in a commit touching no page.
+
+// Anchored on a real top-level entry: any `a/b` token would report MIME types and shell fragments.
 const fs = require("node:fs");
 const path = require("node:path");
 
 /** Prose this repository owns and can keep true, besides its root markdown. */
+/** A finished task plan is a record: holding it true would forbid ever moving a file. */
 const SCANNED = ["docs", "aidd_docs/memory"];
 
-/**
- * Paths the prose names as something the reader creates, never as its own content.
- * `.aidd/config.json` is the telemetry opt-in switch a repository commits to turn measurement on; this one has not.
- * `.agents/hooks.json` is the hooks file an Antigravity install writes into the reader's project.
- */
+/** Paths the prose names as created by the reader: `.aidd/config.json`, `.agents/hooks.json`. */
 const READER_CREATED = new Set([".aidd/config.json", ".agents/hooks.json"]);
 
 const BACKTICKED = /`([^`\n]+)`/gu;
 
-/** Read from disk: a new directory joins the check by existing, a deleted one stops being an anchor. */
+/** `cli/` prose cites paths relative to the package, so it has its own anchors. */
+const CLI_SCANNED = [
+  "../.claude/skills/working-on-cli",
+  "../aidd_docs/memory/internal/cli",
+  "ARCHITECTURE.md",
+  "README.md",
+  "vitest.config.ts",
+  "knip.json",
+  "tsup.config.ts",
+  "stryker.conf.json",
+];
+
+const FENCED_BLOCK = /```[\s\S]*?```/gu;
+
+/** A bare `application/` or `domain/` is not matched: `application/json` is a media type. */
+const CLI_CITED_PATH = /\b(?:src|tests)\/[A-Za-z0-9_./-]+|(?<![-/])\b(?:kernel|contexts|presentation|runtime)\/[A-Za-z0-9_./-]+|(?<!\/)\bshared\/[A-Za-z0-9_./-]+/gu;
+
+/** Read from disk: a new directory joins the check, a deleted one stops being an anchor. */
 const topLevelEntries = (root) => new Set(fs.readdirSync(root).filter((entry) => entry !== ".git"));
 
 function referencedPaths(content, entries) {
@@ -64,9 +78,55 @@ function deadReferences(root, files = scannedFiles(root)) {
   );
 }
 
+/** Each cited path once, at its first line; a fence keeps its lines so the numbers stay true. */
+function cliCitations(content) {
+  const prose = content.replace(FENCED_BLOCK, (fence) => fence.replace(/[^\n]/gu, ""));
+  const first = new Map();
+  for (const [index, line] of prose.split("\n").entries()) {
+    for (const [cited] of line.matchAll(CLI_CITED_PATH)) {
+      const target = cited.replace(/[./]+$/u, "");
+      if (target.includes("/") && !first.has(target)) first.set(target, index + 1);
+    }
+  }
+  return [...first].map(([target, line]) => ({ target, line }));
+}
+
+/** A `.js` specifier names a `.ts` file in ESM output. */
+function cliPathExists(cliRoot, relativePath) {
+  const exists = (candidate) => fs.existsSync(path.join(cliRoot, candidate));
+  return exists(relativePath) || (relativePath.endsWith(".js") && exists(relativePath.replace(/\.js$/u, ".ts")));
+}
+
+/** Every file of the cli sources; a source that is not there throws rather than being skipped. */
+function cliFiles(root, sources = CLI_SCANNED) {
+  const cliRoot = path.join(root, "cli");
+  return sources.flatMap((source) => {
+    const absolute = path.join(cliRoot, source);
+    if (!fs.statSync(absolute).isDirectory()) return [absolute];
+    return fs
+      .readdirSync(absolute, { withFileTypes: true, recursive: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath ?? entry.path, entry.name));
+  });
+}
+
+/** A tree without `cli/` holds no cli prose to check. */
+function deadCliReferences(root) {
+  const cliRoot = path.join(root, "cli");
+  if (!fs.existsSync(cliRoot)) return [];
+  return cliFiles(root).flatMap((file) =>
+    cliCitations(fs.readFileSync(file, "utf8"))
+      .filter(({ target }) => !cliPathExists(cliRoot, target.startsWith("src/") || target.startsWith("tests/") ? target : `src/${target}`))
+      .map(({ target, line }) => ({ file, line, target })),
+  );
+}
+
 module.exports = (ctx) =>
-  deadReferences(ctx.root).map(({ file, line, target }) => ({ file: path.relative(ctx.root, file).split(path.sep).join("/"), line, offending: target, fix: `${target} names nothing on disk` }));
+  [...deadReferences(ctx.root), ...deadCliReferences(ctx.root)].map(({ file, line, target }) => ({ file: path.relative(ctx.root, file).split(path.sep).join("/"), line, offending: target, values: { target } }));
 module.exports.referencedPaths = referencedPaths;
 module.exports.topLevelEntries = topLevelEntries;
 module.exports.scannedFiles = scannedFiles;
 module.exports.deadReferences = deadReferences;
+module.exports.cliFiles = cliFiles;
+module.exports.CLI_SCANNED = CLI_SCANNED;
+module.exports.deadCliReferences = deadCliReferences;

@@ -1,0 +1,83 @@
+import type { ReadMachineInstallation } from "../../contexts/installation/application/doctor/read-machine-installation.use-case.js";
+import type { StampMachineTools } from "../../contexts/installation/application/install/stamp-machine-tools.use-case.js";
+import type { ToolCatalog } from "../../contexts/tools/contract/tool-catalog.js";
+import type { AiToolId } from "../../shared/domain/tool.js";
+import { SyncFailedError, UserScopeFilterUnsupportedError } from "../orchestration.error.js";
+import type { UpdateUserPlugin } from "../plugin/update-user-plugin.use-case.js";
+import type { SyncSettingsResult } from "./settings/sync-settings.js";
+import type { SyncSettings } from "./settings/sync-settings.use-case.js";
+
+export interface RunUserScopeSyncRequest {
+  projectRoot: string;
+  tool?: string;
+  plugin?: string;
+  files: readonly string[];
+}
+
+export interface RunUserScopeSyncReport {
+  activated(activation: SyncSettingsResult): void;
+  synced(synced: { registered: readonly string[]; refreshed: readonly string[] }): void;
+}
+
+export interface RunUserScopeSyncDeps {
+  readonly stamp: Pick<StampMachineTools, "execute">;
+  readonly machine: Pick<ReadMachineInstallation, "execute">;
+  readonly userPlugins: Pick<UpdateUserPlugin, "execute">;
+  readonly syncSettings: Pick<SyncSettings, "execute">;
+}
+
+/** Skips the project restore: rebuilds global files from the shared source, then activates. */
+export class RunUserScopeSync {
+  constructor(
+    private readonly deps: RunUserScopeSyncDeps,
+    private readonly tools: ToolCatalog
+  ) {}
+
+  async execute(command: RunUserScopeSyncRequest, report: RunUserScopeSyncReport): Promise<void> {
+    const { projectRoot, tool, plugin, files } = command;
+    // `plugin` and `files` have no user-scope counterpart: both are refused, not silently dropped.
+    if (plugin !== undefined) {
+      throw new UserScopeFilterUnsupportedError("--plugin", "sync --plugin <name>");
+    }
+    if (files.length > 0) {
+      throw new UserScopeFilterUnsupportedError("a file argument", "sync <files...>");
+    }
+    // An editor or unknown name owns no user-scope file or activation: the run narrows to nothing.
+    const aiToolIds = (names: readonly string[]) =>
+      names.flatMap((name) => this.tools.aiToolId(name) ?? []);
+    const toolIds = tool === undefined ? undefined : aiToolIds([tool]);
+    const machine = await this.deps.machine.execute();
+    const withFiles = (toolIds ?? aiToolIds(machine?.toolIds ?? [])).filter((id) =>
+      machine?.hasUserPlugins(id)
+    );
+    const refreshed =
+      withFiles.length === 0
+        ? []
+        : await this.deps.userPlugins.execute({
+            toolIds: withFiles,
+            projectRoot,
+            scope: "user",
+            rebuild: true,
+          });
+    const activation = await this.deps.syncSettings.execute({
+      projectRoot,
+      scope: "user",
+      toolIds,
+      recreateFrameworkIfMissing: true,
+    });
+    report.activated(activation);
+    if (activation.failed) throw new SyncFailedError(activation.errors);
+    report.synced({ registered: activation.registered, refreshed: [...new Set(refreshed)] });
+    await this.stampHeldTools(machine, toolIds);
+  }
+
+  /** A named tool the machine never installed is no tool to stamp. */
+  private async stampHeldTools(
+    machine: Awaited<ReturnType<ReadMachineInstallation["execute"]>>,
+    wanted: readonly AiToolId[] | undefined
+  ): Promise<void> {
+    if (machine === null) return;
+    const held = machine.toolIds.flatMap((name) => this.tools.aiToolId(name) ?? []);
+    await this.deps.stamp.execute({ toolIds: held.filter((id) => wanted?.includes(id) ?? true) });
+  }
+}

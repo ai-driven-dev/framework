@@ -12,6 +12,10 @@ on:
   pull_request:
     branches: [main, next]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 permissions:
   contents: read
 
@@ -19,20 +23,23 @@ jobs:
   lefthook:
     name: lefthook (framework-local checks)
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     env:
       LEFTHOOK_CHILD: "1"
       CI: "true"
       # cli-ci.yml owns these three unconditionally, so running them again buys no coverage.
       # cli-type-honesty is deliberately NOT excluded: no cli-ci.yml job runs it, making this
-      # its only CI coverage. Recipe validation builds the CLI and needs its separate install.
+      # its only CI coverage.
       # framework-content runs in its own step below, without --fix.
       LEFTHOOK_EXCLUDE: "cli-biome,cli-architecture,cli-typecheck,framework-content"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 

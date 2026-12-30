@@ -1,5 +1,5 @@
 "use strict";
-// Every /aidd-x:NN-name the README, the guides and the demo animation cite is a skill of this repository. Anchor: .claude-plugin/marketplace.json.
+// Every /aidd-x:NN-name the README, guides and demo animation cite is a skill of this repository.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -12,7 +12,7 @@ module.exports = (ctx) => {
   for (const file of CITED) {
     for (const [index, line] of fs.readFileSync(path.join(root, file), "utf8").split("\n").entries()) {
       for (const [cited, plugin, name] of line.matchAll(SKILL)) {
-        if (!fs.existsSync(path.join(root, "plugins", plugin, "skills", name, "SKILL.md"))) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: index + 1, offending: cited, fix: `names ${cited}, which is not a skill of this repository` });
+        if (!fs.existsSync(path.join(root, "plugins", plugin, "skills", name, "SKILL.md"))) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: index + 1, offending: cited, values: { cited } });
       }
     }
   }

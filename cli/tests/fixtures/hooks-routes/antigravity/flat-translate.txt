@@ -4,12 +4,31 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvaG9va3MvYWlkZC1jb250ZXh0L21lbW9yeS5janMgbG9hZA==",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9tZW1vcnkuY2pzIiBsb2Fk",
         "timeout": 5
       },
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvaG9va3MvYWlkZC1jb250ZXh0L2FydGlmYWN0cy5janMgc3RhcnQ=",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9hcnRpZmFjdHMuY2pzIiBzdGFydA==",
+        "timeout": 5
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9hcnRpZmFjdHMuY2pzIiBtYXJr",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtY29udGV4dC9tZW1vcnkuY2pzIiBzeW5j",
         "timeout": 5
       }
     ]
@@ -18,13 +37,13 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvaG9va3MvYWlkZC10ZWxlbWV0cnkvc2Vzc2lvbi1zdGFydC5janM=",
-        "timeout": 10
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtdGVsZW1ldHJ5L3Rhc2suY2pzIiByZW1pbmQ=",
+        "timeout": 5
       },
       {
         "type": "command",
-        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAuLy5hZ2VudHMvaG9va3MvYWlkZC10ZWxlbWV0cnkvY2F0Y2gtdXAuY2pz",
-        "timeout": 120
+        "command": "node -e \"const p=require('node:child_process').spawn(Buffer.from(process.argv[1],'base64').toString(),{shell:true,cwd:'..',stdio:['inherit','pipe','inherit']});let empty=true;p.stdout.on('data',d=>{empty=false;process.stdout.write(d)});p.on('close',c=>{if(empty)process.stdout.write('{}');process.exitCode=c??1});\" bm9kZSAiLi8uYWdlbnRzL2hvb2tzL2FpZGQtdGVsZW1ldHJ5L2xlZGdlci5janMiIGluZ2VzdA==",
+        "timeout": 5
       }
     ]
   }
@@ -34,13 +53,23 @@
 ## out-flat/.agents/hooks/aidd-context/artifacts.cjs
 script, identical to the plugin source
 
+## out-flat/.agents/hooks/aidd-context/artifacts.messages.json
+{
+  "fix": "These files break their AIDD contract. Fix each line below with a minimal edit; keep everything else as it is.",
+  "finding": "{file}:{line} {rule} {fix}",
+  "broken": "{contract}: {error}",
+  "broken-file": "{file}: {contract}: {error}",
+  "template": "{file} template: {template}",
+  "more": "+{count} more: run the skill's validate script"
+}
+
+
 ## out-flat/.agents/hooks/aidd-context/lib/contracts/04-skill-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "skill",
   "unit": "folder",
   "targets": "plugins/*/skills/*",
-  "scope": [".claude/skills/*", ".cursor/skills/*", ".opencode/skills/*", ".kilo/skills/*", ".github/skills/*", ".agents/skills/*"],
+  "scope": [".claude/skills/*", ".cursor/skills/*", ".opencode/skills/*", ".kilo/skills/*", ".github/skills/*", ".agents/skills/*", ".codex/skills/*", ".agent/skills/*", ".kimi-code/skills/*", ".kiro/skills/*"],
   "shell": false,
   "marker": "SKILL.md",
   "rules": {
@@ -55,9 +84,26 @@ script, identical to the plugin source
     "SKILL-05": { "op": "sections", "in": "SKILL.md", "allowed": ["Transversal rules"],
       "why": "the router loads on every call; detail belongs in actions", "fix": "keep only the diagram and the transversal rules after the title" },
     "SKILL-06": { "op": "custom", "in": "SKILL.md", "check": "router-diagram",
-      "why": "the diagram is the only route to an action" },
+      "why": "the diagram is the only route to an action",
+      "fix": {
+        "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
+        "no-diagram": "draw the actions as a flowchart LR diagram",
+        "not-flowchart-lr": "start the diagram with flowchart LR",
+        "missing-node": "draw a node labeled `read {action}`",
+        "node-without-action": "remove the node or write its action file",
+        "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
+        "box-without-read": "label the box `read {action}`",
+        "several-entries": "start from one entry, with an edge labeled per case",
+        "node-id-not-plain": "name the node with a plain id; cite a file from the step that uses it"
+      }
+    },
     "SKILL-07": { "op": "custom", "in": "SKILL.md", "check": "router-edges",
-      "why": "an edge the model cannot follow is a dead route", "fix": "link the target action from the source step" },
+      "why": "an edge the model cannot follow is a dead route",
+      "fix": {
+        "unlinked-edge": "link {name} from the step of {source} that takes this edge",
+        "unlabeled-edges": "label the condition of each edge but the default one"
+      }
+    },
     "SKILL-08": { "op": "pattern", "in": "actions/*.md", "line": 1, "regex": "^# \\d\\d - \\S",
       "why": "the number orders actions across hosts", "fix": "start with `# <NN> - <Title>`" },
     "SKILL-09": { "op": "sections", "in": "actions/*.md", "allowed": ["Input", "Process", "Output", "Rules"], "order": true,
@@ -85,7 +131,9 @@ script, identical to the plugin source
     "SKILL-21": { "op": "links", "in": "**/*.md", "inside": true,
       "why": "a link leaving the skill is dead in every installed copy", "fix": "name the file in prose, {target} is outside the skill" },
     "SKILL-22": { "op": "custom", "in": ["SKILL.md", "actions/**/*.md", "references/**/*.md"], "check": "sibling-plugin",
-      "why": "a plugin works without its siblings installed" }
+      "why": "a plugin works without its siblings installed",
+      "fix": "name the concept {plugin} owns, not its skill"
+    }
   }
 }
 
@@ -110,6 +158,7 @@ script, identical to the plugin source
 description: "{{when the rule applies, one line}}"
 paths:
 targets: [{{host tools}}]
+nativeOptions: {{host-keyed JSON object or omit}}
 ---
 
 # {{title}}
@@ -120,12 +169,11 @@ targets: [{{host tools}}]
 
 - {{requirement}}
 
-> Fill every `{{...}}`, add one `  - "glob"` line under `paths:` per file pattern or delete `paths:` for a rule on every file, delete the group section when unused, and delete this line.
+> Fill every `{{...}}`, add one `  - "glob"` line under `paths:` per file pattern or delete `paths:` for a rule on every file, omit `nativeOptions:` when unused, delete the group section when unused, and delete this line.
 
 
 ## out-flat/.agents/hooks/aidd-context/lib/contracts/05-rule-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "rule",
   "unit": "file",
   "scope": ["aidd_docs/rules/*/*.md"],
@@ -134,7 +182,7 @@ targets: [{{host tools}}]
       "op": "template",
       "in": "*.md",
       "template": "../assets/rule-template.md",
-      "optional": ["paths", "{{group}}"],
+      "optional": ["paths", "nativeOptions", "{{group}}"],
       "why": "every host copy is rendered from the source, so its shape must hold",
       "fix": "follow rule-template.md"
     }
@@ -144,21 +192,25 @@ targets: [{{host tools}}]
 
 ## out-flat/.agents/hooks/aidd-context/lib/contracts/06-agent-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "agent",
   "unit": "file",
   "targets": "plugins/*/agents/*.md",
   "scope": [
     ".claude/agents/*.md",
-    ".cursor/agents/*.md"
+    ".cursor/agents/*.md",
+    ".github/agents/*.agent.md",
+    ".agents/agents/*/agent.md",
+    ".opencode/agents/*.md",
+    ".kilo/agents/*.md",
+    ".kiro/agents/*.md",
+    ".kimi-code/agents/*.md"
   ],
   "shell": false,
   "rules": {
     "AGENT-02": {
-      "op": "equals",
+      "op": "custom",
       "in": "*.md",
-      "field": "name",
-      "to": "basename",
+      "check": "name",
       "why": "hosts resolve the agent by file name",
       "fix": "set name to {expected}"
     },
@@ -199,6 +251,9 @@ targets: [{{host tools}}]
 }
 
 
+## out-flat/.agents/hooks/aidd-context/lib/contracts/06-agent-generate/scripts/custom/name.cjs
+script, identical to the plugin source
+
 ## out-flat/.agents/hooks/aidd-context/lib/contracts/07-command-generate/assets/command-template.md
 ---
 description: "{{what the command does, one line}}"
@@ -221,7 +276,6 @@ disable-model-invocation:
 
 ## out-flat/.agents/hooks/aidd-context/lib/contracts/07-command-generate/scripts/contract.json
 {
-  "version": 1,
   "kind": "command",
   "unit": "file",
   "scope": [
@@ -238,6 +292,12 @@ disable-model-invocation:
       "template": "../assets/command-template.md",
       "why": "one shape per command",
       "fix": "follow command-template.md",
+      "additionalFrontmatterIn": [
+        "**/.claude/commands/*.md",
+        "**/.github/prompts/*.prompt.md",
+        "**/.opencode/commands/*.md",
+        "**/.kilo/commands/*.md"
+      ],
       "optional": [
         "argument-hint",
         "model",
@@ -259,8 +319,14 @@ script, identical to the plugin source
 ## out-flat/.agents/hooks/aidd-context/lib/contracts/lib/ops.cjs
 script, identical to the plugin source
 
+## out-flat/.agents/hooks/aidd-context/lib/hook-state.cjs
+script, identical to the plugin source
+
 ## out-flat/.agents/hooks/aidd-context/lib/host.cjs
 script, identical to the host adapter host-antigravity.cjs
+
+## out-flat/.agents/hooks/aidd-context/lib/lost-lines.cjs
+script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-context/lib/markdown.cjs
 script, identical to the plugin source
@@ -268,19 +334,24 @@ script, identical to the plugin source
 ## out-flat/.agents/hooks/aidd-context/memory.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-telemetry/catch-up.cjs
+## out-flat/.agents/hooks/aidd-context/memory.messages.json
+{
+  "malformed-marker": "aidd-context: {file} has a malformed project memory marker, not synced",
+  "duplicated-marker": "aidd-context: {file} has a duplicated project memory marker, not synced",
+  "unpaired-marker": "aidd-context: {file} has an unpaired project memory marker, not synced",
+  "markers-out-of-order": "aidd-context: {file} has its project memory markers out of order, not synced",
+  "markers-in-fence": "aidd-context: {file} has its project memory markers inside a code fence, not synced",
+  "foreign-line": "aidd-context: {file} holds a line the memory block would not write (\"{line}\"), not synced",
+  "not-written": "aidd-context: {file} not written ({error}), skipped",
+  "lost-line": "aidd-context: the memory lost 1 line since the last commit, `git diff -- {dir}` shows it",
+  "lost-lines": "aidd-context: the memory lost {count} lines since the last commit, `git diff -- {dir}` shows them"
+}
+
+
+## out-flat/.agents/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-telemetry/lib/aidd.cjs
-script, identical to the plugin source
-
-## out-flat/.agents/hooks/aidd-telemetry/lib/binding.cjs
-script, identical to the plugin source
-
-## out-flat/.agents/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## out-flat/.agents/hooks/aidd-telemetry/lib/codex-session-file.cjs
 script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-telemetry/lib/consent.cjs
@@ -289,32 +360,23 @@ script, identical to the plugin source
 ## out-flat/.agents/hooks/aidd-telemetry/lib/context.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-telemetry/lib/declaration.cjs
-script, identical to the plugin source
-
 ## out-flat/.agents/hooks/aidd-telemetry/lib/git.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-telemetry/lib/hook-io.cjs
-script, identical to the plugin source
+## out-flat/.agents/hooks/aidd-telemetry/lib/host.cjs
+script, identical to the host adapter host-antigravity.cjs
 
 ## out-flat/.agents/hooks/aidd-telemetry/lib/jsonl.cjs
-script, identical to the plugin source
-
-## out-flat/.agents/hooks/aidd-telemetry/lib/lookup.cjs
-script, identical to the plugin source
-
-## out-flat/.agents/hooks/aidd-telemetry/lib/presence.cjs
 script, identical to the plugin source
 
 ## out-flat/.agents/hooks/aidd-telemetry/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-telemetry/lib/tool.cjs
+## out-flat/.agents/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
 
-## out-flat/.agents/hooks/aidd-telemetry/prompt-gate.cjs
-script, identical to the plugin source
+## out-flat/.agents/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
 
-## out-flat/.agents/hooks/aidd-telemetry/session-start.cjs
-script, identical to the plugin source

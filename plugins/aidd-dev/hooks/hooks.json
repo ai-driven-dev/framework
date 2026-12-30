@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs start",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" start",
             "timeout": 5,
             "statusMessage": "AIDD Dev: note turn start"
           }
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs mark",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" mark",
             "timeout": 5,
             "statusMessage": "AIDD Dev: check written artifacts"
           }
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs check",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" check",
             "timeout": 5,
             "statusMessage": "AIDD Dev: check written artifacts"
           }

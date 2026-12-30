@@ -4,37 +4,22 @@
   "hooks": {
     "sessionStart": [
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/session-start.cjs",
-        "timeout": 10
+        "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+        "timeout": 5
       },
       {
-        "command": "node ./.cursor/hooks/aidd-telemetry/catch-up.cjs",
-        "timeout": 120
-      }
-    ],
-    "beforeSubmitPrompt": [
-      {
-        "command": "node ./.cursor/hooks/aidd-telemetry/prompt-gate.cjs",
-        "timeout": 30
+        "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+        "timeout": 5
       }
     ]
   }
 }
 
 
-## project/.cursor/hooks/aidd-telemetry/catch-up.cjs
+## project/.cursor/hooks/aidd-telemetry/ledger.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-telemetry/lib/aidd.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/binding.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/claude-only.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/codex-session-file.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-telemetry/lib/consent.cjs
@@ -43,35 +28,26 @@ script, identical to the plugin source
 ## project/.cursor/hooks/aidd-telemetry/lib/context.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/declaration.cjs
-script, identical to the plugin source
-
 ## project/.cursor/hooks/aidd-telemetry/lib/git.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/hook-io.cjs
-script, identical to the plugin source
+## project/.cursor/hooks/aidd-telemetry/lib/host.cjs
+script, identical to the host adapter host-cursor.cjs
 
 ## project/.cursor/hooks/aidd-telemetry/lib/jsonl.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/lookup.cjs
-script, identical to the plugin source
-
-## project/.cursor/hooks/aidd-telemetry/lib/presence.cjs
 script, identical to the plugin source
 
 ## project/.cursor/hooks/aidd-telemetry/lib/telemetry-dir.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/lib/tool.cjs
+## project/.cursor/hooks/aidd-telemetry/task.cjs
 script, identical to the plugin source
 
-## project/.cursor/hooks/aidd-telemetry/prompt-gate.cjs
-script, identical to the plugin source
+## project/.cursor/hooks/aidd-telemetry/task.messages.json
+{
+  "no-task": "Telemetry: no task on {branch}. aidd telemetry task <name> [--ticket <ref>]"
+}
 
-## project/.cursor/hooks/aidd-telemetry/session-start.cjs
-script, identical to the plugin source
 
 ## project/.cursor/settings.json
 {
@@ -87,18 +63,13 @@ project cursor aidd-telemetry scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/session-start.cjs",
-      "digest": "daac9d4ea10fff9226f4b1604070a0f5"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/catch-up.cjs",
-      "digest": "0a4ab6089fa2ff8a93f649eceff1a720"
-    },
-    {
-      "event": "beforeSubmitPrompt",
-      "command": "node ./.cursor/hooks/aidd-telemetry/prompt-gate.cjs",
-      "digest": "9cd664ac5f179902b97cbfd28ab6bb51"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
     }
   ],
   "scripts": {}
@@ -110,28 +81,28 @@ machine cursor aidd-context scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs load",
-      "digest": "fa58cef07bb127e2fdf83bf433462395"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" load",
+      "digest": "c1fb5750ee1255101c7dd0e9c95ea08d"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs start",
-      "digest": "1b999af9224ec26d8cf4c296645be0df"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" start",
+      "digest": "8c0cbde6554d09c26b023c0b87cebbbb"
     },
     {
       "event": "postToolUse",
-      "command": "node ./.cursor/hooks/aidd-context/artifacts.cjs mark",
-      "digest": "b059998b151a539de7cce87d4cb6214d"
+      "command": "node \"./.cursor/hooks/aidd-context/artifacts.cjs\" mark",
+      "digest": "438c727541ef3460568301d189c8596e"
     },
     {
       "event": "stop",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     },
     {
       "event": "sessionEnd",
-      "command": "node ./.cursor/hooks/aidd-context/memory.cjs sync",
-      "digest": "8854ed7708a15016cb1713219a3d1101"
+      "command": "node \"./.cursor/hooks/aidd-context/memory.cjs\" sync",
+      "digest": "9c472286ef27e03481f87cffe0c4e149"
     }
   ],
   "scripts": {}
@@ -142,18 +113,13 @@ machine cursor aidd-telemetry scope=user: 0 hook files
   "entries": [
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/session-start.cjs",
-      "digest": "daac9d4ea10fff9226f4b1604070a0f5"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/task.cjs\" remind",
+      "digest": "05b7cd2a74fcb14f4db1c313666be4f6"
     },
     {
       "event": "sessionStart",
-      "command": "node ./.cursor/hooks/aidd-telemetry/catch-up.cjs",
-      "digest": "0a4ab6089fa2ff8a93f649eceff1a720"
-    },
-    {
-      "event": "beforeSubmitPrompt",
-      "command": "node ./.cursor/hooks/aidd-telemetry/prompt-gate.cjs",
-      "digest": "9cd664ac5f179902b97cbfd28ab6bb51"
+      "command": "node \"./.cursor/hooks/aidd-telemetry/ledger.cjs\" ingest",
+      "digest": "e46f4c9a55bda33ceb7c9d12f46bf6e1"
     }
   ],
   "scripts": {}

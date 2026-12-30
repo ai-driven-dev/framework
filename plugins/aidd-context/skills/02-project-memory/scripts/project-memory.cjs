@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 "use strict";
 
-// The skill's deterministic steps, run from the project root: what changed, the files from templates, the wiring.
-// It writes no memory fact, and nothing between the markers.
+// Writes no memory fact, and nothing between the markers.
 
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { ERROR, rootFiles, lintFile, formatFindings } = require("./lib/memory-lint.cjs");
+const { CONTEXT_FILES: TOOL_FILES, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, hostsReport } = require("./lib/detect.cjs");
 
 const MEMORY_DIR = "aidd_docs/memory";
 const DOCS_README = "aidd_docs/README.md";
@@ -16,7 +16,7 @@ const TEMPLATES = path.join(__dirname, "..", "assets", "templates");
 
 // The capability table of `references/capabilities.md`; a test holds them equal.
 const ALWAYS_WRITTEN = Object.freeze(["project-brief.md", "architecture.md", "codebase-map.md", "coding-assertions.md", "testing.md", "vcs.md", "ecosystem.md"]);
-const CONDITIONAL_FILES = Object.freeze(["backlog.md", "deployment.md", "api.md", "cli.md", "package.md", "auth.md", "database.md", "data.md", "messaging.md", "realtime.md", "ui.md", "mobile.md", "desktop.md"]);
+const CONDITIONAL_FILES = Object.freeze(["backlog.md", "sources.md", "po-practices.md", "deployment.md", "api.md", "cli.md", "package.md", "auth.md", "database.md", "data.md", "messaging.md", "realtime.md", "ui.md", "mobile.md", "desktop.md", "browsing.md"]);
 const ROW_FILES = Object.freeze([...ALWAYS_WRITTEN, ...CONDITIONAL_FILES]);
 const ACCEPTED_NAMES = Object.freeze({
   "ecosystem.md": ["integration.md"],
@@ -24,26 +24,10 @@ const ACCEPTED_NAMES = Object.freeze({
   "ui.md": ["design.md", "forms.md", "navigation.md"],
 });
 
-// The tool table of `references/tools.md`; a test holds them equal.
-const TOOL_FILES = Object.freeze({
-  claude: "CLAUDE.md",
-  codex: "AGENTS.md",
-  cursor: "AGENTS.md",
-  opencode: "AGENTS.md",
-  antigravity: "AGENTS.md",
-  copilot: "AGENTS.md",
-});
-
-// Spelled as the memory hook spells them; a test holds them equal.
-const BLOCK_OPEN = "<!-- aidd_project_memory:start -->";
-const BLOCK_CLOSE = "<!-- aidd_project_memory:end -->";
-const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
-const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
 const COPILOT_FILE = ".github/copilot-instructions.md";
 const COPILOT_POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
-const MARKERS = [BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE];
 
-const USAGE = "usage: project-memory.cjs changes | scaffold [file...] | wire <tool...> | check";
+const USAGE = "usage: project-memory.cjs changes | detect | scaffold [file...] | wire <tool...> | check";
 
 class UsageError extends Error {}
 
@@ -72,7 +56,7 @@ function changes(root) {
   if (base === null) lines.push("bank commit: none, read the whole project");
   else {
     lines.push(`bank commit: ${base}`);
-    // Plumbing: porcelain `diff` refreshes the index even without optional locks; a touched file may be listed unchanged.
+    // Plumbing: porcelain `diff` refreshes the index even lock-free; a touched file can list clean.
     const changed = git(root, ["diff-index", "--name-only", "--no-renames", "--relative", base]) ?? "";
     const added = git(root, ["ls-files", "--others", "--exclude-standard"]) ?? "";
     const files = `${changed}\n${added}`.split("\n").filter(Boolean);
@@ -123,7 +107,7 @@ function wireContext(root, file) {
   return `${file}: marker pair added`;
 }
 
-/** Copilot reads one pointer line to AGENTS.md; a copilot file linked to AGENTS.md holds the markers by then. */
+/** Copilot reads one pointer line to AGENTS.md; a file linked to AGENTS.md holds the markers. */
 function wireCopilot(root) {
   const full = path.join(root, COPILOT_FILE);
   const text = readText(full);
@@ -149,7 +133,7 @@ function wire(root, tools) {
   return lines;
 }
 
-/** The lines of `file` written since `base`: every line when there is no base or it held no such file. */
+/** The lines of `file` written since `base`: all of them when there is no base or file. */
 function addedLines(root, base, file) {
   if (base === null || git(root, ["cat-file", "-e", `${base}:${file}`]) === null) return null;
   const diff = git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", base, "--", file]) ?? "";
@@ -161,7 +145,7 @@ function addedLines(root, base, file) {
   return added;
 }
 
-/** A finding on a line written since the bank's last commit; the word limit judges the whole file. */
+/** A finding on a line written since the bank's last commit; the word limit judges the file. */
 function written(finding, added) {
   if (added === null) return true;
   if (finding.rule === "M6") return added.size > 0;
@@ -170,7 +154,7 @@ function written(finding, added) {
   return false;
 }
 
-/** Lints the bank's root files, only the lines written since its last commit: the rest is the team's. */
+/** Lints only the root lines written since the bank's last commit: the rest is the team's. */
 function check(root) {
   const base = git(root, ["log", "-1", "--format=%H", "--", MEMORY_DIR]) || null;
   const found = rootFiles(root).flatMap((file) => {
@@ -181,7 +165,12 @@ function check(root) {
   return { lines: formatFindings("check", found), status: found.some((finding) => finding.severity === ERROR) ? 1 : 0 };
 }
 
-const COMMANDS = { changes, scaffold, wire, check };
+/** The host AI tools installed in the project, and those not wired to its memory. */
+function detect(root) {
+  return [JSON.stringify(hostsReport(root))];
+}
+
+const COMMANDS = { changes, detect, scaffold, wire, check };
 
 function main(argv) {
   const [command, ...args] = argv;

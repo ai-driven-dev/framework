@@ -1,0 +1,36 @@
+import type {
+  RegisteredMarketplace,
+  ScopeRecords,
+  ToolRecord,
+  ToolRecords,
+} from "../../contract/records/scope-records.js";
+
+/** What forgetting a catalogue asks of a tool's record, the caller's to answer. */
+export interface MarketplaceForgetting {
+  /** The registration the alias stands for, `undefined` when it was never registered. */
+  marketplaceOf(registrations: ToolRecord, alias: string): RegisteredMarketplace | undefined;
+  /** The record without the marketplace, nor any ref or claim on its host name. */
+  withoutMarketplace(registrations: ToolRecord, alias: string): ToolRecord;
+}
+
+/** Limit: a hand-edited record of a tool with no marketplace is walked as any other; none seen. */
+export function forgetMarketplaceIn(
+  records: ToolRecords,
+  alias: string,
+  rules: MarketplaceForgetting
+): void {
+  for (const [toolId, record] of records) {
+    if (rules.marketplaceOf(record, alias) !== undefined)
+      records.set(toolId, rules.withoutMarketplace(record, alias));
+  }
+}
+
+/** Forgets the marketplace from every tool's record of one scope, as saved. */
+export async function forgetMarketplaceInRecords(
+  records: ScopeRecords & MarketplaceForgetting,
+  alias: string
+): Promise<void> {
+  const held = await records.loadRecords();
+  forgetMarketplaceIn(held, alias, records);
+  await records.saveRecords(held);
+}

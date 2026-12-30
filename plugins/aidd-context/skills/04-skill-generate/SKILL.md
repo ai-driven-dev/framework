@@ -8,9 +8,9 @@ argument-hint: request
 
 ```mermaid
 flowchart LR
-  entry([request]) -->|"new skill"| scope["actions/01-scope.md"]
-  entry -->|"skill folder exists"| plan["actions/02-plan.md"]
-  scope --> plan --> write["actions/03-write.md"] --> validate["actions/04-validate.md"]
+  entry([request]) -->|"new skill"| scope["read actions/01-scope.md"]
+  entry -->|"skill folder exists"| plan["read actions/02-plan.md"]
+  scope --> plan --> write["read actions/03-write.md"] --> validate["read actions/04-validate.md"]
   scope <-->|"frame to confirm"| user((user answers))
   plan <-->|"table to confirm"| user
   validate <-->|"trial or out-of-plan breach to confirm"| user
@@ -25,7 +25,7 @@ flowchart LR
 ## Transversal rules
 
 - If a cited reference cannot be read, stop and report the missing file.
-- Announce intended writes before editing.
+- Write nothing before the user approves the plan.
 - Keep the meaning of each rule, step, branch, wait, loop and stop of an existing skill, unless the request changes it.
 - Add nothing the request, the frame, the existing skill or the user did not confirm.
 - Leave each file the plan does not name byte-identical.

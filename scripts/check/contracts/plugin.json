@@ -1,5 +1,4 @@
 {
-  "version": 1,
   "kind": "plugin",
   "unit": "file",
   "targets": "plugins/*/.claude-plugin/plugin.json",
@@ -15,6 +14,13 @@
       "op": "custom",
       "in": "plugin.json",
       "check": "coherence",
+      "fix": {
+        "skill-unlisted": "{name} is not listed in skills",
+        "skill-missing": "{name} is listed but has no SKILL.md",
+        "agent-missing": "{name} is listed in agents but does not exist",
+        "not-in-marketplace": "not in marketplace.json",
+        "description-differs": "description differs from marketplace.json"
+      },
       "why": "an unlisted skill never installs, a listed missing one breaks the install"
     },
     "PLUGIN-03": {

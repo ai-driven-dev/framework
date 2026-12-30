@@ -1,9 +1,9 @@
 "use strict";
-// Every plugin the marketplace lists has a build-plugin matrix entry in the CI and a release-please package. Anchor: .claude-plugin/marketplace.json.
+// Every marketplace plugin has a build-plugin matrix entry in CI and a release-please package.
 const fs = require("node:fs");
 const path = require("node:path");
 
-/** The names of `plugin:` under the build-plugin job's matrix, flow or block list, comments dropped. */
+/** The names of `plugin:` under the build-plugin matrix, flow or block list, comments dropped. */
 function matrix(workflow) {
   const lines = workflow.split("\n");
   const job = lines.findIndex((l) => /^ {2}build-plugin:/u.test(l));
@@ -25,8 +25,8 @@ module.exports = (ctx) => {
   const found = [];
   const at = (rel) => path.relative(ctx.root, path.join(root, rel));
   const compare = (names, where, file) => {
-    for (const name of listed) if (!names.includes(name)) found.push({ file: at(file), line: 1, offending: name, fix: `${name} is listed in the marketplace but not in ${where}` });
-    for (const name of names) if (!listed.includes(name)) found.push({ file: at(file), line: 1, offending: name, fix: `${name} is in ${where} but not listed in the marketplace` });
+    for (const name of listed) if (!names.includes(name)) found.push({ file: at(file), line: 1, offending: name, case: "not-in-source", values: { name, where } });
+    for (const name of names) if (!listed.includes(name)) found.push({ file: at(file), line: 1, offending: name, case: "not-in-marketplace", values: { name, where } });
   };
   compare(built, "the build-plugin matrix of ci.yml", ".github/workflows/ci.yml");
   compare(versioned, "the packages of release-please-config.json", "release-please-config.json");

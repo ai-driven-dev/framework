@@ -24,10 +24,7 @@ function inlineNodeBlocks(script) {
   return blocks;
 }
 
-// `bash -n` accepts a script whose single quotes still pair up across lines, so an
-// apostrophe in a comment inside a `node -e '...'` block passes the syntax check and
-// fails at run time, in the one phase gated on a binary the CI never has. A JavaScript
-// comment or string inside such a block therefore carries no single quote at all.
+// `bash -n` accepts an apostrophe in a `node -e '...'` comment, then the run fails: use none.
 test("no single quote survives inside an inline node block of a smoke script", () => {
   for (const rel of SCRIPTS) {
     const script = fs.readFileSync(path.join(root, rel), "utf8");

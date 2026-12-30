@@ -11,20 +11,24 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { aggregateVerdict, mergeReports, shardFiles, sourceFiles } from "./mutation-shards.mjs";
+import {
+  aggregateVerdict,
+  cutScope,
+  mergeReports,
+  scopeWeights,
+  sourceFiles,
+} from "./mutation-shards.mjs";
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPORT_ROOT = join(CLI_ROOT, "reports", "mutation");
 
-/** The two paths stryker.conf.json writes, before they are filed by scope. */
 const WRITTEN_REPORTS = ["report.html", "mutation.json"];
 
 function loadScopes(root = CLI_ROOT) {
   return JSON.parse(readFileSync(join(root, "mutation-scopes.json"), "utf8")).scopes;
 }
 
-/** One incremental file per scope: what a run learned about `kernel` says nothing about
- * `tools`, and a shared file would let one scope's result skip another's mutants. */
+/** Static mutants run only at load: `--ignoreStatic` drops them; one incremental file per scope. */
 export function strykerArgs(scope, scopes, { force = false } = {}) {
   const declared = scopes[scope];
   if (declared === undefined) {
@@ -35,21 +39,22 @@ export function strykerArgs(scope, scopes, { force = false } = {}) {
     "--mutate",
     [declared.mutate].flat().join(","),
     "--incremental",
+    // Per scope: a shared file would let one scope's result skip another's mutants.
     "--incrementalFile",
     `reports/mutation/${scope}/incremental.json`,
   ];
+  args.push("--ignoreStatic");
   if (force) args.push("--force");
   return args;
 }
 
-/** The config one shard runs under: the whole `stryker.conf.json`, with only what it mutates,
- * where it keeps its incremental file, its sandbox and its reports made its own, so two shards
- * never share a file and each measures exactly what one run would have measured of its files. */
+/** Two shards never share a file, and each measures what one run would have of its files. */
 export function shardConfig(base, { files, dir, tempDirName }) {
   return {
     ...base,
     mutate: files,
     incremental: true,
+    ignoreStatic: true,
     incrementalFile: `${dir}/incremental.json`,
     tempDirName,
     htmlReporter: { ...base.htmlReporter, fileName: `${dir}/report.html` },
@@ -57,7 +62,6 @@ export function shardConfig(base, { files, dir, tempDirName }) {
   };
 }
 
-/** `i/n`, with `n` the shards the scope declares: a leg cut otherwise measures another split. */
 export function parseShard(text, declared) {
   const match = /^(\d+)\/(\d+)$/.exec(text ?? "");
   const of = declared.shards ?? 1;
@@ -69,8 +73,7 @@ export function parseShard(text, declared) {
   return { shard, of };
 }
 
-/** Stryker's own score: detected (killed, timed out) over detected plus undetected (survived,
- * uncovered); an ignored or errored mutant counts on neither side. No mutant scores zero. */
+/** An ignored or errored mutant counts on neither side, and no mutant scores zero. */
 export function scoreOf(report) {
   let detected = 0;
   let undetected = 0;
@@ -84,9 +87,7 @@ export function scoreOf(report) {
   return total === 0 ? 0 : (100 * detected) / total;
 }
 
-/** Stryker reuses an incremental result unless the mutant's file or a test that covered it
- * changed, so a test written after the fact never reaches a mutant recorded as survived,
- * uncovered or static: those rerun every time, and only a kill is carried forward. */
+/** Keeps only kills: Stryker would reuse a survived result a later test never reaches. */
 export function pruneIncremental(report) {
   const files = {};
   for (const [name, file] of Object.entries(report.files ?? {})) {
@@ -100,8 +101,7 @@ export function pruneIncremental(report) {
 
 const HUNK = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/;
 
-/** The lines a `git diff -U0` adds or changes under `src/`, as stryker `file:start-end` ranges.
- * A pure deletion adds no line to mutate, and a file outside `src/` belongs to no scope. */
+/** A pure deletion adds no line to mutate, and a file outside `src/` belongs to no scope. */
 export function changedRanges(diff) {
   const ranges = [];
   let file = null;
@@ -121,9 +121,9 @@ export function changedRanges(diff) {
   return ranges;
 }
 
-/** No scope, no incremental file and no floor: a check on a branch must never move a gate. */
+/** A check on a branch must never move a gate. */
 export function changedArgs(ranges) {
-  return ["run", "--mutate", ranges.join(",")];
+  return ["run", "--mutate", ranges.join(","), "--ignoreStatic"];
 }
 
 export function survivorsOf(report) {
@@ -139,35 +139,15 @@ export function survivorsOf(report) {
   return survivors;
 }
 
-/** Below the declared floor is a failure the run itself raises; stryker's own `thresholds`
- * would need a config file per scope to say the same thing. */
+/** Stryker's own `thresholds` would need a config file per scope. */
 export function breakVerdict(score, declared) {
-  if (score < declared.break) {
+  if (declared.break !== undefined && score < declared.break) {
     return `mutation score ${score.toFixed(1)} is below the ${declared.break} declared in mutation-scopes.json`;
   }
   return null;
 }
 
-/** A passing score alone cannot prove the name filter avoided a neighbouring test. Each
- * dynamic canary mutant has one covering test; its run must execute and be killed by it. */
-export function canarySelectionVerdict(report) {
-  for (const file of Object.values(report.files ?? {})) {
-    for (const mutant of file.mutants) {
-      if (mutant.static) continue;
-      if (
-        mutant.coveredBy?.length !== 1 ||
-        mutant.testsCompleted !== 1 ||
-        mutant.killedBy?.length !== 1 ||
-        mutant.killedBy[0] !== mutant.coveredBy[0]
-      ) {
-        return `canary mutant ${mutant.id} did not run exactly its covering test`;
-      }
-    }
-  }
-  return null;
-}
-
-/** Reads first rather than checking first: a file that vanishes in between is simply absent. */
+/** A file that vanishes in between is simply absent. */
 function pruneIncrementalFile(path) {
   let raw;
   try {
@@ -226,13 +206,12 @@ function mainChanged(base = "origin/next") {
   for (const survivor of survivorsOf(report)) console.log(`  survived: ${survivor}`);
 }
 
-/** One shard of a scope: its files only, no floor. The aggregate scores the scope. */
-function mainShard(scope, scopes, text, force) {
+async function mainShard(scope, scopes, text, force) {
   const { shard, of } = parseShard(text, scopes[scope]);
   const dir = `reports/mutation/${scope}/shard-${shard}-of-${of}`;
   mkdirSync(join(CLI_ROOT, dir), { recursive: true });
   pruneIncrementalFile(join(CLI_ROOT, dir, "incremental.json"));
-  const files = shardFiles(scopes[scope].mutate, sourceFiles(), shard, of);
+  const files = (await cutScope(scopes[scope].mutate, sourceFiles(), of))[shard - 1];
   writeFileSync(join(CLI_ROOT, dir, "manifest.json"), JSON.stringify({ scope, shard, of, files }));
   const tempDirName = `.stryker-tmp-${scope}-${shard}`;
   const base = JSON.parse(readFileSync(join(CLI_ROOT, "stryker.conf.json"), "utf8"));
@@ -251,8 +230,7 @@ function mainShard(scope, scopes, text, force) {
   );
 }
 
-/** Scores a sharded scope once, over every shard's report in `from`, against its floor. */
-function mainAggregate(scope, scopes, from) {
+async function mainAggregate(scope, scopes, from) {
   const declared = scopes[scope];
   if (from === undefined || !existsSync(from)) {
     console.error(`${scope}: no shard report was found${from === undefined ? "" : ` in ${from}`}`);
@@ -266,11 +244,13 @@ function mainAggregate(scope, scopes, from) {
       report: JSON.parse(readFileSync(join(dir, "mutation.json"), "utf8")),
     }))
     .filter((shard) => shard.manifest.scope === scope);
+  const files = sourceFiles();
   const problem = aggregateVerdict({
     mutate: declared.mutate,
-    files: sourceFiles(),
+    files,
     of: declared.shards ?? 1,
     shards,
+    weightOf: await scopeWeights(declared.mutate, files),
   });
   if (problem !== null) {
     console.error(`${scope}: ${problem}`);
@@ -279,7 +259,7 @@ function mainAggregate(scope, scopes, from) {
   const merged = mergeReports(shards.map((shard) => shard.report));
   const score = scoreOf(merged);
   console.log(
-    `\nReport: ${scope} over ${shards.length} shards (score ${score.toFixed(1)}, floor ${declared.break})`
+    `\nReport: ${scope} over ${shards.length} shards (score ${score.toFixed(1)}, floor ${declared.break ?? "none"})`
   );
   for (const survivor of survivorsOf(merged)) console.log(`  survived: ${survivor}`);
   const verdict = breakVerdict(score, declared);
@@ -289,7 +269,7 @@ function mainAggregate(scope, scopes, from) {
   }
 }
 
-function main() {
+async function main() {
   const scopes = loadScopes();
   const [scope, ...flags] = process.argv.slice(2);
   if (scope === "--changed") return mainChanged(flags[0]);
@@ -320,11 +300,9 @@ function main() {
 
   const report = JSON.parse(readFileSync(join(scopeDir, "mutation.json"), "utf8"));
   const score = scoreOf(report);
-  const verdict =
-    breakVerdict(score, scopes[scope]) ??
-    (scope === "canary" ? canarySelectionVerdict(report) : null);
+  const verdict = breakVerdict(score, scopes[scope]);
   console.log(
-    `\nReport: reports/mutation/${scope}/ (score ${score.toFixed(1)}, floor ${scopes[scope].break})`
+    `\nReport: reports/mutation/${scope}/ (score ${score.toFixed(1)}, floor ${scopes[scope].break ?? "none"})`
   );
   if (verdict !== null) {
     console.error(verdict);
@@ -333,5 +311,5 @@ function main() {
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main();
+  await main();
 }

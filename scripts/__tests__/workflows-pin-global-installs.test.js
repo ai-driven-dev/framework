@@ -7,9 +7,7 @@ const yaml = require("js-yaml");
 const root = path.resolve(__dirname, "../..");
 const workflowsDir = path.join(root, ".github/workflows");
 
-// The one way to declare a deliberate exception. A comment on the workflow line cannot
-// carry it: a `run:` written as a plain scalar loses its `# …` tail to the YAML parser
-// before this suite ever sees the script, so a marker there would be invisible here.
+// A comment on the workflow line cannot carry the exception: the YAML parser drops it.
 const ALLOWLIST = [
   {
     file: ".github/workflows/cli-ci.yml",
@@ -19,11 +17,17 @@ const ALLOWLIST = [
       "whatever claude-code currently ships, not a version this repo controls. Pinning " +
       "it would defeat the point of the probe.",
   },
+  {
+    file: ".github/workflows/cli-ci.yml",
+    pattern: /npm install -g \$\{\{ matrix\.package \}\}@latest/,
+    reason:
+      "Deliberately unpinned: the weekly host contract replays the recorded host behaviour against the newest " +
+      "claude, codex and copilot binaries, so a host that changed its word turns the run red. A pinned version " +
+      "would only ever replay the recording against itself.",
+  },
 ];
 
-/** Every `run:` step's script across every job in one workflow file, each tagged with
- * the file it came from — comments in the YAML never reach here, `js-yaml` already
- * dropped them, so a prose mention of `npm install -g` in a comment cannot false-positive. */
+/** YAML comments never reach here (`js-yaml` drops them), so prose cannot false-positive. */
 function collectRunScripts(file) {
   const doc = yaml.load(fs.readFileSync(file, "utf8"));
   const scripts = [];
@@ -35,15 +39,11 @@ function collectRunScripts(file) {
   return scripts;
 }
 
-/** Whether a package spec names no version at all, or names `@latest` explicitly.
- * A local tarball/path is not a registry spec — always pinned to whatever this run
- * just built — so it is never a violation regardless of what this returns. */
+/** A local tarball or path is no registry spec: it is pinned to whatever this run built. */
 function isUnpinnedSpec(spec) {
   if (spec.startsWith(".") || spec.startsWith("/") || spec.endsWith(".tgz")) return false;
 
-  // Split off the version, respecting the leading "@" of a scoped package name:
-  // "@scope/name@version" has its pin after the *second* "@", "name@version" after
-  // the first, and "name" (or "@scope/name") alone has none.
+  // "@scope/name@v" pins after the second "@", "name@v" after the first, a bare name has none.
   const scoped = spec.startsWith("@");
   const rest = scoped ? spec.slice(1) : spec;
   const versionSplit = rest.indexOf("@");
@@ -52,12 +52,7 @@ function isUnpinnedSpec(spec) {
   return version === undefined || version === "latest";
 }
 
-/** A `npm install -g`/`--global` (or `npm i`) invocation's package spec is unpinned
- * when it names no version at all, or names `@latest` explicitly — a global install
- * always hits the registry, so a bare name silently tracks whatever the registry
- * currently serves just as much as an explicit `@latest` does. `npx` normally resolves
- * a project's own dependency (or is meant to float, e.g. a one-off diagnostic) so a bare
- * `npx <pkg>` is not itself a violation — only an explicit `@latest` on an `npx` line is. */
+/** A global install's bare name or `@latest` floats; on `npx` only an explicit `@latest` does. */
 function findUnpinnedGlobalInstalls(script) {
   const findings = [];
 
@@ -86,8 +81,7 @@ test("no workflow installs a global npm package unpinned (bare or @latest)", () 
 
   const violations = [];
   for (const name of files) {
-    // Reported and allowlisted in POSIX form on every platform: a Windows checkout would
-    // otherwise spell the same file with backslashes and match no allowlist entry.
+    // A Windows checkout would spell the file with backslashes and match no allowlist entry.
     const relPath = path.posix.join(".github/workflows", name);
     const absPath = path.join(workflowsDir, name);
     const scripts = collectRunScripts(absPath);

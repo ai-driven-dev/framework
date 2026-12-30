@@ -22,6 +22,10 @@ flowchart LR
   Bot -- "{{trigger}}" --> Vcs
 ```
 
+## Access
+
+- {{Where does each Agent edge's credential come from: a CLI keyring, an environment variable's name, an MCP server? Never its value.}}
+
 ## Services
 
 - {{Which external services does the project call, how does a call authenticate, retry and time out, and what happens when the service is down?}}

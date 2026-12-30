@@ -1,0 +1,20 @@
+{
+  "kind": "epic",
+  "unit": "file",
+  "scope": ["aidd_docs/backlog/epics/*.md"],
+  "rules": {
+    "EPIC-01": {
+      "op": "template",
+      "in": "*.md",
+      "template": "../assets/epic-template.md",
+      "optional": ["Cancellation"],
+      "extraKeys": ["source", "goal", "depends_on", "related_to", "supersedes", "order", "estimate"],
+      "values": { "status": ["proposed", "ready", "in-progress", "done", "cancelled"] },
+      "filled": true,
+      "why": "the backlog and the story skill read every Epic in one required form",
+      "fix": "follow epic-template.md"
+    },
+    "EPIC-02": { "op": "pattern", "in": "*.md", "regex": "^- Includes: \\S", "any": true, "why": "a boundary is what stops an Epic from absorbing its neighbours", "fix": "write `- Includes: <boundary>` under Boundaries" },
+    "EPIC-03": { "op": "pattern", "in": "*.md", "regex": "^- Excludes: \\S", "any": true, "why": "a boundary is what stops an Epic from absorbing its neighbours", "fix": "write `- Excludes: <boundary>` under Boundaries" }
+  }
+}

@@ -22,9 +22,9 @@ Run the flow above. Read only the next action file.
 
 | Action      | Does                                  |
 | ----------- | ------------------------------------- |
-| create      | qualify and persist                    |
-| investigate | collect evidence                       |
-| conclude    | write outcome and sync parents         |
+| [01-create.md](actions/01-create.md) | qualify and persist                    |
+| [02-investigate.md](actions/02-investigate.md) | collect evidence                       |
+| [03-conclude.md](actions/03-conclude.md) | write outcome and sync parents         |
 
 ## Transversal rules
 

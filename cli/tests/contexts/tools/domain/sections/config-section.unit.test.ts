@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import { ConfigSection } from "../../../../../src/contexts/tools/domain/sections/config-section.js";
+import { FileHash } from "../../../../../src/shared/domain/file-hash.js";
+import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
+
+describe("a config section", () => {
+  describe("when a config section is built", () => {
+    it("accepts staticContent", () => {
+      const cap = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "framework-prime",
+        staticContent: '{"key": true}',
+      });
+      expect(cap.resolveStaticContent()).toBe('{"key": true}');
+    });
+  });
+
+  describe("the tool it requires", () => {
+    it("applies whatever is installed, and requires no tool, when none is set", () => {
+      const cap = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "framework-prime",
+        staticContent: '{"key": true}',
+      });
+      expect(cap.appliesWith(() => false)).toBe(true);
+      expect(cap.requires(TOOL.vscode)).toBe(false);
+    });
+
+    it("applies only once the tool it requires is installed, and requires that tool alone", () => {
+      const cap = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "framework-prime",
+        staticContent: '{"key": true}',
+        requiresTool: TOOL.vscode,
+      });
+      expect(cap.appliesWith((toolId) => toolId === TOOL.vscode)).toBe(true);
+      expect(cap.appliesWith((toolId) => toolId === TOOL.cursor)).toBe(false);
+      expect(cap.requires(TOOL.vscode)).toBe(true);
+      expect(cap.requires(TOOL.cursor)).toBe(false);
+    });
+
+    it("accepts staticContentAssetFile with requiresTool", () => {
+      const cap = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "framework-prime",
+        staticContentAssetFile: "vscode-settings.json",
+        requiresTool: TOOL.vscode,
+      });
+      expect(cap.resolveStaticContent()).toBeNull();
+      expect(cap.requires(TOOL.vscode)).toBe(true);
+    });
+  });
+
+  describe("when static content is resolved", () => {
+    const fromAsset = new ConfigSection({
+      outputPath: ".vscode/settings.json",
+      mergeStrategy: "framework-prime",
+      staticContentAssetFile: "vscode-settings.json",
+    });
+
+    it("writes an asset answered as an object as indented JSON", () => {
+      expect(fromAsset.resolveStaticContent(() => ({ a: 1 }))).toBe('{\n  "a": 1\n}');
+    });
+
+    it("keeps an asset answered as text verbatim, with nothing to consume", () => {
+      const loaded: string[] = [];
+      expect(
+        fromAsset.resolveStaticContent((name) => {
+          loaded.push(name);
+          return "{}";
+        })
+      ).toBe("{}");
+      expect(loaded).toStrictEqual(["vscode-settings.json"]);
+    });
+
+    it("answers nothing for an asset when no loader is given", () => {
+      expect(fromAsset.resolveStaticContent()).toBeNull();
+    });
+
+    it("prefers inline content and never asks the loader", () => {
+      const inline = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "framework-prime",
+        staticContent: "{}",
+      });
+      expect(
+        inline.resolveStaticContent(() => {
+          throw new Error("asked");
+        })
+      ).toBe("{}");
+    });
+  });
+
+  describe("when asked whether it writes a destination", () => {
+    it("answers whether the section writes the destination", () => {
+      const cap = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "framework-prime",
+        staticContent: "{}",
+      });
+      expect([cap.writes(".vscode/settings.json"), cap.writes(".vscode/other.json")]).toEqual([
+        true,
+        false,
+      ]);
+    });
+  });
+
+  describe("when its output path is read", () => {
+    it("returns the configured output path", () => {
+      const cap = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "framework-prime",
+        staticContent: "{}",
+      });
+      expect(cap.outputPath()).toBe(".vscode/settings.json");
+    });
+  });
+
+  describe("when its file is produced", () => {
+    it("writes the content at its path, merged its way", () => {
+      const cap = new ConfigSection({
+        outputPath: ".vscode/settings.json",
+        mergeStrategy: "user-prime",
+        staticContent: "{}",
+      });
+      const file = cap.fileOf("{}");
+      expect(file).toMatchObject({
+        relativePath: ".vscode/settings.json",
+        content: "{}",
+        mergeStrategy: "user-prime",
+      });
+      expect(file.hash).toEqual(FileHash.of("{}"));
+    });
+  });
+});

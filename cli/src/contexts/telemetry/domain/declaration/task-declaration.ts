@@ -1,22 +1,28 @@
-import { tryParseJson } from "../../../../kernel/reading/json-file.js";
-import { asPlainObject } from "../../../../kernel/reading/plain-object.js";
-import type { LockWait } from "../ports/bindings/bindings-lock.js";
+import { plainObjectIn } from "../../../../shared/domain/reading/plain-object.js";
+import { hasOnly, isFilledText, isInstant, isListed, isNullableText } from "../read-back.js";
 
-export const DECLARED_BY = ["command", "hook-intercept"] as const;
-export type DeclaredBy = (typeof DECLARED_BY)[number];
+/** `hook-intercept` is read from old data: no hook writes it anymore. */
+const DECLARED_BY = ["command", "hook-intercept"] as const;
+type DeclaredBy = (typeof DECLARED_BY)[number];
 
-/** How long a declaration made by the hook waits on the bindings lock, each of the two times it
- * takes it. The hook gives `aidd` 20 s to answer; a wait that ends before that lets `aidd` say
- * who holds the lock, where a longer one would be cut off with no reason. */
-export const HOOK_LOCK_WAIT_MS = 8_000;
+export type DeclarationRequest =
+  | { readonly kind: "task"; readonly task: string; readonly ticket: string | null }
+  | { readonly kind: "none" };
 
-/** The lock wait a declaration can afford: the lock's own for a person at a terminal. */
-export function lockWaitFor(by: DeclaredBy): LockWait | undefined {
-  return by === "hook-intercept" ? { waitMs: HOOK_LOCK_WAIT_MS } : undefined;
+export function textOrNull(value: string | null | undefined): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed === "" ? null : trimmed;
 }
 
-/** What a person declared a piece of work to be: a task, a ticket kept as typed, or that it
- * has no task. */
+/** The ticket is free text, never parsed or checked against a forge. */
+export function requestOf(
+  name: string | undefined,
+  ticket: string | undefined
+): DeclarationRequest | null {
+  const task = textOrNull(name);
+  return task === null ? null : { kind: "task", task, ticket: textOrNull(ticket) };
+}
+
 export interface TaskDeclaration {
   readonly task: string | null;
   readonly ticket: string | null;
@@ -38,32 +44,8 @@ export interface SessionCarry {
   readonly at: string;
 }
 
-export type DeclarationRequest =
-  | { readonly kind: "task"; readonly task: string; readonly ticket: string | null }
-  | { readonly kind: "none" };
-
-/** Text as a person typed it, trimmed; `null` when nothing is left. A report filter is trimmed
- * the same way, so it compares with what was stored. */
-export function textOrNull(value: string | null | undefined): string | null {
-  const trimmed = value?.trim() ?? "";
-  return trimmed === "" ? null : trimmed;
-}
-
-/** A task name and ticket as a person typed them, trimmed: the ticket is free text, never
- * parsed or checked against a forge. `null` when there is no name to declare. */
-export function requestOf(
-  name: string | undefined,
-  ticket: string | undefined
-): DeclarationRequest | null {
-  const task = textOrNull(name);
-  return task === null ? null : { kind: "task", task, ticket: textOrNull(ticket) };
-}
-
-export function declarationOf(
-  request: DeclarationRequest,
-  now: Date,
-  by: DeclaredBy
-): TaskDeclaration {
+export function declarationOf(request: DeclarationRequest, now: Date): TaskDeclaration {
+  const by = "command" as const;
   return request.kind === "none"
     ? { task: null, ticket: null, none: true, declared_at: now.toISOString(), by }
     : {
@@ -98,44 +80,18 @@ export const SESSION_DECLARATION_FIELDS = [
 ] as const;
 export const SESSION_CARRY_FIELDS = ["session_id", "from", "at"] as const;
 
-function hasExactly(object: Record<string, unknown>, fields: readonly string[]): boolean {
-  const keys = Object.keys(object);
-  return keys.length === fields.length && fields.every((field) => keys.includes(field));
-}
-
-function isNonEmptyText(value: unknown): value is string {
-  return typeof value === "string" && value !== "";
-}
-
-function isInstant(value: unknown): value is string {
-  return typeof value === "string" && !Number.isNaN(Date.parse(value));
-}
-
-function isNullableText(value: unknown): value is string | null {
-  return value === null || typeof value === "string";
-}
-
-function isDeclaredBy(value: unknown): value is DeclaredBy {
-  return DECLARED_BY.some((by) => by === value);
-}
-
-function plainObjectOf(line: string): Record<string, unknown> | null {
-  const parsed = tryParseJson(line);
-  return parsed.ok ? asPlainObject(parsed.value) : null;
-}
-
 /** A `sessions.jsonl` line read back, or `null` when it is not exactly one. */
 export function parseSessionDeclaration(line: string): SessionDeclaration | null {
-  const object = plainObjectOf(line);
-  if (object === null || !hasExactly(object, SESSION_DECLARATION_FIELDS)) return null;
+  const object = plainObjectIn(line);
+  if (object === null || !hasOnly(object, SESSION_DECLARATION_FIELDS)) return null;
   const { session_id, task, ticket, none, declared_at, by } = object;
   if (
-    !isNonEmptyText(session_id) ||
+    !isFilledText(session_id) ||
     !isNullableText(task) ||
     !isNullableText(ticket) ||
     typeof none !== "boolean" ||
     !isInstant(declared_at) ||
-    !isDeclaredBy(by)
+    !isListed(DECLARED_BY, by)
   ) {
     return null;
   }
@@ -144,9 +100,9 @@ export function parseSessionDeclaration(line: string): SessionDeclaration | null
 
 /** A `carries.jsonl` line read back, or `null` when it is not exactly one. */
 export function parseSessionCarry(line: string): SessionCarry | null {
-  const object = plainObjectOf(line);
-  if (object === null || !hasExactly(object, SESSION_CARRY_FIELDS)) return null;
+  const object = plainObjectIn(line);
+  if (object === null || !hasOnly(object, SESSION_CARRY_FIELDS)) return null;
   const { session_id, from, at } = object;
-  if (!isNonEmptyText(session_id) || !isNonEmptyText(from) || !isInstant(at)) return null;
+  if (!isFilledText(session_id) || !isFilledText(from) || !isInstant(at)) return null;
   return { session_id, from, at };
 }

@@ -27,11 +27,11 @@ Run the flow above. Read only the next action file.
 
 | Action    | Does                                 |
 | --------- | ------------------------------------ |
-| frame     | establish scope and evidence path    |
-| discover  | research, question, and challenge    |
-| visualize | clarify with an optional product view |
-| shape     | compose one Product Brief            |
-| finalize  | refine, approve, and persist          |
+| [01-frame.md](actions/01-frame.md) | establish scope and evidence path    |
+| [02-discover.md](actions/02-discover.md) | research, question, and challenge    |
+| [03-visualize.md](actions/03-visualize.md) | clarify with an optional product view |
+| [04-shape.md](actions/04-shape.md) | compose one Product Brief            |
+| [05-finalize.md](actions/05-finalize.md) | refine, approve, and persist          |
 
 ## Transversal rules
 

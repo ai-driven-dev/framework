@@ -24,7 +24,7 @@ test("surfacesOf names a plugin skill by plugin and skill folder", () => {
 
 test("surfacesOf names a CLI command by its binary subcommand", () => {
   assert.deepEqual(
-    surfacesOf(["cli/src/presentation/commands/telemetry.ts"]),
+    surfacesOf(["cli/src/presentation/controllers/telemetry/telemetry.controller.ts"]),
     ["aidd telemetry"]
   );
 });
@@ -36,8 +36,8 @@ test("surfacesOf ignores files that are not a user-facing surface", () => {
       "plugins/aidd-dev/README.md",
       "plugins/aidd-dev/CATALOG.md",
       "plugins/aidd-dev/.claude-plugin/plugin.json",
-      "cli/src/presentation/commands/global-options.ts",
-      "cli/src/kernel/paths.ts",
+      "cli/src/presentation/controllers/menu/global-options.controller.ts",
+      "cli/src/shared/domain/paths.model.ts",
       "scripts/check-release-video.js",
     ]),
     []
@@ -95,8 +95,7 @@ test("run passes when there is nothing new to show", () => {
   assert.equal(code, 0);
 });
 
-/** A hook runs with GIT_DIR and GIT_INDEX_FILE set: a git command that inherits them acts on the
- * repository being committed, not on the one a test made for itself. */
+/** A hook sets GIT_DIR and GIT_INDEX_FILE: inherited, git acts on the committed repository. */
 const withoutGitEnv = () =>
   Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
 

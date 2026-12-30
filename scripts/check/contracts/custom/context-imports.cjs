@@ -1,6 +1,5 @@
 "use strict";
-// No `@import` of a context file sits inside an HTML block, where a context loader skips it. Anchor: README.md.
-// A block opens on any line starting with `<` and runs to the next blank line: stricter than CommonMark, because not every context loader is a CommonMark parser.
+// A block opens on a `<` line, runs to the next blank: stricter, not every loader is CommonMark.
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -62,7 +61,7 @@ module.exports = (ctx) =>
       file: path.relative(ctx.root, file).split(path.sep).join("/"),
       line: h.line,
       offending: h.import,
-      fix: `import inside the HTML block opened line ${h.openedBy.line} by ${h.openedBy.text}, add a blank line after the opening line or move the imports out`,
+      values: { opened: h.openedBy.line, text: h.openedBy.text },
     })),
   );
 module.exports.findHiddenImports = findHiddenImports;

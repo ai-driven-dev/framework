@@ -11,7 +11,7 @@ const { RULES } = require("../../plugins/aidd-context/skills/02-project-memory/s
 const MEMORY = "aidd_docs/memory";
 const words = (count, word = "word") => Array(count).fill(word).join(" ");
 
-/** A throwaway project: `memory` maps a name under the bank to its text, `files` to anything else. */
+/** A throwaway project: `memory` maps a name under the bank to its text, `files` anything else. */
 function project(memory, files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "memory-lint-"));
   for (const [name, text] of Object.entries(memory)) write(root, `${MEMORY}/${name}`, text);
@@ -25,7 +25,7 @@ function write(root, name, text) {
   fs.writeFileSync(full, text);
 }
 
-/** The first question of the template named `name`, as a project leaves it when it never answers it. */
+/** The first question of the template `name`, as a project leaves it when it never answers. */
 function slotOf(name, index = 0) {
   const templates = path.resolve(__dirname, "../../plugins/aidd-context/skills/02-project-memory/assets/templates/memory");
   return [...fs.readFileSync(path.join(templates, name), "utf8").matchAll(/\{\{[^{}\n]*\}\}/gu)][index][0];
@@ -140,8 +140,7 @@ test("an excerpt over 40 characters is cut with an ellipsis", () => {
   assert.equal(lint(`# T\n\nSee \`src/${long}.cfg\`.\n`, { "src/here.cfg": "" })[0].message, `\`src/${"x".repeat(35)}…\` names nothing on disk`);
 });
 
-// Counts and time words as observed in real banks, in any language: telling a count that goes
-// stale from a business constant needs judgment, so the reader rules own them, not the engine.
+// Counts and time words as seen in real banks: a stale count versus a constant needs judgment.
 const COUNTS_AND_TIME_WORDS = [
   "9 plugins ship, 3 off the curated install path",
   "Config: `release-please-config.json`, eleven packages.",
@@ -248,6 +247,45 @@ test("M7: a sentence of 12 words found in another memory file is a warning namin
   assert.deepEqual(problems.map(({ rule, severity, line, excerpt }) => [rule, severity, line, excerpt]), [["M7", "warning", 3, "aidd_docs/memory/b.md"]]);
   assert.deepEqual(ids(lint(`# T\n\n- ${sentence}\n`, {}, { "b.md": "# B\n\nsomething else entirely\n" })), []);
   assert.deepEqual(ids(lint(`# T\n\n- ${sentence}\n`, {}, { "b.md": "# B\n\nshort words only here\n" })), []);
+});
+
+const GATE_TABLE = "| Command | When | Proves |\n| --- | --- | --- |\n| `make test` | after a task | the suite |\n";
+const GATES = (parts) => `# Coding Assertions\n\n## Gates\n\n${parts.map(([name, body]) => `### ${name}\n\n${body}`).join("\n")}`;
+const FULL_GATES = GATES([["Agent", GATE_TABLE], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]);
+
+test("M8: coding-assertions.md written as its template is, with each Gates subsection filled, is quiet", () => {
+  assert.deepEqual(ids(lint(FULL_GATES, {}, {}, "coding-assertions.md")), []);
+});
+
+test("M8: a section whose template slot accepts none is an error when missing, on its parent heading", () => {
+  const problems = lint(GATES([["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]), {}, {}, "coding-assertions.md");
+  assert.deepEqual(problems.map((found) => [found.rule, found.severity, found.line, found.offending]), [["M8", "error", 3, "### Agent"]]);
+});
+
+test("M8: an empty section is missing, the old single table too, and a fenced heading is no section", () => {
+  assert.deepEqual(ids(lint(GATES([["Agent", ""], ["Hooks", GATE_TABLE], ["CI", GATE_TABLE]]), {}, {}, "coding-assertions.md")), ["M8"]);
+  assert.deepEqual(ids(lint(`# Coding Assertions\n\n## Gates\n\n${GATE_TABLE}`, {}, {}, "coding-assertions.md")), ["M8", "M8", "M8"]);
+  const fenced = `# Coding Assertions\n\n## Gates\n\n\`\`\`\n### Agent\n${GATE_TABLE}\`\`\`\n`;
+  assert.equal(ids(lint(fenced, {}, {}, "coding-assertions.md")).length, 3);
+  assert.deepEqual(problemsLine("# Coding Assertions\n"), [1, 1, 1]);
+});
+
+const problemsLine = (text) => lint(text, {}, {}, "coding-assertions.md").map((found) => found.line);
+
+test("M8: it judges any file against its own template, and none without one", () => {
+  const [rule] = RULES.filter(({ id }) => id === "M8");
+  const templates = fs.mkdtempSync(path.join(os.tmpdir(), "memory-template-"));
+  try {
+    write(templates, "memory/runbook.md", "# R\n\n## Steps\n\n- {{a step, or none}}\n\n## Notes\n\n- {{a note}}\n");
+    const check = (file, text) =>
+      rule.check({ file: `${MEMORY}/${file}`, text, templates: path.join(templates, "memory") }).map((found) => [found.offending, found.line]);
+    assert.deepEqual(check("runbook.md", "# R\n\n## Steps\n\n- none\n"), []);
+    assert.deepEqual(check("runbook.md", "# R\n\n## Notes\n\n- one\n"), [["## Steps", 1]]);
+    assert.deepEqual(check("other.md", "# O\n"), []);
+    assert.deepEqual(rule.check({ file: `${MEMORY}/runbook.md`, text: "# R\n", templates: null }), []);
+  } finally {
+    fs.rmSync(templates, { recursive: true, force: true });
+  }
 });
 
 test("errors come before warnings", () => {

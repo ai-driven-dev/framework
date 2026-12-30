@@ -1,0 +1,56 @@
+import { join } from "node:path";
+import { homeNamed } from "../../../../../shared/domain/paths.model.js";
+import { whenAbsent } from "../../../../../shared/domain/reading/json-file.js";
+import type { FileReader } from "../../../../../shared/ports/file-reader.js";
+import type { FileWriter } from "../../../../../shared/ports/file-writer.js";
+// biome-ignore lint/plugin: hands the profile to the plugin translation pipeline; it narrows when installation declares its own profile input
+import type { AiToolProfile } from "../../../../tools/contract/tool-profile.js";
+import { listRulesIn, unlistRulesIn } from "./list-placed-rules.js";
+
+/** What a machine-scope plugin holds under the tool's user directory, `baseDir`. */
+export interface UserRules {
+  readonly tool: AiToolProfile;
+  readonly baseDir: string;
+  readonly home: string;
+  readonly plugin: string;
+  /** The plugin's files by path below `baseDir`. */
+  readonly files: readonly { readonly relativePath: string }[];
+}
+
+export interface UserRulesReach<Files extends FileReader = FileReader> {
+  readonly fs: Files;
+  readonly platform: string;
+}
+
+/** A file is told by its project path; the glob names it from the home, with no project root. */
+function listingOf({ tool, baseDir, home, plugin, files }: UserRules, platform: string) {
+  const index = tool.rulesIndex();
+  const glob = index?.globOf(plugin) ?? null;
+  if (index === null || glob === null) return null;
+  const placed = files.map((file) => `${tool.directory}${file.relativePath}`);
+  const named = `${homeNamed(home, baseDir, platform)}/${glob.slice(tool.directory.length)}`;
+  const path = join(baseDir, index.relativePath);
+  return { index, path, glob: named, listed: index.globIn(plugin, placed) !== null };
+}
+
+/** Refuses, before any file is written, a user guidance file whose block a person broke. */
+export async function assertUserRulesListable(
+  reach: UserRulesReach,
+  rules: UserRules
+): Promise<void> {
+  const listing = listingOf(rules, reach.platform);
+  if (listing === null || !listing.listed) return;
+  const content = await whenAbsent(() => reach.fs.readFile(listing.path), null);
+  listing.index.withGlob(content, listing.glob);
+}
+
+export async function syncUserRules(
+  reach: UserRulesReach<FileReader & FileWriter>,
+  rules: UserRules
+): Promise<void> {
+  const listing = listingOf(rules, reach.platform);
+  if (listing === null) return;
+  const { index, path, glob } = listing;
+  if (listing.listed) await listRulesIn(reach.fs, path, { index, glob });
+  else await unlistRulesIn(reach.fs, path, { index, glob });
+}

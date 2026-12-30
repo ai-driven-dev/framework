@@ -1,0 +1,9 @@
+import type { UserSourceReferences } from "../../ports/user-source-references.js";
+
+/** The resolved root was captured before `.aidd/` and its marketplace registry were deleted. */
+export function dropSourceClaim(references?: UserSourceReferences) {
+  return async (resolvedRoot: string | undefined): Promise<void> => {
+    if (references === undefined || resolvedRoot === undefined) return;
+    await references.removeReference(resolvedRoot);
+  };
+}

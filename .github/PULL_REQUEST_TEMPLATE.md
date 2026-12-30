@@ -8,6 +8,12 @@
 
 <!-- One or two sentences: what this changes and the problem it solves. -->
 
+## 📌 Main changes
+
+<!-- Concise bullet points, one change each. -->
+
+-
+
 ## 🛠️ How it works
 
 <!--
@@ -20,9 +26,9 @@ re-assert them here. Spend your words on the *how*.
 
 ## 🧪 How to verify
 
-<!-- Concrete steps, commands, or screenshots a reviewer can run to see it work. -->
+<!-- One unchecked checkbox per observable outcome, its steps or commands nested under it. -->
 
--
+- [ ]
 
 ## ⚠️ Heads-up
 
@@ -30,7 +36,7 @@ re-assert them here. Spend your words on the *how*.
 
 ## 🔗 Linked issue
 
-<!-- "Closes #N" auto-closes the issue on merge; "Refs #N" links without closing. Delete this whole section if there is no issue. -->
+<!-- "Closes #N" auto-closes the issue on merge; "Refs #N" links without closing; "Supersedes #N" credits that pull request's author in the release notes when this one takes over its work. Delete this whole section if it links nothing. -->
 
 Closes #
 

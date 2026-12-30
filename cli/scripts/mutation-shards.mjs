@@ -1,30 +1,46 @@
 #!/usr/bin/env node
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Instrumenter } from "@stryker-mutator/instrumenter";
 
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Every `.ts` file under `src/`, relative to `cli/` with `/`, sorted: what a scope is cut from. */
 export function sourceFiles() {
   const out = [];
-  const walk = (dir) => {
+  const walk = (dir, named) => {
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (entry.endsWith(".ts")) out.push(relative(CLI_ROOT, full).replaceAll("\\", "/"));
+      if (statSync(full).isDirectory()) walk(full, `${named}/${entry}`);
+      else if (entry.endsWith(".ts")) out.push(`${named}/${entry}`);
     }
   };
-  walk(join(CLI_ROOT, "src"));
+  walk(join(CLI_ROOT, "src"), "src");
   return out.sort();
 }
 
-/** A file's weight in a shard: its line count, which the number of its mutants follows. */
-export function linesOf(path) {
-  return readFileSync(join(CLI_ROOT, path), "utf8").split("\n").length;
+const SILENT = { debug() {}, info() {}, warn() {}, error() {}, isDebugEnabled: () => false };
+
+/** A line count misleads: a long comment has no mutant, a declaration table has one per literal. */
+export async function mutantCountOf(content, name = "file.ts") {
+  const { mutants } = await new Instrumenter(SILENT).instrument([{ name, mutate: true, content }], {
+    plugins: null,
+    excludedMutations: [],
+    ignorers: [],
+  });
+  return mutants.length;
 }
 
-/** A `mutate` glob as `mutation-scopes.json` writes them: `**` crosses directories, `*` does not. */
+/** The weight a shard run and its scoring both cut by; a lookup keeps partition synchronous. */
+export async function scopeWeights(mutate, files) {
+  const counts = new Map();
+  for (const path of scopeFiles(mutate, files)) {
+    counts.set(path, await mutantCountOf(readFileSync(join(CLI_ROOT, path), "utf8"), path));
+  }
+  return (path) => counts.get(path) ?? 0;
+}
+
+/** `**` crosses directories, `*` does not. */
 export function matchesGlob(glob, path) {
   const pattern = glob
     .split("/**/")
@@ -37,7 +53,6 @@ function escapeGlobLiteral(literal) {
   return literal.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Whether a scope's `mutate` takes `path`: one of its globs matches and no `!` glob does. */
 export function inScope(mutate, path) {
   const globs = [mutate].flat();
   return (
@@ -46,15 +61,12 @@ export function inScope(mutate, path) {
   );
 }
 
-/** The scope's files among `files`, sorted. */
 export function scopeFiles(mutate, files) {
   return files.filter((path) => inScope(mutate, path)).sort();
 }
 
-/** The scope's files cut into `of` shards of about the same weight: heaviest file first, each
- * to the lightest shard so far, ties broken by path and by shard number. The same files at the
- * same weights give the same shards on every machine. */
-export function partition(mutate, files, of, weightOf = linesOf) {
+/** Ties break by path and shard number: the same shards on every machine. */
+export function partition(mutate, files, of, weightOf) {
   const weighted = scopeFiles(mutate, files)
     .map((path) => ({ path, weight: weightOf(path) }))
     .sort((a, b) => b.weight - a.weight || (a.path < b.path ? -1 : 1));
@@ -67,20 +79,21 @@ export function partition(mutate, files, of, weightOf = linesOf) {
   return shards.map((shard) => shard.files.sort());
 }
 
-/** The files shard `shard` (from 1) of `of` mutates. */
-export function shardFiles(mutate, files, shard, of, weightOf = linesOf) {
+export async function cutScope(mutate, files, of) {
+  return partition(mutate, files, of, await scopeWeights(mutate, files));
+}
+
+export function shardFiles(mutate, files, shard, of, weightOf) {
   return partition(mutate, files, of, weightOf)[shard - 1];
 }
 
-/** The shards' reports as one: each file is in exactly one shard, so nothing overlaps. */
+/** Each file is in exactly one shard, so nothing overlaps. */
 export function mergeReports(reports) {
   return { files: Object.assign({}, ...reports.map((report) => report.files ?? {})) };
 }
 
-/** Why a sharded scope cannot be scored, or null. Every shard must be there, each must have
- * mutated exactly what the partition gives it at this commit, and something must have been
- * mutated: a missing or drifted shard would lift the score by leaving mutants out. */
-export function aggregateVerdict({ mutate, files, of, shards, weightOf = linesOf }) {
+/** A missing or drifted shard would lift the score by leaving mutants out. */
+export function aggregateVerdict({ mutate, files, of, shards, weightOf }) {
   for (let shard = 1; shard <= of; shard += 1) {
     const found = shards.find((candidate) => candidate.manifest.shard === shard);
     if (found === undefined) return `shard ${shard} of ${of} is missing`;

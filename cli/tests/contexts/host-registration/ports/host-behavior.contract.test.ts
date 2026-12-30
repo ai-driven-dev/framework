@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import {
+  type HostRecording,
+  hostVersion,
+  recordHost,
+} from "../../../../scripts/host-recording.mjs";
+import { newestRecording } from "../testing/recorded-host.builder.js";
+import {
+  describeHostBehaviorContract,
+  type RecordedHost,
+  statusesOf,
+} from "../testing/recorded-host-behavior.contract.js";
+
+const HOSTS: readonly RecordedHost[] = ["claude", "codex", "copilot"];
+const COMPARE_TIMEOUT_MS = 300000;
+
+describeHostBehaviorContract("the recorded outputs", newestRecording);
+
+/** Opt in with `AIDD_HOST_CONTRACT=1`; real binaries, throwaway HOME; skipped if not installed. */
+const optedIn = process.env.AIDD_HOST_CONTRACT === "1";
+const installed = new Set<RecordedHost>(
+  optedIn ? HOSTS.filter((host) => hostVersion(host) !== undefined) : []
+);
+const live = new Map<RecordedHost, HostRecording>();
+
+function recordedLive(host: RecordedHost): HostRecording {
+  const existing = live.get(host);
+  if (existing !== undefined) return existing;
+  const recording = recordHost(host);
+  live.set(host, recording);
+  return recording;
+}
+
+describe.runIf(optedIn)("against the installed host binaries", () => {
+  describeHostBehaviorContract(
+    "the live host",
+    recordedLive,
+    (host) => !installed.has(host),
+    COMPARE_TIMEOUT_MS
+  );
+
+  for (const host of HOSTS) {
+    it.skipIf(!installed.has(host))(
+      `${host}: answers each recorded step with the recorded exit status`,
+      () => {
+        expect(statusesOf(recordedLive(host))).toEqual(statusesOf(newestRecording(host)));
+      },
+      COMPARE_TIMEOUT_MS
+    );
+  }
+});

@@ -1,0 +1,246 @@
+/** Where a host enables plugins machine-wide, a ref stays enabled while another project uses it. */
+
+import { describe, expect, it } from "vitest";
+import { UserSourceReferencesAdapter } from "../../../src/contexts/machine-claims/infrastructure/user-source-references-adapter.js";
+import { CapturingLogger } from "../../shared/testing/capturing-logger.fake.js";
+import { FakeHostActions } from "../../shared/testing/fake-host-actions.fake.js";
+import { InMemoryFileAdapter } from "../../shared/testing/in-memory-file-adapter.fake.js";
+import {
+  buildUseCase,
+  OTHER_PROJECT,
+  OTHER_PROJECT_BYTES,
+  PROJECT_ROOT,
+  provenRegistration,
+  seedManifest,
+  seedReferences,
+  seedSharedMarketplaceRegistry,
+  USER_CONFIG_DIR,
+} from "../testing/clean-shared-ref-guard.builder.js";
+import { HOST, hostCatalog } from "../testing/synthetic-hosts.builder.js";
+
+describe("clean guards a ref another project on this machine still needs", () => {
+  it("keeps codex's ref enabled and names the other project still referencing the shared source", async () => {
+    const fs = new InMemoryFileAdapter({});
+    seedReferences(fs, [OTHER_PROJECT]);
+    const activator = new FakeHostActions({ available: true });
+    const logger = new CapturingLogger();
+
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      ...seedManifest(
+        HOST.codex,
+        [provenRegistration(HOST.codex, "aidd-framework", "aidd-framework")],
+        ["aidd-vcs@aidd-framework"]
+      ),
+      activator,
+      binary: HOST.codex,
+      logger,
+      aiddMarketplaceRegistry: seedSharedMarketplaceRegistry(),
+    });
+
+    await useCase.execute({
+      projectRoot: PROJECT_ROOT,
+      force: true,
+    });
+
+    expect(activator.uninstalledPlugins).not.toContain("aidd-vcs@aidd-framework");
+    expect(fs.getFile(`${USER_CONFIG_DIR}/references.json`)).toContain(OTHER_PROJECT);
+    expect(fs.getFile(`${OTHER_PROJECT}/marker`)).toBe(OTHER_PROJECT_BYTES);
+    expect(
+      logger.warnMessages.some((m) => m.includes("left enabled") && m.includes(OTHER_PROJECT))
+    ).toBe(true);
+  });
+
+  it("leaves an unclaimed machine-global Codex ref enabled after the last local reference", async () => {
+    const fs = new InMemoryFileAdapter({});
+    seedReferences(fs, []);
+    const activator = new FakeHostActions({ available: true });
+
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      ...seedManifest(
+        HOST.codex,
+        [provenRegistration(HOST.codex, "aidd-framework", "aidd-framework")],
+        ["aidd-vcs@aidd-framework"]
+      ),
+      activator,
+      binary: HOST.codex,
+      logger: new CapturingLogger(),
+      aiddMarketplaceRegistry: seedSharedMarketplaceRegistry(),
+    });
+
+    await useCase.execute({
+      projectRoot: PROJECT_ROOT,
+      force: true,
+    });
+
+    expect(activator.uninstalledPlugins).toEqual([]);
+    expect(activator.removedMarketplaces).toEqual([]);
+    expect(
+      await new UserSourceReferencesAdapter(fs, () => USER_CONFIG_DIR).listAllReferencingProjects()
+    ).not.toContain(PROJECT_ROOT);
+  });
+
+  it("still disables claude's ref even with another project referencing the shared source", async () => {
+    const fs = new InMemoryFileAdapter({});
+    seedReferences(fs, [OTHER_PROJECT]);
+    const activator = new FakeHostActions({ available: true });
+
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      ...seedManifest(
+        HOST.claude,
+        [provenRegistration(HOST.claude, "aidd-framework", "aidd-framework")],
+        ["aidd-vcs@aidd-framework"]
+      ),
+      activator,
+      binary: HOST.claude,
+      logger: new CapturingLogger(),
+      aiddMarketplaceRegistry: seedSharedMarketplaceRegistry(),
+    });
+
+    await useCase.execute({
+      projectRoot: PROJECT_ROOT,
+      force: true,
+    });
+
+    expect(activator.uninstalledPlugins).toContain("aidd-vcs@aidd-framework");
+    expect(fs.getFile(`${OTHER_PROJECT}/marker`)).toBe(OTHER_PROJECT_BYTES);
+  });
+
+  it("leaves both unclaimed Codex refs enabled despite a distinct project catalogue", async () => {
+    const fs = new InMemoryFileAdapter({});
+    seedReferences(fs, [OTHER_PROJECT]);
+    const activator = new FakeHostActions({ available: true });
+    const logger = new CapturingLogger();
+
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      ...seedManifest(
+        HOST.codex,
+        [
+          provenRegistration(HOST.codex, "aidd-framework", "aidd-framework"),
+          provenRegistration(HOST.codex, "other-mkt", "other-mkt"),
+        ],
+        ["aidd-vcs@aidd-framework", "plugin-b@other-mkt"]
+      ),
+      activator,
+      binary: HOST.codex,
+      logger,
+      aiddMarketplaceRegistry: seedSharedMarketplaceRegistry(true),
+    });
+
+    await useCase.execute({
+      projectRoot: PROJECT_ROOT,
+      force: true,
+    });
+
+    expect(activator.uninstalledPlugins).toEqual([]);
+    expect(activator.removedMarketplaces).toEqual([]);
+    expect(fs.getFile(`${USER_CONFIG_DIR}/references.json`)).toContain(OTHER_PROJECT);
+    expect(fs.getFile(`${OTHER_PROJECT}/marker`)).toBe(OTHER_PROJECT_BYTES);
+    const warning = (ref: string) => logger.warnMessages.find((m) => m.includes(`'${ref}'`));
+    expect(warning("aidd-vcs@aidd-framework")).toContain(OTHER_PROJECT);
+    expect(warning("plugin-b@other-mkt")).not.toContain(OTHER_PROJECT);
+  });
+
+  it("leaves both unclaimed Codex refs enabled when the project catalogue is listed first", async () => {
+    const fs = new InMemoryFileAdapter({});
+    seedReferences(fs, [OTHER_PROJECT]);
+    const activator = new FakeHostActions({ available: true });
+
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      ...seedManifest(
+        HOST.codex,
+        [
+          provenRegistration(HOST.codex, "other-mkt", "other-mkt"),
+          provenRegistration(HOST.codex, "aidd-framework", "aidd-framework"),
+        ],
+        ["plugin-b@other-mkt", "aidd-vcs@aidd-framework"]
+      ),
+      activator,
+      binary: HOST.codex,
+      logger: new CapturingLogger(),
+      aiddMarketplaceRegistry: seedSharedMarketplaceRegistry(true),
+    });
+
+    await useCase.execute({
+      projectRoot: PROJECT_ROOT,
+      force: true,
+    });
+
+    expect(activator.uninstalledPlugins).toEqual([]);
+    expect(activator.removedMarketplaces).toEqual([]);
+    expect(fs.getFile(`${USER_CONFIG_DIR}/references.json`)).toContain(OTHER_PROJECT);
+    expect(fs.getFile(`${OTHER_PROJECT}/marker`)).toBe(OTHER_PROJECT_BYTES);
+  });
+
+  it("leaves an unclaimed global Codex ref enabled even without a recorded project reference", async () => {
+    const fs = new InMemoryFileAdapter({});
+    // No references.json: no own claim to drop, nothing else referencing the source.
+    const activator = new FakeHostActions({ available: true });
+
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      ...seedManifest(
+        HOST.codex,
+        [provenRegistration(HOST.codex, "aidd-framework", "aidd-framework")],
+        ["aidd-vcs@aidd-framework"]
+      ),
+      activator,
+      binary: HOST.codex,
+      logger: new CapturingLogger(),
+      aiddMarketplaceRegistry: seedSharedMarketplaceRegistry(),
+    });
+
+    await useCase.execute({
+      projectRoot: PROJECT_ROOT,
+      force: true,
+    });
+
+    expect(activator.uninstalledPlugins).toEqual([]);
+    expect(activator.removedMarketplaces).toEqual([]);
+  });
+
+  // "Own claim never recorded" differs from "no other reference": only `OTHER_PROJECT` guards.
+  it("keeps codex's ref enabled when this project's own claim was never recorded but another project's still is", async () => {
+    const fs = new InMemoryFileAdapter({});
+    fs.setFile(`${USER_CONFIG_DIR}/references.json`, JSON.stringify({ "1.0.0": [OTHER_PROJECT] }));
+    fs.setFile(`${OTHER_PROJECT}/marker`, OTHER_PROJECT_BYTES);
+    const activator = new FakeHostActions({ available: true });
+    const logger = new CapturingLogger();
+
+    const useCase = buildUseCase({
+      tools: hostCatalog(),
+      fs,
+      ...seedManifest(
+        HOST.codex,
+        [provenRegistration(HOST.codex, "aidd-framework", "aidd-framework")],
+        ["aidd-vcs@aidd-framework"]
+      ),
+      activator,
+      binary: HOST.codex,
+      logger,
+      aiddMarketplaceRegistry: seedSharedMarketplaceRegistry(),
+    });
+
+    await useCase.execute({
+      projectRoot: PROJECT_ROOT,
+      force: true,
+    });
+
+    expect(activator.uninstalledPlugins).not.toContain("aidd-vcs@aidd-framework");
+    expect(fs.getFile(`${USER_CONFIG_DIR}/references.json`)).toContain(OTHER_PROJECT);
+    expect(fs.getFile(`${OTHER_PROJECT}/marker`)).toBe(OTHER_PROJECT_BYTES);
+    expect(
+      logger.warnMessages.some((m) => m.includes("left enabled") && m.includes(OTHER_PROJECT))
+    ).toBe(true);
+  });
+});

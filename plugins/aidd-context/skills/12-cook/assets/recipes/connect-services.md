@@ -8,6 +8,26 @@ Connect CLI, MCP, API or SDK access so your AI assistant can work with your team
 
 Project memory records which services your team uses, and how, in `ecosystem.md`; `/aidd-context:02-project-memory` builds it.
 
+```mermaid
+flowchart LR
+    Assistant["🤖 AI assistant"] -->|reads| Agents["📄 AGENTS.md"]
+    Agents -->|loads| Memory["🧠 aidd_docs/memory/"]
+    Memory --> Vcs["🔀 vcs.md"]
+    Memory --> Backlog["🎫 backlog.md"]
+    Memory --> Ecosystem["📚 ecosystem.md"]
+    Memory --> Testing["🌐 testing.md"]
+    Memory --> Ui["🎨 ui.md"]
+    Memory --> Deployment["🚨 🚀 deployment.md"]
+    Memory --> Database["🗄️ database.md"]
+    Vcs -->|CLI or MCP| VcsServices["GitHub · GitLab · Bitbucket"]
+    Backlog -->|CLI or MCP| TicketServices["GitHub Issues · Jira · Linear"]
+    Ecosystem -->|CLI or MCP| DocServices["Confluence · Notion · Google Workspace"]
+    Testing -->|CLI or MCP| BrowserServices["Playwright · Chrome · Cursor Browser"]
+    Ui -->|MCP| DesignServices["Figma"]
+    Deployment -->|CLI or MCP| OpsServices["Sentry · Vercel"]
+    Database -->|CLI or MCP| DbServices["PostgreSQL · MongoDB · Supabase"]
+```
+
 ## CLI, MCP, API or SDK?
 
 Reuse an existing connection that covers your task. Prefer CLI when it covers the task and follows official recommendations.

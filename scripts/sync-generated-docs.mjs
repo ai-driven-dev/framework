@@ -1,10 +1,5 @@
 #!/usr/bin/env node
-// Renders the tables that read the CLI's stored tool-support record, so they stay outside
-// scripts/check/run.cjs (the framework runs without the CLI): docs/COMPATIBILITY.md and the
-// tool list in README.md. Each block sits between its own markers. Everything else generated
-// (catalogs, README grid and counts, docs/CATALOG.md) is `node scripts/check/run.cjs --fix`.
-// `--check` reports instead of writing; `--root <dir>` points the script at another tree,
-// which is how its test runs it.
+// Reads the CLI's tool-support record, so it stays outside check/run.cjs (no CLI there).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,7 +35,13 @@ function table(header, rows) {
   return [line(header), line(header.map(() => "---")), ...rows.map(line)].join("\n");
 }
 
-/** One row per tool: how it installs, then what each surface becomes. A surface no tool carries gets no column. */
+/** A tool that loads the plugin tree `aidd` writes into a project has a native install. */
+function marketplaceCell(tool, { mark, withPath }) {
+  if (tool.pluginTree === null) return mark(tool.builds.marketplace);
+  return withPath ? `Plugin directory \`${tool.pluginTree}\`` : "Plugin directory";
+}
+
+/** One row per tool: how it installs, then what each surface becomes; no unused columns. */
 function supportTables() {
   const record = JSON.parse(readFileSync(SUPPORT_RECORD, "utf8"));
   const icon = (support) => (support === "no" ? "❌" : support === "bridge" ? "Some events" : "✅");
@@ -59,22 +60,19 @@ function supportTables() {
   };
 
   return table(
-    ["Tool", "Directory", "Marketplace", "Flat files", ...carried.map(([, label]) => label)],
+    ["Tool", "Directory", "Marketplace", "Hosted catalog", "Flat files", ...carried.map(([, label]) => label)],
     record.map((tool) => [
       tool.name,
       `\`${tool.directory}\``,
-      tool.builds.marketplace ? "✅" : "❌",
+      marketplaceCell(tool, { mark: (present) => (present ? "✅" : "❌"), withPath: true }),
+      tool.hostedCatalog ? "✅" : "❌",
       tool.builds.flat ? "✅" : "❌",
       ...carried.map(([key]) => cell(tool, key)),
     ])
   );
 }
 
-/**
- * GitHub sizes every table to its content and ignores a width on the table itself. A width on
- * the header cells is honored: cells that ask for more than the page offers fill it, and squeeze
- * back on a narrow screen. The numbers are proportions, not pixels.
- */
+/** GitHub ignores a table's width but honors header cells': the numbers are proportions. */
 function wideTable(header, rows, widths) {
   const cell = (tag, width) => (text, index) =>
     `<${tag}${width ? ` width="${width[index]}"` : ""}${index > 0 ? ' align="center"' : ""}>${text}</${tag}>`;
@@ -92,7 +90,12 @@ function toolsTable() {
   const mark = (present) => (present ? "✅" : "—");
   return wideTable(
     ["Tool", "CLI", "Plugin marketplace", "Flat files"],
-    record.map((tool) => [`<b>${tool.name}</b>`, "✅", mark(tool.builds.marketplace), mark(tool.builds.flat)]),
+    record.map((tool) => [
+      `<b>${tool.name}</b>`,
+      "✅",
+      marketplaceCell(tool, { mark, withPath: false }),
+      mark(tool.builds.flat),
+    ]),
     [800, 400, 400, 400]
   );
 }

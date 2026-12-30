@@ -1,5 +1,7 @@
 module.exports = {
   extends: ["@commitlint/config-conventional"],
+  // Dependabot writes its titles; a long package name, folder and group run them past 100 characters.
+  ignores: [(message) => /^(?:chore|ci)\(deps(?:-dev)?\): bump (?:\S+ from \S+ to \S+|the \S+ group)\b/u.test(message)],
   rules: {
     // scope-enum sits at level 1: an unlisted scope warns, it never blocks the commit.
     "scope-case": [2, "always", "kebab-case"],

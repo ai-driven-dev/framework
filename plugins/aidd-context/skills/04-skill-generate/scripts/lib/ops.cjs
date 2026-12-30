@@ -13,7 +13,6 @@ const ABBREVIATION = /\b(?:e\.g|i\.e|etc|vs|cf)\./giu;
 
 /** Options each op accepts besides the common keys; the engine refuses any other key. */
 const OPTIONS = {
-  required: ["field"],
   max: ["measure", "field", "max"],
   pattern: ["regex", "field", "line", "any"],
   forbidden: ["regex", "field", "line", "scope"],
@@ -22,10 +21,13 @@ const OPTIONS = {
   oneSentence: ["sections", "skipIndentedIn"],
   flatList: ["sections"],
   links: ["inside"],
-  template: ["template", "optional", "values"],
+  template: ["template", "optional", "extraKeys", "values", "additionalFrontmatterIn", "filled"],
   json: ["schema"],
   custom: ["check"],
 };
+
+// `##`: a section; a deeper heading is a heading.
+const SECTION_LEVEL = 2;
 
 const at = (line, offending, values = {}) => ({ line, offending, values });
 
@@ -37,9 +39,6 @@ function targets(ctx, rule) {
 }
 
 const ops = {
-  required(ctx, rule) {
-    return rule.field in ctx.fm.fields ? [] : [at(1, undefined)];
-  },
   max(ctx, rule) {
     if (rule.measure === "lines") return ctx.lines.length > rule.max ? [at(rule.max + 1, undefined, { actual: ctx.lines.length })] : [];
     return targets(ctx, rule)
@@ -67,14 +66,14 @@ const ops = {
   sections(ctx, rule) {
     const found = [];
     let last = -1;
-    const names = headings(ctx.prose).filter((h) => h.level === (rule.level ?? 2));
+    const names = headings(ctx.prose).filter((h) => h.level === (rule.level ?? SECTION_LEVEL));
     for (const { name, line } of names) {
       const rank = rule.allowed ? rule.allowed.indexOf(name) : 0;
       if (rank < 0) found.push(at(line, `## ${name}`, { allowed: rule.allowed.join(", ") }));
       else if (rule.order && rank < last) found.push(at(line, `## ${name}`, { allowed: rule.allowed.join(", ") }));
       else last = rank;
     }
-    for (const name of rule.required ?? []) if (!names.some((h) => h.name === name)) found.push(at(1, `${"#".repeat(rule.level ?? 2)} ${name}`, { allowed: (rule.allowed ?? rule.required).join(", ") }));
+    for (const name of rule.required ?? []) if (!names.some((h) => h.name === name)) found.push(at(1, `${"#".repeat(rule.level ?? SECTION_LEVEL)} ${name}`, { allowed: (rule.allowed ?? rule.required).join(", ") }));
     return found;
   },
   oneSentence(ctx, rule) {
@@ -121,7 +120,9 @@ const ops = {
    * The file follows a template: front matter, one title, then the heading tree (levels 2-6) read outside fences and comments.
    * Under each heading matched to a template heading, its child headings are checked: unknown, out of order (unless the template heading holds a {{slot}} and repeats), missing.
    * `optional` lists bare heading and front matter names that may be omitted at any level; a name shared by two parents is ambiguous and omits both.
+   * `extraKeys` lists front matter keys the file may carry beyond the template; their values are not checked (the parser reads one line per key, and a block list must pass).
    * A second level-1 heading is flagged, one title only. Table headers are checked on every instance of a matched heading.
+   * `filled` flags a heading that holds no text where its template heading holds some.
    */
   template(ctx, rule) {
     const model = parseTemplate(path.resolve(ctx.contractDir, rule.template));
@@ -138,6 +139,7 @@ const ops = {
     if (model.hasTitle && (!doc.title.text || !doc.title.text.startsWith(model.titlePrefix))) say(doc.title.line, doc.title.text, `title must start with "${model.titlePrefix}"`);
     if (model.hasTitle) for (const extra of doc.extraTitles) say(extra.line, extra.text, "one title only, delete or demote this heading");
     checkChildren(model.sections, doc.sections, null, rule.optional ?? [], say);
+    if (rule.filled) emptyHeadings(model.sections, doc.sections, say);
     return found;
   },
   json(ctx, rule) {
@@ -156,7 +158,7 @@ const ops = {
 
 /** Doc headings against the template headings of one parent: unknown, out of order (unless it repeats), missing (unless optional), table headers on every instance, then each matched pair one level down. */
 function checkChildren(expectedList, actualList, parent, optional, say, root = expectedList) {
-  const kind = (node) => (node.level === 2 ? "section" : "heading");
+  const kind = (node) => (node.level === SECTION_LEVEL ? "section" : "heading");
   // A slotted name is shown as the heading to write, its slots as <fill-ins>.
   const slotsOf = (node) => node.name.match(new RegExp(SLOT.source, "gu")) ?? [];
   const fillIn = (s) => s.replace(/\{\{([^}]*)\}\}/gu, "<$1>");
@@ -177,6 +179,16 @@ function checkChildren(expectedList, actualList, parent, optional, say, root = e
     if (place) return `: write it as ${written(place.node)}${place.above ? ` under ${written(place.above)}` : ""}`;
     return expectedList.length ? `: rename it to, or move its text under, one of ${expectedList.map(written).join(", ")}` : ": remove it and move its text into the parent";
   };
+  // What a missing heading must hold, its tables and required headings down the tree: one pass names it all, the
+  // checks of its contents having nothing to read until it is written.
+  const contentsOf = (node) =>
+    [
+      ...node.headers.map((header) => `the table "| ${header.split("|").join(" | ")} |"`),
+      ...node.children.filter((child) => !optional.includes(child.name)).map((child) => {
+        const inner = contentsOf(child);
+        return `${written(child)}${inner ? ` with ${inner}` : ""}`;
+      }),
+    ].join(", ");
   let last = -1;
   for (const actual of actualList) {
     const rank = rankOf(actual.name);
@@ -189,13 +201,28 @@ function checkChildren(expectedList, actualList, parent, optional, say, root = e
   for (const expected of expectedList) {
     const actuals = actualList.filter((a) => expected.match.test(a.name));
     if (!actuals.length) {
-      if (!optional.includes(expected.name)) say(parent ? parent.line : 1, undefined, `${kind(expected)} ${shape(expected)} missing${parent ? ` under "${parent.name}"` : ""}${expected.repeat ? `: write it with ${slotsOf(expected).map(fillIn).join(", ")} filled in` : ""}`);
+      if (!optional.includes(expected.name)) {
+        const holding = contentsOf(expected);
+        say(parent ? parent.line : 1, undefined, `${kind(expected)} ${shape(expected)} missing${parent ? ` under "${parent.name}"` : ""}${expected.repeat ? `: write it with ${slotsOf(expected).map(fillIn).join(", ")} filled in` : ""}${holding ? `, holding ${holding}` : ""}`);
+      }
       continue;
     }
     for (const actual of actuals) {
       for (const header of expected.headers) if (!actual.headers.includes(header)) say(actual.line, header, `${kind(expected)} ${shape(expected)}: table header differs from the template`);
       checkChildren(expected.children, actual.children, actual, optional, say, root);
     }
+  }
+}
+
+const holdsText = (node) => node.children.length > 0 || node.body.slice(1).some((line) => line.trim());
+
+/** Each heading whose template heading holds text but which holds none itself, nor a child heading. */
+function emptyHeadings(expectedList, actualList, say) {
+  for (const actual of actualList) {
+    const expected = expectedList.find((e) => e.match.test(actual.name));
+    if (!expected) continue;
+    if (expected.body.slice(1).some((line) => line.trim()) && !holdsText(actual)) say(actual.line, undefined, `${actual.level === SECTION_LEVEL ? "section" : "heading"} "${actual.name}" holds no text, fill it`);
+    emptyHeadings(expected.children, actual.children, say);
   }
 }
 
@@ -210,13 +237,22 @@ function frontMatterIssues(ctx, model, rule, say) {
     else if (value !== "" && !SLOT.test(value) && unquote(ctx.fm.fields[key]) !== value) say(line, ctx.fm.fields[key], `front matter "${key}" must be "${value}"`);
     else if (SLOT.test(value) && !unquote(ctx.fm.fields[key]).trim()) say(line, undefined, `front matter "${key}" empty`);
   }
-  for (const key of Object.keys(ctx.fm.fields)) if (!(key in model.fm)) say(ctx.fm.fieldLine[key], key, `front matter key "${key}" is not in the template`);
+  const extraAllowed = rule.additionalFrontmatterMatches?.some((pattern) => pattern.test(ctx.abs.split(path.sep).join("/")));
+  for (const [key, value] of Object.entries(ctx.fm.fields)) {
+    if (Object.hasOwn(model.fm, key) || (rule.extraKeys ?? []).includes(key)) continue;
+    if (!extraAllowed) say(ctx.fm.fieldLine[key], key, `front matter key "${key}" is not in the template`);
+    else if (SLOT.test(value)) say(ctx.fm.fieldLine[key], value, `front matter "${key}": placeholder left, fill it`);
+  }
 }
 
 const JSON_ANNOTATIONS = ["$schema", "$id", "$comment", "title", "description", "default", "examples", "allowTrailingCommas"];
 const JSON_ASSERTIONS = ["type", "enum", "const", "pattern", "required", "minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "minItems", "maxItems", "uniqueItems"];
 const JSON_SUBSCHEMA = ["items", "not", "propertyNames"];
 const JSON_SUBSCHEMAS = ["anyOf", "allOf", "oneOf"];
+// A local reference names its definition after this prefix.
+const DEFS_REF = "#/$defs/";
+// A failed anyOf names this many of its alternatives' failures.
+const ALTERNATIVES_SHOWN = 4;
 const JSON_MAPS = ["properties", "$defs"];
 
 /** What a schema uses beyond the subset, as messages: an unknown keyword fails at load, never passes unchecked. */
@@ -234,7 +270,7 @@ function schemaProblems(schema, at = "#", root = schema) {
     else if (JSON_SUBSCHEMAS.includes(key)) value.forEach((sub, i) => out.push(...schemaProblems(sub, `${here}/${i}`, root)));
     else if (JSON_MAPS.includes(key)) for (const [name, sub] of Object.entries(value)) out.push(...schemaProblems(sub, `${here}/${name}`, root));
     else if (key === "format") { if (value !== "uri") out.push(`${here} format ${value} is not supported`); }
-    else if (key === "$ref") { if (!/^#\/\$defs\/[^/]+$/u.test(value) || !root.$defs?.[value.slice(8)]) out.push(`${here} must point to a #/$defs/<name> of the same file`); }
+    else if (key === "$ref") { if (!/^#\/\$defs\/[^/]+$/u.test(value) || !root.$defs?.[value.slice(DEFS_REF.length)]) out.push(`${here} must point to a #/$defs/<name> of the same file`); }
     else out.push(`${here} keyword ${key} is not supported`);
   }
   return out;
@@ -259,7 +295,7 @@ function conform(value, schema, at, root = schema) {
   const out = [];
   const say = (message) => out.push({ at, say: `${at} ${message}` });
   const sub = (v, s, where) => conform(v, s, where, root);
-  if (schema.$ref) return sub(value, root.$defs[schema.$ref.slice(8)], at);
+  if (schema.$ref) return sub(value, root.$defs[schema.$ref.slice(DEFS_REF.length)], at);
   const kind = Array.isArray(value) ? "array" : value === null ? "null" : typeof value === "number" && Number.isInteger(value) ? "integer" : typeof value;
   if (schema.type && ![].concat(schema.type).some((t) => t === kind || (t === "number" && kind === "integer"))) return say(`must be ${schema.type}`), out;
   if (schema.const !== undefined && !same(value, schema.const)) say(`must be ${JSON.stringify(schema.const)}`);
@@ -295,7 +331,7 @@ function conform(value, schema, at, root = schema) {
   if (schema.anyOf || schema.oneOf) {
     const results = (schema.anyOf ?? schema.oneOf).map((branch) => sub(value, branch, at));
     const matching = results.filter((r) => r.length === 0).length;
-    if (schema.anyOf && matching === 0) say(`matches no alternative (${[...new Set(results.map((r) => r[0].say.slice(at.length + 1)))].slice(0, 4).join("; ")})`);
+    if (schema.anyOf && matching === 0) say(`matches no alternative (${[...new Set(results.map((r) => r[0].say.slice(at.length + 1)))].slice(0, ALTERNATIVES_SHOWN).join("; ")})`);
     if (schema.oneOf && matching !== 1) say(`must match exactly one alternative, matches ${matching}`);
   }
   if (schema.not && sub(value, schema.not, at).length === 0) say("must not match the forbidden form");
@@ -367,4 +403,4 @@ function parseTemplate(file) {
   return templates.get(file);
 }
 
-module.exports = { ops, OPTIONS, shape, cells, LINK, schemaProblems, readSchema, validateJson };
+module.exports = { ops, OPTIONS, shape, cells, LINK, schemaProblems, readSchema, validateJson, parseTemplate };

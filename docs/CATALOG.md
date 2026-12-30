@@ -8,7 +8,7 @@ The exhaustive list of AIDD plugins, skills, and actions. Skills are invoked thr
 - [aidd-refine](#-aidd-refine) - meta-cognition
 - [aidd-vcs](#-aidd-vcs) - version control workflows
 - [aidd-orchestrator](#-aidd-orchestrator) - feature flow, async automation and backlog
-- [aidd-ui](#-aidd-ui) - UI / UX (🚧 alpha, not ready)
+- [aidd-ui](#-aidd-ui) - UI / UX (🧪 beta, off the curated path)
 - [aidd-telemetry](#-aidd-telemetry) - token measurement for Claude Code and Codex (🧪 beta, off the curated path)
 - [aidd-qa](#-aidd-qa) - acceptance QA (🔭 preview, off the curated path)
 
@@ -23,7 +23,7 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | `00-onboard`           | Guide the project's journey through AIDD, from first setup to shipping a feature | `01-scan`, `02-assess`, `03-present`, `04-run`                                                            |
 | `01-bootstrap`         | Imagine and validate a new SaaS architecture, output an `INSTALL.md`          | `01-gather-needs`, `02-propose-candidates`, `03-audit-candidates`, `04-pick-and-design`, `05-write-install-md` |
 | `02-project-memory`    | Give the AI a memory of the project, wired into the tools you use              | `01-scan`, `02-write`, `03-check`, `04-sync`                                                             |
-| `03-context-generate`  | Route an artifact-generation request to the matching generator                 | delegates to `04`–`08` or `14` |
+| `03-context-generate`  | Router that dispatches an artifact-generation request to the dedicated generator below | delegates to `04`–`08` (and plugins / marketplaces)                                            |
 | `04-skill-generate`    | Generate a router-based skill across the host AI tool(s)                       | `01-scope`, `02-plan`, `03-write`, `04-validate`                                                         |
 | `05-rule-generate`     | Generate a coding rule that governs editor and agent behavior                 | `01-frame`, `02-draft`, `03-plan`, `04-write`                                                            |
 | `06-agent-generate`    | Generate an agent across the host AI tool(s)                                   | `01-frame`, `02-write`, `03-validate`                                                                    |
@@ -33,24 +33,25 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | `10-learn`             | Capture learnings, conventions, and decisions into memory, decisions, rules   | `01-gather`, `02-assess`, `03-write`, `04-sync`                                                          |
 | `11-explore`           | Survey the project across tooling, context, and codebase, then drill into one axis | `01-survey`, `02-drill`                                                                                  |
 | `12-cook`              | Manage and validate technical project or bundled recipes                       | `01-list`, `02-upsert`, `03-research`, `04-apply`, `05-validate`                                         |
-| `13-access-check`      | Check, read-only, that the assistant reaches the services in project memory    | `01-check`                                                                                               |
-| `14-schedule-generate` | Configure and test a scheduled agent task | `01-configure`, `02-test` |
+| `13-access-check`      | Check, read-only, each service link in project memory against this machine     | `01-check`                                                                                               |
+| `14-schedule-generate` | Configure a scheduled agent task and prove it on one real run before enabling it | `01-configure`, `02-test` |
 
 <!--extras-aidd-context:start-->
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/memory.cjs` · `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/memory.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/memory.cjs` `load` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/memory.cjs` `sync` | `continue` `inform` | `malformed-marker` `duplicated-marker` `unpaired-marker` `markers-out-of-order` `markers-in-fence` `foreign-line` `not-written` `lost-line` `lost-lines` |
 
 <!--extras-aidd-context:end-->
 
 ## 💻 aidd-dev
 
-Code transformation: plan, implement, assert, audit, review, test, refactor, debug, for-sure, batch.
+Code transformation: plan, implement, assert, audit, review, test, refactor, debug, batch.
 
 | Skill           | Role                                                                       | Actions                                                                         |
 | --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -62,18 +63,17 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey` |
 | `07-refactor`   | Improve code without changing behavior across four axes                    | `01-performance`, `02-security`, `03-cleanup`, `04-architecture`                 |
 | `08-debug`      | Reproduce and fix bugs with a test-driven workflow                         | `01-reproduce`, `02-debug`, `03-reflect-issue`                                   |
-| `09-for-sure`   | Iterative loop that retries until a success condition is met               | `01-init-tracking`, `02-auto-accept`, `03-autonomous-loop`                       |
 | `10-batch`       | Execute independent tasks in parallel and summarize each agent's status and result | `01-batch`                                                            |
 
 <!--extras-aidd-dev:start-->
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-dev:end-->
 
@@ -98,11 +98,12 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PreToolUse` | `Write\|Edit` | `hooks/spec-lock.cjs` | `refuse` | `locked` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-pm:end-->
 
@@ -114,7 +115,7 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 | ------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `01-brainstorm`    | Clarify a vague product or technical intent through natural discovery | `01-capture`, `02-probe`, `03-integrate`, `04-finalize` |
 | `02-challenge`     | Rethink prior work to verify correctness against a plan    | `01-challenge`                                                                                |
-| `03-shadow-areas`  | Scan a markdown artifact for blind spots                   | `01-detect`, `02-render-report`, `03-diff`                                                    |
+| `03-shadow-areas`  | Find what a written artifact leaves unsaid, as questions   | `01-scan`, `02-report`                                                                        |
 | `04-fact-check`    | Verify factual claims against sources and cite them        | `01-identify-claims`, `02-verify`, `03-report`                                                |
 | `05-review-conversation` | Review a finished conversation and attribute each cost to its owner | `01-read-conversation`, `02-recommend`, `03-target-edits` |
 
@@ -122,11 +123,11 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/artifacts.cjs` |
-| `PostToolUse` | `hooks/artifacts.cjs` |
-| `Stop` | `hooks/artifacts.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/artifacts.cjs` `start` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `PostToolUse` | `Write\|Edit\|Bash\|Shell\|bash\|PowerShell` | `hooks/artifacts.cjs` `mark` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
+| `Stop` | - | `hooks/artifacts.cjs` `check` | `continue` | `fix` `finding` `broken` `broken-file` `template` `more` |
 
 <!--extras-aidd-refine:end-->
 
@@ -169,7 +170,7 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 ## 🎨 aidd-ui
 
-🚧 **Alpha, not ready for use.** UI / UX: design, review, and improve frontend interfaces. Currently maps journeys and wireframes, and lays and changes the brand, tokens and components.
+🧪 **Beta.** UI / UX: maps journeys and wireframes, lays the brand, tokens and components, dresses screens, then reviews them in a showcase and publishes what you approve.
 
 | Skill      | Role                                      | Actions    |
 | ---------- | ----------------------------------------- | ---------- |
@@ -177,16 +178,18 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 | `02-brand` | Write a project's brand, from its code or from scratch, or evolve it, by comparing directions | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
 | `03-foundations` | Lay the system and tokens, from nothing or from the code, and carry a token change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
 | `04-components` | Write components and assets, from nothing or from the code, and carry a component change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
+| `05-screens` | Write a screen per wireframe by comparing variants | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
+| `06-review` | Review wireframes, screens and components in the showcase, then publish the OK ones | `01-prepare`, `02-propose`, `03-choose`, `04-write`, `05-conclude` |
 
 <!--extras-aidd-ui:start-->
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/aidd-ui.cjs` |
-| `PostToolUse` | `hooks/aidd-ui.cjs` |
-| `Stop` | `hooks/aidd-ui.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `PostToolUse` | `Write\|Edit\|Delete\|Bash\|Shell\|bash\|PowerShell` | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
+| `Stop` | - | `hooks/design-errors.cjs` | `continue` | `one-error` `errors` `error` |
 
 <!--extras-aidd-ui:end-->
 
@@ -203,10 +206,10 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 **Hooks**
 
-| Event | Runs |
-| --- | --- |
-| `SessionStart` | `hooks/session-start.cjs` · `hooks/catch-up.cjs` |
-| `UserPromptSubmit` | `hooks/prompt-gate.cjs` |
+| Event | Matcher | Runs | Verdicts | Cases |
+| --- | --- | --- | --- | --- |
+| `SessionStart` | - | `hooks/task.cjs` `remind` | `inform` | `no-task` |
+| `SessionStart` | - | `hooks/ledger.cjs` `ingest` | - | - |
 
 <!--extras-aidd-telemetry:end-->
 

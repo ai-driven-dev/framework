@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 "use strict";
-// Usage: node prepare-review.cjs --input <review.json>
-// Pure preparation: no network or writes. JSON on stdout; exit 0 prepared, 1 refused, 2 usage/read error.
+// Usage: node prepare-review.cjs --input <review.json>; no network or writes, JSON on stdout.
+
+// Exit 0 prepared, 1 refused, 2 usage or read error.
 const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 
@@ -144,7 +145,7 @@ function priorState(body) {
   return { entries: [...entries.values()], learnings: learnings(state.learnings) };
 }
 
-// Replies: visible words are the model's, in the thread's language; a hidden kind marker lets a rerun recognize them.
+// Replies: visible words are the model's; a hidden kind marker lets a rerun recognize them.
 const observationOf = (thread) => createHash("sha256").update(JSON.stringify([thread.lastReplyId ?? null, thread.lastReply ?? null])).digest("hex");
 const flatten = (value) => value.replace(/\s*\r?\n\s*/g, " ").trim();
 const shortSource = (item) => item.kind === "done" ? item.source.slice(0, SHORT_SHA_LENGTH) : item.source;

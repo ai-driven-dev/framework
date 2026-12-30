@@ -1,25 +1,26 @@
 ---
 name: 14-schedule-generate
-description: Configures a scheduled workflow and tests its full skill chain on demand before asking the user to enable recurrence.
+description: Configures a scheduled agent task and proves it on one real run, when the user wants to schedule agent work or test an existing scheduled task.
+argument-hint: request | existing task
 ---
 
-# Scheduled tasks
+# Schedule Generate
 
 ```mermaid
 flowchart LR
-  request([new task]) --> configure["actions/01-configure.md"]
+  entry([request]) -->|"new task"| configure["read actions/01-configure.md"]
+  entry -->|"existing task"| test["read actions/02-test.md"]
   configure -->|"draft only"| draft((draft))
-  configure --> test["actions/02-test.md"]
-  existing([test an existing task]) --> test
-  test <-->|"approve trial"| trial((user))
-  test -->|"fix and rerun"| test
-  test -->|"all criteria pass"| passed((verified run))
-  passed --> activate{enable schedule?}
-  activate -->|"user approves"| enabled((verify schedule))
-  activate -->|"declined"| inactive((keep inactive))
-  test -->|"blocked or declined"| stop((reported))
+  configure -->|"otherwise"| test
+  test <-->|"trial or activation to approve"| user((user answers))
+  test -->|"failed: fix and rerun"| test
+  test -->|"activation approved"| enabled((enabled))
+  test -->|"activation declined"| inactive((inactive))
+  test -->|"already active"| reported((state reported))
+  test -->|"paper test"| simulated((simulation reported))
+  test -->|"blocked or trial declined"| stopped((stopped))
 ```
 
 ## Transversal rules
 
-- Until the user explicitly approves executing the trial, inspect workflow skills and their data read-only, and never invoke a workflow step or write its destination.
+- Until the user approves the trial, read the workflow's skills and data only, and run none of its steps.

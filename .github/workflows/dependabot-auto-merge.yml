@@ -1,42 +1,56 @@
 name: Dependabot auto-merge
 
-# Auto-merge for patch and minor Dependabot PRs; a major bump waits for a human. The PR
-# still merges only once its required checks pass.
+# A Dependabot pull request reads its secrets from the Dependabot store, not the Actions
+# one: AIDD_BOT_APP_ID and AIDD_BOT_PRIVATE_KEY must be set there too.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
-permissions:
-  contents: write
-  pull-requests: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# Only the App token needs access. GitHub enforces the required checks on next.
+permissions: {}
 
 jobs:
   auto-merge:
-    if: github.actor == 'dependabot[bot]'
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.base_ref == 'next' || github.base_ref == 'main')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PR_URL: ${{ github.event.pull_request.html_url }}
     steps:
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: app-token
         with:
           app-id: ${{ secrets.AIDD_BOT_APP_ID }}
           private-key: ${{ secrets.AIDD_BOT_PRIVATE_KEY }}
 
-      - name: Dependabot metadata
-        id: meta
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-
-      - name: Approve non-major updates
-        # A required-review ruleset blocks auto-merge until a review approves, and
-        # Dependabot never gets one. The app identity differs from the pull request author,
-        # so its approval counts.
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        run: gh pr review --approve "${{ github.event.pull_request.html_url }}"
+      - name: Move a security update to next
+        # Dependabot opens security updates against the default branch and ignores
+        # target-branch; only hotfix branches may target main.
+        if: github.event.pull_request.base.ref == 'main'
+        run: gh pr edit --base next "$PR_URL"
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
 
-      - name: Enable auto-merge for non-major updates
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
-        run: gh pr merge --auto --squash "${{ github.event.pull_request.html_url }}"
+      - name: Approve the verified update and enable auto-merge
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_API: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          # A new push or a failed retarget must never carry an approval onto another revision.
+          gh api "$PR_API" | jq -e --arg sha "$HEAD_SHA" '.base.ref == "next" and .head.sha == $sha'
+          gh api "$PR_API/commits" | jq -e --arg sha "$HEAD_SHA" '
+            .[-1].sha == $sha and all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified)
+          '
+          gh api "$PR_API/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA" --silent
+          gh pr merge --auto --squash --match-head-commit "$HEAD_SHA" "$PR_URL"

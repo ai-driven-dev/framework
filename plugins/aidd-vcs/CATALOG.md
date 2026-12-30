@@ -42,8 +42,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-collect.md](skills/01-commit/actions/01-collect.md) | - |
 | `actions` | [02-message.md](skills/01-commit/actions/02-message.md) | - |
 | `actions` | [03-commit.md](skills/01-commit/actions/03-commit.md) | - |
-| `assets` | [commit-template.md](skills/01-commit/assets/commit-template.md) | `VCS commit message template` |
-| `-` | [SKILL.md](skills/01-commit/SKILL.md) | `Create atomic conventional commits; safely retry scoped hook fixes; optionally push. Use when the user wants to commit changes, optionally pushing the branch. Not for amending, rebasing, opening a pull request, or tagging a release.` |
+| `references` | [commit-format.md](skills/01-commit/references/commit-format.md) | - |
+| `-` | [SKILL.md](skills/01-commit/SKILL.md) | `Commits changes or writes a commit message per the project's commit rules, and retries a commit a hook rejected, not to amend, rebase or tag.` |
 
 #### `skills/02-pull-request`
 
@@ -52,9 +52,12 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-collect.md](skills/02-pull-request/actions/01-collect.md) | - |
 | `actions` | [02-draft.md](skills/02-pull-request/actions/02-draft.md) | - |
 | `actions` | [03-create.md](skills/02-pull-request/actions/03-create.md) | - |
+| `actions` | [04-update.md](skills/02-pull-request/actions/04-update.md) | - |
 | `assets` | [branch.md](skills/02-pull-request/assets/branch.md) | `VCS branch naming convention template` |
 | `assets` | [pull_request.md](skills/02-pull-request/assets/pull_request.md) | `VCS pull/merge request template` |
-| `-` | [SKILL.md](skills/02-pull-request/SKILL.md) | `Create a draft pull or merge request from the current branch, in whatever VCS tool the project uses. Use when the user wants to open a pull or merge request. Not for committing, pushing, or merging a branch.` |
+| `assets` | [summary.md](skills/02-pull-request/assets/summary.md) | - |
+| `references` | [request-templates.md](skills/02-pull-request/references/request-templates.md) | - |
+| `-` | [SKILL.md](skills/02-pull-request/SKILL.md) | `Creates a draft pull or merge request from the current branch, or updates an existing one, when the user wants to open or refresh a request.` |
 
 #### `skills/03-release-tag`
 

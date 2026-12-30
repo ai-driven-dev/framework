@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "aidd-context",
-  "version": "2.11.0",
-  "description": "Knowledge production: project bootstrap, project init, generation of context artifacts (skills, agents, rules, commands, hooks, scheduled task prompts), mermaid diagrams, learn, explore, recipe how-to sheets",
+  "version": "2.13.0",
+  "description": "Harness engineering: everything that prepares AI tools to work on a project.",
   "author": {
     "name": "AI-Driven Dev",
     "url": "https://github.com/ai-driven-dev"

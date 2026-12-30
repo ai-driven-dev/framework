@@ -1,5 +1,5 @@
 "use strict";
-// Every tracked Claude settings file conforms to the official schema stored in schemas/official. Anchor: marketplace.json.
+// Every tracked Claude settings file conforms to the official schema stored in schemas/official.
 const fs = require("node:fs");
 const path = require("node:path");
 const { validateJson } = require("../../engine/ops.cjs");
@@ -20,7 +20,7 @@ module.exports = (ctx) => {
     } catch {
       continue; // unreadable or unparsable: REPO-05 says so
     }
-    for (const problem of validateJson(data, SCHEMA)) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: 1, offending: problem.at, fix: problem.say });
+    for (const problem of validateJson(data, SCHEMA)) found.push({ file: path.relative(ctx.root, path.join(root, file)), line: 1, offending: problem.at, values: { message: problem.say } });
   }
   return found;
 };

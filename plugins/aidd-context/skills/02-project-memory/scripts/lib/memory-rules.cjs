@@ -1,12 +1,9 @@
-/**
- * The format rules of a memory file. Each takes `{ file, text, root, others }` and returns
- * `{ file, line, rule, severity, message, fix }` problems, `excerpt` and `endLine` when known.
- */
+/** Each rule takes `{ file, text, root, others }` and returns problems. */
 
 const fs = require("node:fs");
 const path = require("node:path");
 const { markdownLines, proseLines } = require("./markdown.cjs");
-const { deadPaths, namesIn } = require("./paths.cjs");
+const { deadPaths } = require("./paths.cjs");
 
 const ERROR = "error";
 const WARNING = "warning";
@@ -135,15 +132,18 @@ function templatesFolder() {
   return fs.existsSync(folder) ? folder : null;
 }
 
-function templateSlots(name, folder) {
+/** The text of every template called `name` under `folder`. */
+function templateTexts(name, folder) {
   if (folder === null) return [];
-  const slots = new Set();
-  for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+  return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(folder, entry.name);
-    if (entry.isDirectory()) templateSlots(name, full).forEach((slot) => slots.add(slot));
-    else if (entry.name === name) for (const [slot] of fs.readFileSync(full, "utf8").matchAll(TEMPLATE_SLOT)) slots.add(slot);
-  }
-  return [...slots];
+    if (entry.isDirectory()) return templateTexts(name, full);
+    return entry.name === name ? [fs.readFileSync(full, "utf8")] : [];
+  });
+}
+
+function templateSlots(name, folder) {
+  return [...new Set(templateTexts(name, folder).flatMap((text) => [...text.matchAll(TEMPLATE_SLOT)].map(([slot]) => slot)))];
 }
 
 /** Only an exact slot of the same template counts. Limit: no templates folder, nothing found. */
@@ -196,6 +196,40 @@ function longFile({ file, text }) {
   return [problem({ file, line: 1, rule: "M6", severity: WARNING, message, fix: "move a section to the capability file it belongs to; keep every fact" })];
 }
 
+const HEADING = /^(#{1,6})\s+(.*?)\s*$/u;
+// A template slot that accepts `none` marks its section as one the file keeps, written `none` when empty.
+const NONE_SLOT = /\{\{[^{}\n]*\bor none\b[^{}\n]*\}\}/u;
+
+/** Each heading with the lines under it, as `{ level, title, line, body }`. */
+function sections(text) {
+  const found = [];
+  for (const { number, text: line } of proseLines(text)) {
+    const heading = HEADING.exec(line);
+    if (heading !== null) found.push({ level: heading[1].length, title: heading[2], line: number, body: [] });
+    else if (line.trim() !== "") found.at(-1)?.body.push(line);
+  }
+  return found;
+}
+
+/** Limit: no template for the file, nothing judged. A missing section is reported on its parent heading. */
+function requiredSections({ file, text, templates = templatesFolder() }) {
+  const own = sections(text);
+  const found = [];
+  for (const template of templateTexts(path.posix.basename(file), templates)) {
+    const wanted = sections(template);
+    for (const [index, { level, title, body }] of wanted.entries()) {
+      if (!body.some((line) => NONE_SLOT.test(line))) continue;
+      if (own.some((have) => have.level === level && have.title === title && have.body.length > 0)) continue;
+      const parent = wanted.slice(0, index).findLast((above) => above.level < level);
+      const home = own.find((have) => parent !== undefined && have.level === parent.level && have.title === parent.title);
+      const offending = `${"#".repeat(level)} ${title}`;
+      const message = `\`${offending}\` is missing, or empty`;
+      found.push(problem({ file, line: home?.line ?? 1, rule: "M8", severity: ERROR, message, fix: "write it as the template does, `none` when empty", offending }));
+    }
+  }
+  return found;
+}
+
 function normalise(piece) {
   return piece
     .replace(LIST_OR_QUOTE_MARKER, "")
@@ -207,7 +241,7 @@ function normalise(piece) {
     .replace(/[.!?]+$/u, "");
 }
 
-/** Copied from `scripts/check/contracts/custom/doc-duplication.cjs`: a line break ends a sentence too. */
+/** Copied from doc-duplication.cjs: a line break ends a sentence too. */
 function sentencesOf(text) {
   const found = new Map();
   for (const { number, text: line } of proseLines(text)) {
@@ -247,6 +281,7 @@ const RULES = Object.freeze([
   { id: "M5", severity: WARNING, check: longItems },
   { id: "M6", severity: WARNING, check: longFile },
   { id: "M7", severity: WARNING, check: repeatedSentences },
+  { id: "M8", severity: ERROR, check: requiredSections },
 ]);
 
 // By rule id; the table in `memory-rules.md` states the same ones.

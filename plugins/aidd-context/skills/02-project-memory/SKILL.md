@@ -10,19 +10,16 @@ argument-hint: setup | refresh
 
 ```mermaid
 flowchart LR
-  request((request)) --> read["read<br>actions/01-read.md"]
+  request((request)) --> read["read actions/01-read.md"]
   read -->|"nothing to change"| done((done))
   read -->|"one message"| user((user answers))
-  user --> write["write<br>actions/02-write.md"]
-  write --> wire["wire<br>actions/03-wire.md"]
+  user --> write["read actions/02-write.md"]
+  write --> wire["read actions/03-wire.md"]
   wire --> done
 ```
 
-- Each box: read its action file, then follow it.
-
 ## Transversal rules
 
-- A line already in the bank is the team's: quote it exactly and get a yes before you replace or remove it.
 - Ask everything in one message, then wait; never ask twice.
 - Edit no memory file outside write.
 - When the skill's script rejects a call, fix the call from what it prints; never do its work by hand.

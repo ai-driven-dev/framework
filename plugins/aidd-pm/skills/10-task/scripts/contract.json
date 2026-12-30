@@ -1,0 +1,20 @@
+{
+  "kind": "task",
+  "unit": "file",
+  "scope": ["aidd_docs/backlog/tasks/*.md"],
+  "rules": {
+    "TASK-01": {
+      "op": "template",
+      "in": "*.md",
+      "template": "../assets/task-template.md",
+      "optional": ["Completion Evidence", "Cancellation"],
+      "extraKeys": ["source", "parent", "depends_on", "related_to", "supersedes", "order", "estimate", "work_kind"],
+      "values": { "status": ["proposed", "ready", "in-progress", "done", "cancelled"] },
+      "filled": true,
+      "why": "the backlog reads every Task in one required form, its outcome, scope and done conditions always stated",
+      "fix": "follow task-template.md"
+    },
+    "TASK-02": { "op": "pattern", "in": "*.md", "regex": "^- Includes: \\S", "any": true, "why": "a Task bounded on one side only grows", "fix": "write `- Includes: <boundary>` under Scope" },
+    "TASK-03": { "op": "pattern", "in": "*.md", "regex": "^- Excludes: \\S", "any": true, "why": "a Task bounded on one side only grows", "fix": "write `- Excludes: <boundary>` under Scope" }
+  }
+}

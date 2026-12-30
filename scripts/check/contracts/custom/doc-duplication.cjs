@@ -1,12 +1,12 @@
 "use strict";
-// No two documents carry the same sentence of twelve words or more. Anchor: README.md.
-// A fact copied into a second page stops being one fact: the copies drift. A sentence, not a paragraph or a file hash: a paragraph moves a word and stops matching.
-// Repetition inside one page is deliberate as often as not, so only cross-file carriers count.
+// A sentence, not a paragraph or a file hash: a paragraph moves a word and stops matching.
+
+// Repetition inside one page is often deliberate, so only a sentence two files carry counts.
 const fs = require("node:fs");
 const path = require("node:path");
 
 /** Only prose this repository writes and can keep in one home. */
-const SCANNED_DIRECTORIES = ["docs", "aidd_docs/memory", "cli/aidd_docs/memory"];
+const SCANNED_DIRECTORIES = ["docs", "aidd_docs/memory", ".claude/skills/working-on-cli"];
 const SCANNED_FILES = ["README.md", "cli/README.md"];
 const SCANNED_GLOBS = ["plugins/*/README.md"];
 
@@ -20,11 +20,7 @@ const INLINE_CODE = /`([^`]*)`/gu;
 const LIST_OR_QUOTE_MARKER = /^\s*(?:[>*+-]\s+|\d+[.)]\s+)/u;
 const SENTENCE_END = /(?<=[.!?])\s+/u;
 
-/**
- * A line break ends a sentence as surely as a period does: this repository's prose is mostly
- * bullets and pointers that carry no terminator, and joining them would hide every duplicate
- * inside a paragraph-sized blob.
- */
+/** A line break ends a sentence as surely as a period: bullets and pointers carry no terminator. */
 function sentenceLines(markdown) {
   const skipped = markdown.length - markdown.replace(FRONTMATTER, "").length;
   const offset = markdown.slice(0, skipped).split("\n").length - 1;
@@ -87,8 +83,7 @@ function markdownUnder(root, directory) {
     .map((entry) => path.relative(root, path.join(entry.parentPath ?? entry.path, entry.name)));
 }
 
-/** One shape only, a named file one directory down: a glob engine would be a dependency for
- * a single pattern. */
+/** One shape, a named file one folder down: a glob engine would be a dependency for one pattern. */
 function matchingGlob(root, glob) {
   const [parent, , name] = glob.split("/");
   const absolute = path.resolve(root, parent);
@@ -122,7 +117,7 @@ function duplicatesIn(root) {
 /** One finding in each carrier, naming the others. */
 module.exports = (ctx) =>
   duplicatesIn(ctx.root).flatMap(({ sentence, files, lines }) =>
-    files.map((file, i) => ({ file, line: lines[i], offending: sentence, fix: `the same sentence is also in ${files.filter((f) => f !== file).join(", ")}, keep it in one home and point the others at it` })),
+    files.map((file, i) => ({ file, line: lines[i], offending: sentence, values: { others: files.filter((f) => f !== file).join(", ") } })),
   );
 module.exports.sentencesOf = sentencesOf;
 module.exports.sentenceLines = sentenceLines;

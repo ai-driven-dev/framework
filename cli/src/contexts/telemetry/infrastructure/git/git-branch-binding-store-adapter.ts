@@ -1,0 +1,46 @@
+import type { GitRunner } from "../../../../shared/ports/git-runner.js";
+import type { TaskDeclaration } from "../../domain/declaration/task-declaration.js";
+import type { BranchBindingStore, BranchHeads } from "../../ports/branch-binding-store.js";
+import { runGit } from "./run-git.js";
+
+const NOT_SYMBOLIC = 1;
+/** `git config --unset-all` of a key that is not there: only an unset answers it. */
+const KEY_ABSENT = 5;
+
+export class GitBranchBindingStoreAdapter implements BranchBindingStore {
+  constructor(private readonly git: GitRunner) {}
+
+  async heads(root: string): Promise<BranchHeads> {
+    return {
+      head: this.symbolicRef(root, "HEAD"),
+      originHead: this.symbolicRef(root, "refs/remotes/origin/HEAD"),
+    };
+  }
+
+  /** `aiddDeclaredAt` goes last, so a crash leaves the branch undeclared, not half declared. */
+  async declare(root: string, branch: string, declaration: TaskDeclaration): Promise<void> {
+    const key = (variable: string): string => `branch.${branch}.${variable}`;
+    this.setOrUnset(root, key("aiddTask"), declaration.task);
+    this.setOrUnset(root, key("aiddTicket"), declaration.ticket);
+    this.setOrUnset(root, key("aiddDeclaredFor"), branch);
+    this.setOrUnset(root, key("aiddDeclaredAt"), declaration.declared_at);
+  }
+
+  private symbolicRef(root: string, ref: string): string | null {
+    const run = runGit(this.git, root, ["symbolic-ref", "--quiet", ref]);
+    if (run.status === 0) return run.stdout.trim();
+    if (run.status === NOT_SYMBOLIC) return null;
+    throw new Error(`git could not read ${ref} in ${root}`);
+  }
+
+  private setOrUnset(root: string, key: string, value: string | null): void {
+    // After `--`, so a dash-leading value is no option. `-all`: `git branch -C` leaves keys twice.
+    const args =
+      value === null
+        ? ["config", "--local", "--unset-all", "--", key]
+        : ["config", "--local", "--replace-all", "--", key, value];
+    const run = runGit(this.git, root, args);
+    if (run.status === 0 || run.status === KEY_ABSENT) return;
+    throw new Error(`git config ${key} failed in ${root}`);
+  }
+}

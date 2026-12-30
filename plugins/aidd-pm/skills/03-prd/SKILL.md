@@ -17,8 +17,8 @@ Run the flow above. Read only the next action file.
 
 | Action   | Does                                 |
 | -------- | -------------------------------------- |
-| draft    | draft per template, iterate to approval |
-| finalize | save the approved draft                |
+| [01-draft.md](actions/01-draft.md) | draft per template, iterate to approval |
+| [02-finalize.md](actions/02-finalize.md) | save the approved draft                |
 
 ## Transversal rules
 

@@ -18,10 +18,10 @@ Read only the next action's file before running it.
 
 | #   | Action          | Does                                                       |
 | --- | --------------- | ---------------------------------------------------------- |
-| 01  | `load-scope`    | Lock at most one happy path and the edge cases its acceptance criteria name |
-| 02  | `prerequisites` | Verify the browser runner and media dependencies            |
-| 03  | `prepare-run`   | Resolve the shortest deterministic path to executable runs |
-| 04  | `run-scenarios` | Record, normalize, verify, reset, and report every scenario |
+| 01  | [01-load-scope.md](actions/01-load-scope.md) | Lock at most one happy path and the edge cases its acceptance criteria name |
+| 02  | [02-prerequisites.md](actions/02-prerequisites.md) | Verify the browser runner and media dependencies            |
+| 03  | [03-prepare-run.md](actions/03-prepare-run.md) | Resolve the shortest deterministic path to executable runs |
+| 04  | [04-run-scenarios.md](actions/04-run-scenarios.md) | Record, normalize, verify, reset, and report every scenario |
 
 ## Transversal rules
 

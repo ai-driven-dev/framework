@@ -6,7 +6,8 @@
 
 - Head: `{{sha of HEAD when the validations ran}}`
 - Left: {{undone, uncommitted, or different from the plan; or none}}
+- Deviations: {{each project rule broken or plan step set aside, why, and who approved it; or none}}
 
 | Task | Validation | Result |
 | ---- | ---------- | ------ |
-| {{phase.task, such as 1.2}} | {{scenario of that task's criterion, and the command that ran it}} | {{observable outcome}} |
+| {{phase.task, such as 1.2}} | {{the behaviour proved, and the check that proved it}} | {{observable outcome}} |

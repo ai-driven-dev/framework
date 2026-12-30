@@ -1,22 +1,22 @@
 # 01 - Collect
 
-Review the working change and stage what belongs in one atomic commit.
+Stage the change of one concern for one commit.
 
 ## Input
 
-Optional paths to restrict the commit, and the mode (`interactive` default, or `auto`).
-
-## Output
-
-The staged set for one commit, and the concern it covers.
+The request, its paths if any, and the mode.
 
 ## Process
 
-1. **Read.** Look at the diff and group it by concern.
-2. **Pick.** Stage the files for one concern. With explicit paths, stage exactly those; otherwise keep what is already staged, never adding unstaged files on your own.
-3. **Split.** When several concerns are mixed, stage one at a time with `git add -p`. In `interactive`, propose each split (its scope and why) and wait for approval.
+1. Group the diff by concern.
+2. Stage the files of one concern.
+   - Paths given: stage exactly those.
+   - No paths: keep what is already staged, never adding an unstaged file on your own.
+3. Stage mixed concerns one at a time with `git add -p`.
+   - `interactive`: propose each split with its scope and reason, and wait for approval.
+4. Check that the staged set covers one concern and that each file the user did not name or stage is untouched, fix it, and repeat until it passes.
+5. Read [message](02-message.md).
 
-## Test
+## Output
 
-- The staged set covers one concern, nothing unrelated.
-- Files the user did not name or stage are left untouched.
+The staged set of one commit, and the concern it covers.

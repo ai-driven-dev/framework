@@ -1,8 +1,4 @@
-/**
- * The filesystem layer router coherence needs: `architecture-rules.js` stays pure, and everything
- * that reads a directory or a file lives here, so the rule can be decided without the engine
- * ever learning what a directory is.
- */
+/** `architecture-rules.js` stays pure: everything that reads a directory or a file lives here. */
 
 "use strict";
 

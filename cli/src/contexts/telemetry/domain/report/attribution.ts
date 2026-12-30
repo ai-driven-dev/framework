@@ -1,19 +1,13 @@
+import type { UnattributedReason } from "../../contract/usage-report.js";
 import { type BranchSnapshot, snapshotKey } from "../branch-binding.js";
 import { resolveBinding } from "../declaration/binding-resolution.js";
 import type { SessionCarry, SessionDeclaration } from "../declaration/task-declaration.js";
-
-/** Why a billed call has no task. A call from outside any repository, or from a directory never
- * seen alive, is never stored, so it reaches a report only as a count in `run.not_stored`
- * and is not a reason here. */
-export const UNATTRIBUTED_REASONS = ["no-binding", "declared-none"] as const;
-export type UnattributedReason = (typeof UNATTRIBUTED_REASONS)[number];
 
 export type Attribution =
   | { readonly state: "attributed"; readonly task: string; readonly ticket: string | null }
   | { readonly state: "unattributed"; readonly reason: UnattributedReason };
 
-/** What a person declared, wherever it was kept. Never narrowed to a period: a declaration
- * made before one still attributes the calls inside it. */
+/** Never narrowed to a period: a declaration made before one still attributes calls inside it. */
 export interface AttributionFacts {
   readonly declarations: readonly SessionDeclaration[];
   readonly carries: readonly SessionCarry[];
@@ -36,10 +30,7 @@ function verdict(task: string | null, ticket: string | null): Attribution {
   return task === null ? DECLARED_NONE : { state: "attributed", task, ticket };
 }
 
-/** The instant to ask the session's binding at. A carried session is bound provisionally from
- * its start, and its first declaration replaces that for the whole session, so a call made
- * before the first declaration is asked as of that declaration. A session that was not
- * carried is bound from its declaration onward and no earlier. */
+/** A carried session is bound provisionally from its start; an uncarried one at its declaration. */
 function instantFor(at: number, facts: AttributionFacts, sessionId: string): number {
   const carried = facts.carries.filter((carry) => carry.session_id === sessionId);
   if (carried.length === 0) return at;
@@ -73,69 +64,60 @@ function declaredAt(snapshot: DeclaredSnapshot): number {
   return Date.parse(snapshot.declared_at);
 }
 
-/** The declaration in force at an instant within one generation. The generation's first
- * declaration covers it from its creation, so declaring late still moves its earlier work;
- * each later one applies from its own time, so work already attributed stays where it was.
- * Equal declaration times are one declaration: the latest snapshot of it speaks. */
+/** The first declaration covers the generation from creation; at equal times the latest speaks. */
 function inForce(
   generation: readonly DeclaredSnapshot[],
   at: number
 ): DeclaredSnapshot | undefined {
-  let first: DeclaredSnapshot | undefined;
+  return declaredBy(generation, at) ?? latestOfFirst(generation);
+}
+
+/** The latest declaration made by the instant, the later snapshot winning an equal time. */
+function declaredBy(
+  generation: readonly DeclaredSnapshot[],
+  at: number
+): DeclaredSnapshot | undefined {
   let current: DeclaredSnapshot | undefined;
   for (const snapshot of generation) {
-    if (first === undefined || declaredAt(snapshot) < declaredAt(first)) first = snapshot;
-    if (
-      declaredAt(snapshot) <= at &&
-      (current === undefined || declaredAt(snapshot) >= declaredAt(current))
-    ) {
+    const made = declaredAt(snapshot) <= at;
+    if (made && (current === undefined || declaredAt(snapshot) >= declaredAt(current))) {
       current = snapshot;
     }
   }
-  if (first === undefined) return undefined;
-  return current ?? latestOfFirst(generation, first);
+  return current;
 }
 
 /** The latest snapshot of the earliest declaration. */
-function latestOfFirst(
-  generation: readonly DeclaredSnapshot[],
-  first: DeclaredSnapshot
-): DeclaredSnapshot {
-  return generation.filter((s) => declaredAt(s) === declaredAt(first)).at(-1) ?? first;
+function latestOfFirst(generation: readonly DeclaredSnapshot[]): DeclaredSnapshot | undefined {
+  let first: DeclaredSnapshot | undefined;
+  for (const snapshot of generation) {
+    if (first === undefined || declaredAt(snapshot) <= declaredAt(first)) first = snapshot;
+  }
+  return first;
 }
 
-/** The snapshot that speaks for a branch at an instant. A name used again, after its branch was
- * deleted or by a copy or a rename onto it, has one generation per time it took the name, told
- * apart by `branch_created_at`: a call belongs to
- * the youngest generation created strictly before it, and within that generation to the
- * declaration in force at the call (see `inForce`). A snapshot with no creation time speaks
- * only when no dated generation was created before the call. */
+/** When the snapshot's generation took the name, `null` when no creation time dates it. */
+function createdAt(snapshot: BranchSnapshot): number | null {
+  return snapshot.branch_created_at === null ? null : Date.parse(snapshot.branch_created_at);
+}
+
+/** A reused name has one generation per creation; a call belongs to the youngest created before. */
 function generationAt(
   snapshots: readonly BranchSnapshot[],
   at: number
 ): DeclaredSnapshot | undefined {
-  let chosenCreated = Number.NEGATIVE_INFINITY;
-  let found = false;
-  for (const snapshot of snapshots) {
-    if (snapshot.branch_created_at === null) continue;
-    const created = Date.parse(snapshot.branch_created_at);
-    if (created < at && created >= chosenCreated) {
-      chosenCreated = created;
-      found = true;
-    }
-  }
-  const generation = snapshots.filter((snapshot) =>
-    found
-      ? snapshot.branch_created_at !== null &&
-        Date.parse(snapshot.branch_created_at) === chosenCreated
-      : snapshot.branch_created_at === null
+  const youngest = Math.max(
+    ...snapshots
+      .map(createdAt)
+      .filter((created): created is number => created !== null && created < at)
   );
+  const chosen = Number.isFinite(youngest) ? youngest : null;
+  const generation = snapshots.filter((snapshot) => createdAt(snapshot) === chosen);
   // Chosen over every snapshot, so one no command wrote still marks its generation apart.
   return inForce(generation.filter(isDeclared), at);
 }
 
-/** A branch binds every call made on it after it was created, not only those after it was
- * declared: declaring late moves earlier work onto the task. */
+/** Declaring late moves earlier work onto the task. */
 function branchVerdict(
   record: AttributableUsage,
   at: number,
@@ -149,9 +131,7 @@ function branchVerdict(
   return verdict(branch.task, branch.ticket);
 }
 
-/** What one billed call belongs to, from what people declared and nothing else: the
- * session's declaration, else the session's carry, else the branch's declaration, else no
- * task. Sub-agent and advisor calls name their parent's session, so they follow it. */
+/** Sub-agent and advisor calls name their parent's session, so they follow it. */
 export function attribute(record: AttributableUsage, facts: AttributionFacts): Attribution {
   const at = Date.parse(record.at);
   return sessionVerdict(record, at, facts) ?? branchVerdict(record, at, facts) ?? NO_BINDING;

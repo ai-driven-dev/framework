@@ -1,5 +1,5 @@
 "use strict";
-// The sections of a challenge.md, read once per file: each `###` section with its items, and the lines outside any item. Headings are the template op's.
+// The sections of a challenge.md, read once per file: each `###` section with its items and strays.
 const HEADING = /^(#{1,6}) (.+?)\s*$/u;
 const AIM = /^Aim:/u;
 const ITEM = /^- /u;
@@ -7,7 +7,7 @@ const NONE = "- None";
 
 const models = new WeakMap();
 
-/** `{ sections, stray }`: each section `{ name, line, items, stray }`, and the lines other than an aim outside any section. */
+/** `{ sections, stray }`: each section `{ name, line, items, stray }`, plus lines outside items. */
 function report(ctx) {
   if (models.has(ctx)) return models.get(ctx);
   const model = { sections: [], stray: [] };

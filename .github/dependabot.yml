@@ -1,5 +1,6 @@
 version: 2
 updates:
+  # A daily cron includes weekends. Dependabot rejects intervals shorter than 24 hours.
   - package-ecosystem: "github-actions"
     directory: "/"
     # Target `next`, not `main`. `main` only takes the weekly promotion PR and
@@ -7,8 +8,8 @@ updates:
     # the weekly release instead of cutting off-cycle releases.
     target-branch: "next"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "cron"
+      cronjob: "17 3 * * *"
     open-pull-requests-limit: 5
     # One PR per run for all action bumps, so multi-action repos like
     # github/codeql-action can never land partially and drift their pins apart.
@@ -26,8 +27,8 @@ updates:
     directory: "/"
     target-branch: "next"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "cron"
+      cronjob: "17 3 * * *"
     open-pull-requests-limit: 5
     # devDependencies batch into one PR instead of one per package — the CLI's
     # Windows job alone runs ~8 min, and an unrelated bump should not pay for it once
@@ -47,8 +48,31 @@ updates:
     directory: "cli"
     target-branch: "next"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "cron"
+      cronjob: "17 3 * * *"
+    open-pull-requests-limit: 5
+    # A major bump, and any typescript bump, gets its own pull request: the architecture
+    # tests drive the compiler API, which can change between minor versions.
+    groups:
+      npm-dev-dependencies:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "typescript"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    labels:
+      - "dependencies"
+
+  - package-ecosystem: "npm"
+    directory: "kanban"
+    target-branch: "next"
+    schedule:
+      interval: "cron"
+      cronjob: "17 3 * * *"
     open-pull-requests-limit: 5
     groups:
       npm-dev-dependencies:
@@ -62,17 +86,12 @@ updates:
       - "dependencies"
 
   - package-ecosystem: "npm"
-    directory: "kanban"
+    directory: ".github/marketplace-clients"
     target-branch: "next"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "cron"
+      cronjob: "17 3 * * *"
     open-pull-requests-limit: 5
-    groups:
-      npm-dev-dependencies:
-        dependency-type: "development"
-        patterns:
-          - "*"
     commit-message:
       prefix: "chore"
       include: "scope"

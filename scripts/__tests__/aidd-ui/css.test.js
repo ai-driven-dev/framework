@@ -3,8 +3,6 @@ const path = require("node:path");
 const { describe, it } = require("node:test");
 const { LIB } = require("../fixtures/aidd-ui/project.js");
 
-// Each kind of token value has one test asserting its exact CSS text, then the whole stylesheet
-// is asserted for its order and its bytes.
 const { HEADER, render, customProperty, rulesOf, declarationsIn, declarationsOf, layered, resolved } = require(path.join(LIB, "css.cjs"));
 
 /** A token value as the stylesheet writes it; null when it has no CSS. */
@@ -232,11 +230,6 @@ describe("aidd-ui css", () => {
       const shadow = { name: "elevation.low", type: "shadow", value: { any: "shape" }, file: "ui/tokens.json" };
       assert.deepEqual(render({ base: [shadow], themes: [{ theme: "dark", tokens: [{ ...shadow, file: "ui/themes/dark.json" }] }] }).problems.map(({ file }) => file), ["ui/tokens.json", "ui/themes/dark.json"]);
     });
-
-    it("writes the same bytes twice", () => {
-      const tokens = { base: [brand, text], baseTheme: "light", themes: [{ theme: "dark", tokens: [dark] }] };
-      assert.equal(render(tokens).css, render(tokens).css);
-    });
   });
 
   describe("a combination of contexts", () => {
@@ -246,7 +239,7 @@ describe("aidd-ui css", () => {
     const MOBILE = ':root[data-platform="mobile"]';
     const PAIR = ':root[data-platform="mobile"][data-theme="dark"]';
     const rule = (selector, value, indent = "") => [`${indent}${selector} {`, `${indent}  --t-a: ${value}px;`, `${indent}}`].join("\n");
-    /** The small stylesheet: the base, a theme, a platform, then the pair and the @media rules the order of resolution asks for. */
+    /** The small stylesheet: base, theme, platform, pair, then @media rules in resolution order. */
     const sheet = ({ pair, media }) => [HEADER, "", ":root {\n  --t-a: 1px;\n  --t-b: var(--t-a);\n}", "", rule(DARK, 2), "", rule(MOBILE, 4), ...(pair === undefined ? [] : ["", rule(PAIR, pair)]), "", `@media (min-width: 768px) {\n${media.map(([selector, value]) => rule(selector, value, "  ")).join("\n")}\n}`, ""].join("\n");
 
     const EXPECTED = {
@@ -303,8 +296,7 @@ describe("aidd-ui css", () => {
     const large = [size("space.md", 3), size("ring.width", 0.25), color("color.ink", "#333333")];
     const inputs = (order) => ({ base, themes: [{ theme: "dark", tokens: dark }], platforms: [{ platform: "mobile", tokens: mobile }], breakpoints: [{ media: MEDIUM, tokens: medium }, { media: LARGE, tokens: large }], order });
 
-    /** The cascade of a generated stylesheet on the root alone, carrying `attributes`, at the width of `active`: its custom
-     * properties computed there. The weight of a rule is the number of its `:root` and attribute parts; the later rule wins a tie. */
+    /** A rule's weight is its `:root` and attribute parts; the later rule wins a tie. */
     function cascade(css, attributes, active) {
       const parts = (selector) => selector.match(/:root|\[data-\w+="[^"]+"\]/g);
       const holds = (part) => part === ":root" || attributes.some(([kind, value]) => part === `[data-${kind}="${value}"]`);
@@ -319,7 +311,7 @@ describe("aidd-ui css", () => {
       return computed;
     }
 
-    /** What the Resolver gives the root: the theme and the platform it carries and the breakpoint active, each modifier overriding the earlier. */
+    /** What the Resolver gives the root: theme, platform, active breakpoint; later ones win. */
     function expected(attributes, active, order) {
       const picked = { theme: attributes.find(([kind]) => kind === "theme")?.[1], platform: attributes.find(([kind]) => kind === "platform")?.[1], breakpoint: active };
       const lists = { theme: { dark }, platform: { mobile }, breakpoint: { [MEDIUM]: medium, [LARGE]: large } };

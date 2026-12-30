@@ -1,23 +1,17 @@
 # 03 - Write
 
-Write the approved hook to each host.
+Write or remove the approved hook on each host.
 
 ## Input
 
-The approved input file and paths.
+The approved request and paths.
 
 ## Process
 
-1. Run the writer per [writer.md](../references/writer.md) with the plan's options, without `--plan`, then delete the input file with its folder in the same command.
-   - Approved `update`: add `--force`.
-   - Non-zero exit: quote the writer's output, then stop.
-2. Report only the paths written with their operations, one per line.
-3. Read [verify](04-verify.md), except on remove.
+1. Run the writer per [writer.md](../references/writer.md), without `--plan`.
+2. Remove: fill [hook-report.md](../assets/hook-report.md) with the paths only, then stop.
+3. Add or update: read [verify](04-verify.md).
 
 ## Output
 
 The paths written.
-
-## Rules
-
-- Leave configs, gateways and script copies to the writer, never edit one by hand.

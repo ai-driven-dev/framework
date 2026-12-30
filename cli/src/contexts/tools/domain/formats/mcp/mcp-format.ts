@@ -1,0 +1,66 @@
+import type { TomlCodec } from "../toml.js";
+
+interface StdioServer {
+  command: string;
+  args?: string[];
+  env?: Record<string, string>;
+  cwd?: string;
+}
+
+interface HttpServer {
+  url: string;
+  bearerTokenEnvVar?: string;
+  http_headers?: Record<string, string>;
+  env_http_headers?: Record<string, string>;
+}
+
+const UNIVERSAL_FIELDS = [
+  "startup_timeout_sec",
+  "tool_timeout_sec",
+  "enabled",
+  "required",
+  "enabled_tools",
+  "disabled_tools",
+] as const;
+
+/** An absent field stays `undefined`; the TOML writer leaves it out. */
+function universalFields(raw: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(UNIVERSAL_FIELDS.map((field) => [field, raw[field]]));
+}
+
+function buildStdioTomlEntry(raw: StdioServer & Record<string, unknown>): Record<string, unknown> {
+  return {
+    command: raw.command,
+    args: raw.args,
+    env: raw.env,
+    cwd: raw.cwd,
+    ...universalFields(raw),
+  };
+}
+
+function buildHttpTomlEntry(raw: HttpServer & Record<string, unknown>): Record<string, unknown> {
+  return {
+    url: raw.url,
+    bearer_token_env_var: raw.bearerTokenEnvVar,
+    http_headers: raw.http_headers,
+    env_http_headers: raw.env_http_headers,
+    ...universalFields(raw),
+  };
+}
+
+function mapServerToToml(raw: Record<string, unknown>): Record<string, unknown> {
+  if ("command" in raw) return buildStdioTomlEntry(raw as StdioServer & Record<string, unknown>);
+  if ("url" in raw) return buildHttpTomlEntry(raw as HttpServer & Record<string, unknown>);
+  return {};
+}
+
+export function mcpJsonToToml(toml: TomlCodec, json: string): string {
+  const parsed = JSON.parse(json) as { mcpServers?: Record<string, Record<string, unknown>> };
+  const servers = parsed.mcpServers ?? {};
+  if (Object.keys(servers).length === 0) return "";
+  const mcp_servers: Record<string, unknown> = {};
+  for (const [name, raw] of Object.entries(servers)) {
+    mcp_servers[name] = mapServerToToml(raw);
+  }
+  return toml.stringify({ mcp_servers });
+}

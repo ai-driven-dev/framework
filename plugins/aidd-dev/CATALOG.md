@@ -18,7 +18,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/06-test`](#skills06-test)
   - [`skills/07-refactor`](#skills07-refactor)
   - [`skills/08-debug`](#skills08-debug)
-  - [`skills/09-for-sure`](#skills09-for-sure)
   - [`skills/10-batch`](#skills10-batch)
 
 ---
@@ -34,12 +33,14 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | File |
 |------|
 | [artifacts.cjs](hooks/artifacts.cjs) |
+| [artifacts.messages.json](hooks/artifacts.messages.json) |
 | [hooks.json](hooks/hooks.json) |
 
 #### `hooks/lib`
 
 | File |
 |------|
+| [hook-state.cjs](hooks/lib/hook-state.cjs) |
 | [host.cjs](hooks/lib/host.cjs) |
 
 ### `skills`
@@ -58,7 +59,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [wireframe-conventions.md](skills/01-plan/references/wireframe-conventions.md) | - |
 | `scripts` | [contract.json](skills/01-plan/scripts/contract.json) | - |
 | `scripts` | [validate-plan.cjs](skills/01-plan/scripts/validate-plan.cjs) | - |
-| `-` | [SKILL.md](skills/01-plan/SKILL.md) | `Turn a request, ticket, or file into a phased implementation plan. Use to plan a feature before building, or to turn a ticket into phases. Not for writing code or reviewing a diff.` |
+| `-` | [SKILL.md](skills/01-plan/SKILL.md) | `Turns a request, ticket or file into a phased implementation plan, when the user wants to plan work before building it.` |
 
 #### `skills/02-implement`
 
@@ -72,7 +73,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [stop.md](skills/02-implement/references/stop.md) | - |
 | `scripts` | [contract.json](skills/02-implement/scripts/contract.json) | - |
 | `scripts` | [validate-implement.cjs](skills/02-implement/scripts/validate-implement.cjs) | - |
-| `-` | [SKILL.md](skills/02-implement/SKILL.md) | `Write an existing plan's code, phase by phase, until every acceptance criterion holds. Use when a plan exists and needs implementing. Do NOT use to write a plan, review a diff.` |
+| `-` | [SKILL.md](skills/02-implement/SKILL.md) | `Writes an existing plan's code phase by phase until every acceptance criterion holds, when the user wants a plan implemented.` |
 
 #### `skills/03-assert`
 
@@ -82,7 +83,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [assert-template.md](skills/03-assert/assets/assert-template.md) | - |
 | `scripts` | [contract.json](skills/03-assert/scripts/contract.json) | - |
 | `scripts` | [validate-assert.cjs](skills/03-assert/scripts/validate-assert.cjs) | - |
-| `-` | [SKILL.md](skills/03-assert/SKILL.md) | `Assert the work against the project's coding assertions into a pass or fail report. Use to verify an implementation. Not for fixing code, reviewing a diff, or writing tests.` |
+| `-` | [SKILL.md](skills/03-assert/SKILL.md) | `Checks work against the project's coding assertions into a pass or fail report, when the user wants an implementation verified.` |
 
 #### `skills/04-audit`
 
@@ -144,18 +145,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [task-template.md](skills/08-debug/assets/task-template.md) | `Task tracking system to ensure all tasks are categorized and addressed` |
 | `references` | [mermaid-conventions.md](skills/08-debug/references/mermaid-conventions.md) | `Rules for generating valid, high-quality Mermaid diagrams. Apply when creating or reviewing any Mermaid diagram (flowchart, state, ER, sequence, gantt).` |
 | `-` | [SKILL.md](skills/08-debug/SKILL.md) | `Reproduce and fix a known bug, or find an unknown root cause by hypothesis validation. Use when the user wants to fix a bug, find why something breaks, or reopen a stuck investigation. Not for building a feature or reviewing a diff.` |
-
-#### `skills/09-for-sure`
-
-| Group | File | Description |
-|-------|------|---|
-| `actions` | [01-init-tracking.md](skills/09-for-sure/actions/01-init-tracking.md) | - |
-| `actions` | [02-auto-accept.md](skills/09-for-sure/actions/02-auto-accept.md) | - |
-| `actions` | [03-autonomous-loop.md](skills/09-for-sure/actions/03-autonomous-loop.md) | - |
-| `assets` | [autonomous-loop-worker-prompt.md](skills/09-for-sure/assets/autonomous-loop-worker-prompt.md) | - |
-| `assets` | [plan-template.md](skills/09-for-sure/assets/plan-template.md) | - |
-| `references` | [autonomous-loop-log-format.md](skills/09-for-sure/references/autonomous-loop-log-format.md) | - |
-| `-` | [SKILL.md](skills/09-for-sure/SKILL.md) | `Run an iterative agent loop that retries until a runnable success condition passes. Use when the user says "for sure", "keep trying until", or wants guaranteed completion against a success command. Not for one-shot tasks or uncheckable goals.` |
 
 #### `skills/10-batch`
 

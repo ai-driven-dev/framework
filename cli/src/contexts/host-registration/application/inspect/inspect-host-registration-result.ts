@@ -1,0 +1,46 @@
+import type { AiToolId } from "../../../../shared/domain/tool.js";
+import type { MarketplaceSourceDriftFound } from "../../domain/source/marketplace-source-drift.js";
+
+export type HostRegistrationFinding =
+  /** The host's plugin registry gave no answer, so nothing about its plugins is known. */
+  | { readonly kind: "registry-unanswerable"; readonly tool: AiToolId; readonly detail: string }
+  /** A plugin the host was asked to load whose marketplace was never recorded. */
+  | { readonly kind: "plugin-unrecorded"; readonly tool: AiToolId; readonly plugin: string }
+  | {
+      readonly kind: "plugin-missing";
+      readonly tool: AiToolId;
+      readonly ref: string;
+      readonly location: string;
+    }
+  | {
+      readonly kind: "plugin-disabled";
+      readonly tool: AiToolId;
+      readonly ref: string;
+      readonly location: string;
+    }
+  /** A plugin the host installed that its own list shows differing from the catalogue's version. */
+  | {
+      readonly kind: "plugin-differs";
+      readonly tool: AiToolId;
+      readonly ref: string;
+    }
+  | {
+      readonly kind: "source-drift";
+      readonly tool: AiToolId;
+      readonly found: MarketplaceSourceDriftFound;
+    }
+  | {
+      readonly kind: "source-conflict";
+      readonly tool: AiToolId;
+      readonly name: string;
+      readonly location: string;
+      readonly registeredSource: string;
+      readonly requestedSource: string;
+      /** Which plugins the registered catalog and the requested one differ by, already worded. */
+      readonly pluginDiff: string;
+    };
+
+export interface InspectHostRegistrationResult {
+  /** Plugin findings first, then marketplace-source findings, each in the order the hosts came. */
+  readonly findings: readonly HostRegistrationFinding[];
+}

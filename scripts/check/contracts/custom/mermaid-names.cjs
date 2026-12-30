@@ -1,6 +1,5 @@
 "use strict";
-// A Mermaid class is never named like a node or a subgraph of its diagram. Anchor: README.md.
-// Such a collision makes the whole diagram fail to parse, and every diagram after it on the page: GitHub shows raw text, with no error in the repository.
+// A class named like a node or subgraph fails the diagram and those after it: raw text, no error.
 const fs = require("node:fs");
 const path = require("node:path");
 const { linkChecker, DEFAULT_IGNORES } = require("./markdown-links.cjs");
@@ -23,7 +22,7 @@ module.exports = (ctx) =>
     .flatMap((file) => {
       const rel = path.relative(ctx.root, file).split(path.sep).join("/");
       return diagrams(fs.readFileSync(file, "utf8")).flatMap(({ body, line }) =>
-        collisions(body).map((name) => ({ file: rel, line, offending: name, fix: `the class "${name}" is also a node or a subgraph, rename the class` })),
+        collisions(body).map((name) => ({ file: rel, line, offending: name, values: { name } })),
       );
     });
 module.exports.collisions = collisions;

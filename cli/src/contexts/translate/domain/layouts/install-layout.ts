@@ -1,0 +1,36 @@
+import type { ReadonlyNoticeList } from "../../../../shared/domain/materialization/plugin-install-notice.js";
+import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
+import type { ReadonlySkipList } from "../../../../shared/domain/plugin/plugin-translation-skip.js";
+import type { ComponentPlan } from "../rules/component-pipeline.js";
+import type { TranslatedAiTool } from "../translate-profile.js";
+import { flatInstallPlan } from "./install-flat.js";
+import { nativeInstallPlan } from "./install-native.js";
+
+export interface InstallPlan {
+  readonly plans: ComponentPlan[];
+  readonly componentPaths: ReadonlyMap<string, string>;
+  readonly flatHookPaths: ReadonlySet<string>;
+  readonly skipped: ReadonlySkipList;
+  readonly notices: ReadonlyNoticeList;
+}
+
+/** A tool that takes no plugin plans nothing. */
+export function installPlan(
+  dist: PluginDistribution,
+  target: { readonly tool: TranslatedAiTool; readonly manifestPaths: readonly string[] }
+): InstallPlan {
+  const none = { componentPaths: new Map<string, string>(), flatHookPaths: new Set<string>() };
+  const { tool, manifestPaths } = target;
+  const plugins = tool.plugins();
+  if (plugins?.kind === "native") {
+    return { ...none, ...nativeInstallPlan(dist, { tool, plugins, manifestPaths }) };
+  }
+  if (plugins?.kind === "flat") {
+    return {
+      ...none,
+      notices: [],
+      ...flatInstallPlan(dist, { tool, plugins }),
+    };
+  }
+  return { ...none, plans: [], skipped: [], notices: [] };
+}

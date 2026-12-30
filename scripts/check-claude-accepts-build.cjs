@@ -1,16 +1,7 @@
 #!/usr/bin/env node
-/**
- * Asks Claude Code itself whether it accepts the marketplace `translate --to claude` builds.
- * The golden snapshots pin what the build contains; only the host can say it loads.
- *
- * `claude plugin validate` exits 0 whether validation passed or failed (measured on 2.1.x),
- * so the verdict is read from its text, never from its exit code.
- *
- * Exit codes:
- *   0  the host accepts the build
- *   1  the host refuses it
- *   2  no verdict — the CLI is not built, the translation failed, or the host said neither
- */
+/** `claude plugin validate` exits 0 pass or fail (measured on 2.1.x): read the verdict's text. */
+
+/** Exit 0 the host accepts the build, 1 it refuses, 2 no verdict (unbuilt, translation failed). */
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");

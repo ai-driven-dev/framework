@@ -1,0 +1,36 @@
+import { FRAMEWORK_MARKETPLACE_NAME } from "../../contract/marketplace.js";
+import type { PluginSourceMatch } from "../../contract/plugin-source-match.js";
+import { pluginSourceMatch } from "../../domain/plugin-source-resolver.js";
+import type { MarketplaceRegistry } from "../../ports/marketplace-registry.js";
+import type { ResolveMarketplace } from "../resolve-marketplace.use-case.js";
+
+export interface ListFrameworkPluginsRequest {
+  readonly projectRoot: string;
+}
+
+/** Reads the user-scope registration alone, not a project's same-named one. */
+export class ListFrameworkPlugins {
+  constructor(
+    private readonly registry: Pick<MarketplaceRegistry, "list">,
+    private readonly resolveMarketplace: Pick<ResolveMarketplace, "execute">,
+    private readonly platform: string
+  ) {}
+
+  async execute(command: ListFrameworkPluginsRequest): Promise<PluginSourceMatch[]> {
+    const marketplace = (await this.registry.list(command.projectRoot)).find(
+      (entry) => entry.name === FRAMEWORK_MARKETPLACE_NAME && entry.scope === "user"
+    );
+    if (marketplace === undefined) {
+      throw new Error(
+        "--global --plugins installs from the shared framework source, and none is registered; drop --no-default-marketplace."
+      );
+    }
+    const { catalog, localPath } = await this.resolveMarketplace.execute({
+      marketplace,
+      projectRoot: command.projectRoot,
+    });
+    return (catalog?.plugins ?? []).map((entry) =>
+      pluginSourceMatch(marketplace, { path: localPath, platform: this.platform }, entry)
+    );
+  }
+}

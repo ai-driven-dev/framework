@@ -13,7 +13,7 @@ const lint = (file) => {
 };
 
 const entry = (hook = {}) => ({
-  hooks: { Stop: [{ hooks: [{ type: "command", command: "node ${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs", timeout: 5, statusMessage: "AIDD Demo: guard", ...hook }] }] },
+  hooks: { Stop: [{ hooks: [{ type: "command", command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs\"", timeout: 5, statusMessage: "AIDD Demo: guard", ...hook }] }] },
 });
 
 let plugin;
@@ -41,8 +41,14 @@ describe("hooks contract", () => {
     assert.match(out, / HOOKS-01 .*asynchronous/u);
   });
 
+  it("flags a plugin root left unquoted, which a path with a space would split", () => {
+    const { code, out } = validate(entry({ command: "node ${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs" }));
+    assert.equal(code, 1);
+    assert.match(out, / HOOKS-01 .*command/u);
+  });
+
   it("flags a handler that does not exist", () => {
-    assert.match(validate(entry({ command: "node ${CLAUDE_PLUGIN_ROOT}/hooks/missing.cjs" })).out, / HOOKS-02 hooks\/missing\.cjs does not exist/u);
+    assert.match(validate(entry({ command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/missing.cjs\"" })).out, / HOOKS-02 hooks\/missing\.cjs does not exist/u);
   });
 
   it("flags a handler Node cannot parse", () => {
@@ -54,6 +60,16 @@ describe("hooks contract", () => {
     const { statusMessage, ...bare } = entry().hooks.Stop[0].hooks[0];
     assert.match(validate({ hooks: { Stop: [{ hooks: [bare] }] } }).out, / HOOKS-01 .*misses statusMessage/u);
     for (const message of ["  ", "", "guard", "AIDD Demo:"]) assert.match(validate(entry({ statusMessage: message })).out, / HOOKS-01 /u, message);
+  });
+
+  it("flags a per-tool event that names no tool, which would start the handler before every call", () => {
+    const group = { hooks: [{ type: "command", command: "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.cjs\"", statusMessage: "AIDD Demo: guard" }] };
+    for (const event of ["PreToolUse", "PostToolUse"]) {
+      const { code, out } = validate({ hooks: { [event]: [group] } });
+      assert.equal(code, 1, event);
+      assert.match(out, /matcher/u);
+      assert.deepEqual(validate({ hooks: { [event]: [{ matcher: "Write|Edit", ...group }] } }), { code: 0, out: "" });
+    }
   });
 
   it("flags a file that is not JSON", () => {

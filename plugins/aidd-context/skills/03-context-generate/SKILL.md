@@ -1,6 +1,6 @@
 ---
 name: 03-context-generate
-description: Routes requests to generate skills, rules, agents, commands, hooks or scheduled task prompts when the type of artifact is unclear.
+description: Routes a request to generate a skill, rule, agent, command, hook or scheduled task when the kind is unnamed, not for listing existing artifacts.
 argument-hint: skill | rule | agent | command | hook | scheduled task
 ---
 

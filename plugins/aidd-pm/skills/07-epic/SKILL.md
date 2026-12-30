@@ -21,9 +21,9 @@ Run the flow above. Read only the next action file.
 
 | Action   | Does                                  |
 | -------- | ------------------------------------- |
-| shape    | frame one outcome-based Epic          |
-| review   | challenge its coherence and readiness |
-| finalize | approve, persist, or transition             |
+| [01-shape.md](actions/01-shape.md) | frame one outcome-based Epic          |
+| [02-review.md](actions/02-review.md) | challenge its coherence and readiness |
+| [03-finalize.md](actions/03-finalize.md) | approve, persist, or transition             |
 
 ## Transversal rules
 

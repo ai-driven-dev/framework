@@ -2,12 +2,13 @@
 "use strict";
 // Usage: node scripts/check/engine/sync.cjs [--check] [--root <dir>]
 // Copies the engine files of this folder into the scripts/lib folder of every skill holding scripts/contract.json.
-// It also generates, for each plugin holding a contract with a `scope`, hooks/artifacts.cjs (from hook.cjs), hooks/lib/contracts/lib/ (the one engine every contract there runs on) and hooks/lib/contracts/<skill>/ (the contract, its custom checks and the files its rules name), and names the files there with no source.
-// It writes hooks/lib/host.cjs (the CLI's Claude adapter, cli/assets/hooks-runtime/host-claude.cjs) into each plugin whose hooks require it, and names one a plugin does not require.
+// It also generates, for each plugin holding a contract with a `scope`, hooks/artifacts.cjs and its messages (from hook.cjs and artifacts.messages.json), hooks/lib/contracts/lib/ (the one engine every contract there runs on) and hooks/lib/contracts/<skill>/ (the contract, its custom checks and the files its rules name), and names the files there with no source.
+// It writes hooks/lib/host.cjs (the CLI's Claude adapter, cli/assets/hooks-runtime/host-claude.cjs) and hooks/lib/hook-state.cjs (hook-state.cjs here) into each plugin whose hooks require them, and names one a plugin does not require.
 // It names a plugin whose hooks.json does not call the generated artifacts.cjs; that one it cannot repair.
 // With --check it writes nothing and names each copy that differs, is missing or has no source; exit 1 when any does.
 const fs = require("node:fs");
 const path = require("node:path");
+const { readOrNull } = require("../read-or-null.cjs");
 
 const ENGINE_FILES = ["engine.cjs", "ops.cjs", "markdown.cjs"];
 const ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -33,7 +34,7 @@ function sync({ root = ROOT, write = false } = {}) {
     for (const name of ENGINE_FILES) {
       const source = fs.readFileSync(path.join(__dirname, name));
       const copy = path.join(skill, "scripts", "lib", name);
-      if (fs.existsSync(copy) && fs.readFileSync(copy).equals(source)) continue;
+      if (readOrNull(copy)?.equals(source)) continue;
       stale.push(path.relative(root, copy).split(path.sep).join("/"));
       if (write) {
         fs.mkdirSync(path.dirname(copy), { recursive: true });
@@ -46,9 +47,11 @@ function sync({ root = ROOT, write = false } = {}) {
 
 const HOOK_SOURCE = path.join(__dirname, "hook.cjs");
 // The CLI builds every tool's adapter from this one; each plugin whose hooks require lib/host.cjs ships the Claude one.
-const HOST_SOURCE = path.join(ROOT, "cli", "assets", "hooks-runtime", "host-claude.cjs");
-const HOST_COPY = path.join("hooks", "lib", "host.cjs");
-const HOST_REQUIRE = /require\(\s*["']\.\/(?:lib\/)?host\.cjs["']\s*\)/u;
+// One copy per plugin of each library its hooks share, its source here or in the CLI: what the generated artifacts.cjs requires, or any hook of the plugin does.
+const SHARED_LIBS = [
+  ["host.cjs", path.join(ROOT, "cli", "assets", "hooks-runtime", "host-claude.cjs")],
+  ["hook-state.cjs", path.join(__dirname, "hook-state.cjs")],
+].map(([name, file]) => ({ copy: path.join("hooks", "lib", name), file, require: new RegExp(`require\\(\\s*["']\\.\\/(?:lib\\/)?${name.replace(".", "\\.")}["']\\s*\\)`, "u") }));
 
 const readJson = (file) => {
   try {
@@ -94,7 +97,7 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     const contract = readJson(path.join(skill, "scripts", "contract.json"));
     if (!Array.isArray(contract?.scope)) continue;
     const plugin = path.resolve(skill, "..", "..");
-    if (!wanted.has(plugin)) wanted.set(plugin, new Map([[path.join("hooks", "artifacts.cjs"), { file: HOOK_SOURCE }], ...ENGINE_FILES.map((name) => [path.join(SHARED, name), { file: path.join(__dirname, name) }])]));
+    if (!wanted.has(plugin)) wanted.set(plugin, new Map([[path.join("hooks", "artifacts.cjs"), { file: HOOK_SOURCE }], [path.join("hooks", "artifacts.messages.json"), { file: path.join(__dirname, "artifacts.messages.json") }], ...ENGINE_FILES.map((name) => [path.join(SHARED, name), { file: path.join(__dirname, name) }])]));
     for (const [copy, source] of contractCopies(skill, contract)) wanted.get(plugin).set(copy, source);
   }
   const plugins = path.join(root, "plugins");
@@ -102,15 +105,17 @@ function syncHooks({ root = ROOT, write = false } = {}) {
     const plugin = path.join(plugins, name);
     const copies = wanted.get(plugin) ?? new Map();
     const scoped = copies.size > 0;
-    if (scoped || requiresHost(plugin)) copies.set(HOST_COPY, { file: HOST_SOURCE });
-    else if (fs.existsSync(path.join(plugin, HOST_COPY))) {
-      found.push({ path: rel(path.join(plugin, HOST_COPY)), kind: "orphan" });
-      if (write) fs.rmSync(path.join(plugin, HOST_COPY));
+    for (const lib of SHARED_LIBS) {
+      if (scoped || requires(plugin, lib.require)) copies.set(lib.copy, { file: lib.file });
+      else if (fs.existsSync(path.join(plugin, lib.copy))) {
+        found.push({ path: rel(path.join(plugin, lib.copy)), kind: "orphan" });
+        if (write) fs.rmSync(path.join(plugin, lib.copy));
+      }
     }
     for (const [copy, { file: source, transform }] of copies) {
       const file = path.join(plugin, copy);
       const content = transform ? Buffer.from(transform(fs.readFileSync(source, "utf8"))) : fs.readFileSync(source);
-      if (fs.existsSync(file) && fs.readFileSync(file).equals(content)) continue;
+      if (readOrNull(file)?.equals(content)) continue;
       found.push({ path: rel(file), kind: "stale" });
       if (write) {
         fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -142,13 +147,15 @@ function unwired(plugin) {
   const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "");
   const config = read(path.join(hooks, "hooks.json"));
   const relayed = fs.existsSync(hooks) && fs.readdirSync(hooks).some((file) => file.endsWith(".cjs") && file !== "artifacts.cjs" && read(path.join(hooks, file)).includes('require("./artifacts.cjs")'));
-  return Object.keys(GOAL_EVENTS).filter((goal) => !config.includes(`hooks/artifacts.cjs ${goal}`) && !(goal === "check" && relayed));
+  // The path is quoted in the command, so in the JSON text its closing quote is `\"`.
+  const calls = (goal) => config.includes(`hooks/artifacts.cjs\\" ${goal}`);
+  return Object.keys(GOAL_EVENTS).filter((goal) => !calls(goal) && !(goal === "check" && relayed));
 }
 
-/** Whether a script of the plugin's hooks, other than the generated contracts, requires the host adapter. */
-function requiresHost(plugin) {
+/** Whether a script of the plugin's hooks, other than the generated contracts, requires a shared library. */
+function requires(plugin, pattern) {
   const generated = path.join(plugin, "hooks", "lib", "contracts");
-  return filesUnder(path.join(plugin, "hooks")).some((file) => /\.c?js$/u.test(file) && !file.startsWith(generated + path.sep) && HOST_REQUIRE.test(fs.readFileSync(file, "utf8")));
+  return filesUnder(path.join(plugin, "hooks")).some((file) => /\.c?js$/u.test(file) && !file.startsWith(generated + path.sep) && pattern.test(fs.readFileSync(file, "utf8")));
 }
 
 /** Removes empty folders below `dir`, and `dir` itself when it ends empty. */

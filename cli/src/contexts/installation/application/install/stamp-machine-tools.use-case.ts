@@ -1,0 +1,21 @@
+import type { AiToolId } from "../../../../shared/domain/tool.js";
+import type { Lock } from "../../../../shared/ports/lock.js";
+import type { ManifestRepository } from "../../ports/manifest-repository.js";
+
+/** A tool it does not hold is left out, and a machine with no manifest has none to stamp. */
+export class StampMachineTools {
+  constructor(
+    private readonly userManifestRepo: ManifestRepository & Lock,
+    private readonly currentVersion: string
+  ) {}
+
+  execute({ toolIds }: { readonly toolIds: readonly AiToolId[] }): Promise<void> {
+    return this.userManifestRepo.withExclusiveAccess(async () => {
+      const manifest = await this.userManifestRepo.load();
+      if (manifest === null) return;
+      if (manifest.restampHeldTools(toolIds, this.currentVersion)) {
+        await this.userManifestRepo.save(manifest);
+      }
+    });
+  }
+}
