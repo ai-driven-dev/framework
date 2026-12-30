@@ -159,9 +159,12 @@ function projectOf(cwd, entries) {
 const existingRoots = (project, entries) => scopeRoots(entries).filter((root) => fs.existsSync(path.join(project, root)));
 
 /** The HEAD reflog entries that wrote a commit in this worktree. A checkout, a reset or a fast-forward writes none. */
-const WROTE_COMMIT = /^(?:commit|cherry-pick|revert|am)\b|^(?:pull|rebase)\b.* \((?:pick|reword|edit|squash|fixup|continue)\): /u;
+const WROTE_COMMIT = /^(?:commit|revert|am|cherry-pick(?!: fast-forward))\b|^(?:pull|rebase)\b.* \((?:pick|reword|edit|squash|fixup|continue)\): /u;
 
-/** The commits below `roots` that were written in this worktree, as its HEAD reflog records them. */
+/**
+ * The commits below `roots` that were written in this worktree, as its HEAD reflog records them.
+ * Limit: a commit made in another worktree, then merged here, is not listed, nor is any with the reflog off.
+ */
 const ownCommits = (git, roots) =>
   (git("log", "--walk-reflogs", "--format=%H %gs", "HEAD", "--", ...roots) ?? "")
     .split("\n")
@@ -188,7 +191,7 @@ function changedPaths(cwd, roots, base) {
   const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ...roots) ?? "";
   const range = base === null ? "" : (git("rev-list", `${base}..HEAD`, "--", ...roots) ?? "");
   const own = range === "" ? [] : ownCommits(git, roots).filter((sha) => range.includes(sha));
-  const committed = own.length === 0 ? "" : (git("log", "--no-walk", "--name-only", "--format=", "-z", "--no-renames", ...own, "--", ...roots) ?? "");
+  const committed = own.length === 0 ? "" : (git("log", "--no-walk", "-c", "--name-only", "--format=", "-z", "--no-renames", ...own, "--", ...roots) ?? "");
   const paths = [
     ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
     ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),

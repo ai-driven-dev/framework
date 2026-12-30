@@ -728,6 +728,14 @@ test.describe("commits the session did not make", () => {
       commitOwn(s, g);
       g("rebase", "--quiet", "origin/next");
     },
+    "a merge that adds its own report": (s, g) => {
+      g("merge", "--quiet", "--no-ff", "--no-commit", "origin/next");
+      commitOwn(s, g);
+    },
+    "a cherry-pick that only moves HEAD": (s, g) => {
+      g("cherry-pick", "--ff", "origin/next");
+      s.put(own, RAW_REVIEW);
+    },
     "a pull that rebases": (s, g) => {
       commitOwn(s, g);
       g("pull", "--quiet", "--rebase", path.join(".git", "other"), "HEAD");
@@ -747,6 +755,20 @@ test.describe("commits the session did not make", () => {
       assert.ok(!judged(found, merged), String(found));
     });
   }
+
+  test("a report it committed on a branch it left is not judged when the target branch brings the same one", () => {
+    const { s, g } = sessionWithGit();
+    mergeElsewhere(s, g);
+    s.put(merged, RAW_REVIEW);
+    g("add", "-A");
+    g("commit", "--quiet", "-m", "draft");
+
+    g("checkout", "--quiet", "--detach", "origin/next");
+    s.shell("git checkout");
+    const found = lines(s.stop());
+
+    assert.ok(!judged(found, merged), String(found));
+  });
 
   test("its own commits stay judged once pushed", () => {
     const { s, g } = sessionWithGit();
