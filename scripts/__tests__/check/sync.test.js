@@ -7,7 +7,7 @@ const { describe, it, beforeEach, afterEach } = require("node:test");
 const { ENGINE_FILES } = require("../../check/engine/sync.cjs");
 
 const SYNC = path.resolve(__dirname, "../../check/engine/sync.cjs");
-const { RUNTIME_FILES } = require("../../../plugins/aidd-context/skills/14-flow-generate/scripts/scaffold-flow.cjs");
+const { RUNTIME_FILES } = require("../../../plugins/aidd-context/skills/15-flow-generate/scripts/scaffold-flow.cjs");
 
 /** The vendored engine copies: sync writes them, --check reads only and names the stale ones. */
 
@@ -51,7 +51,7 @@ describe("contract sync", () => {
   });
 
   describe("flow runtime", () => {
-    const flowRuntime = () => path.join(root, "plugins", "aidd-context", "skills", "14-flow-generate");
+    const flowRuntime = () => path.join(root, "plugins", "aidd-context", "skills", "15-flow-generate");
     const writeRuntime = () => RUNTIME_FILES.forEach((file) => {
       fs.mkdirSync(path.dirname(path.join(flowRuntime(), file)), { recursive: true });
       fs.writeFileSync(path.join(flowRuntime(), file), `// ${file}\n`);

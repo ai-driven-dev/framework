@@ -24,7 +24,8 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/11-explore`](#skills11-explore)
   - [`skills/12-cook`](#skills12-cook)
   - [`skills/13-access-check`](#skills13-access-check)
-  - [`skills/14-flow-generate`](#skills14-flow-generate)
+  - [`skills/14-schedule-generate`](#skills14-schedule-generate)
+  - [`skills/15-flow-generate`](#skills15-flow-generate)
 
 ---
 
@@ -103,7 +104,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | File | Description |
 |------|---|
-| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command, hook or flow to its generator when the kind is unnamed, not for listing existing ones.` |
+| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command, hook, scheduled task or flow when the kind is unnamed, not for listing existing ones.` |
 
 #### `skills/04-skill-generate`
 
@@ -272,25 +273,34 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [access-report.md](skills/13-access-check/assets/access-report.md) | - |
 | `-` | [SKILL.md](skills/13-access-check/SKILL.md) | `Checks read-only each link of the project's ecosystem against this machine's access, when the user wants to verify or diagnose service access.` |
 
-#### `skills/14-flow-generate`
+#### `skills/14-schedule-generate`
 
 | Group | File | Description |
 |-------|------|---|
-| `actions` | [01-define.md](skills/14-flow-generate/actions/01-define.md) | - |
-| `actions` | [02-write.md](skills/14-flow-generate/actions/02-write.md) | - |
-| `actions` | [03-verify.md](skills/14-flow-generate/actions/03-verify.md) | - |
-| `assets` | [brief.md](skills/14-flow-generate/assets/brief.md) | - |
-| `assets` | [contract-template.md](skills/14-flow-generate/assets/contract-template.md) | - |
-| `assets` | [flow-plan.md](skills/14-flow-generate/assets/flow-plan.md) | - |
-| `assets` | [flow-template.md](skills/14-flow-generate/assets/flow-template.md) | `{{description}}` |
-| `assets` | [phase-template.md](skills/14-flow-generate/assets/phase-template.md) | - |
-| `references` | [flow-authoring.md](skills/14-flow-generate/references/flow-authoring.md) | - |
-| `references` | [mermaid-format.md](skills/14-flow-generate/references/mermaid-format.md) | - |
-| `scripts` | [contract.json](skills/14-flow-generate/scripts/contract.json) | - |
-| `scripts` | [flow-state.cjs](skills/14-flow-generate/scripts/flow-state.cjs) | - |
-| `scripts` | [messages.json](skills/14-flow-generate/scripts/messages.json) | - |
-| `scripts` | [scaffold-flow.cjs](skills/14-flow-generate/scripts/scaffold-flow.cjs) | - |
-| `scripts` | [scaffold-messages.json](skills/14-flow-generate/scripts/scaffold-messages.json) | - |
-| `scripts` | [validate-flow.cjs](skills/14-flow-generate/scripts/validate-flow.cjs) | - |
-| `-` | [SKILL.md](skills/14-flow-generate/SKILL.md) | `Creates or revises a flow, a skill chaining skills and agents through phases and user pauses, its runtime refusing a skipped step; not for one skill.` |
+| `actions` | [01-configure.md](skills/14-schedule-generate/actions/01-configure.md) | - |
+| `actions` | [02-test.md](skills/14-schedule-generate/actions/02-test.md) | - |
+| `assets` | [task-prompt.md](skills/14-schedule-generate/assets/task-prompt.md) | - |
+| `-` | [SKILL.md](skills/14-schedule-generate/SKILL.md) | `Configures a scheduled agent task and proves it on one real run, when the user wants to schedule agent work or test an existing scheduled task.` |
+
+#### `skills/15-flow-generate`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-define.md](skills/15-flow-generate/actions/01-define.md) | - |
+| `actions` | [02-write.md](skills/15-flow-generate/actions/02-write.md) | - |
+| `actions` | [03-verify.md](skills/15-flow-generate/actions/03-verify.md) | - |
+| `assets` | [brief.md](skills/15-flow-generate/assets/brief.md) | - |
+| `assets` | [contract-template.md](skills/15-flow-generate/assets/contract-template.md) | - |
+| `assets` | [flow-plan.md](skills/15-flow-generate/assets/flow-plan.md) | - |
+| `assets` | [flow-template.md](skills/15-flow-generate/assets/flow-template.md) | `{{description}}` |
+| `assets` | [phase-template.md](skills/15-flow-generate/assets/phase-template.md) | - |
+| `references` | [flow-authoring.md](skills/15-flow-generate/references/flow-authoring.md) | - |
+| `references` | [mermaid-format.md](skills/15-flow-generate/references/mermaid-format.md) | - |
+| `scripts` | [contract.json](skills/15-flow-generate/scripts/contract.json) | - |
+| `scripts` | [flow-state.cjs](skills/15-flow-generate/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/15-flow-generate/scripts/messages.json) | - |
+| `scripts` | [scaffold-flow.cjs](skills/15-flow-generate/scripts/scaffold-flow.cjs) | - |
+| `scripts` | [scaffold-messages.json](skills/15-flow-generate/scripts/scaffold-messages.json) | - |
+| `scripts` | [validate-flow.cjs](skills/15-flow-generate/scripts/validate-flow.cjs) | - |
+| `-` | [SKILL.md](skills/15-flow-generate/SKILL.md) | `Creates or revises a flow, a skill chaining skills and agents through phases and user pauses, its runtime refusing a skipped step; not for one skill.` |
 

@@ -1,5 +1,5 @@
 ---
-name: 14-flow-generate
+name: 15-flow-generate
 description: Creates or revises a flow, a skill chaining skills and agents through phases and user pauses, its runtime refusing a skipped step; not for one skill.
 argument-hint: outcome | flow
 ---

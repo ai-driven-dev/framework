@@ -1,5 +1,5 @@
 {
-  "flow-invalid": "{file}: {problem}: verify the flow with /aidd-context:14-flow-generate",
+  "flow-invalid": "{file}: {problem}: verify the flow with /aidd-context:15-flow-generate",
   "flow-no-route": "{file}: no route from entry",
   "run-foreign": "this folder holds a run of {flow}: give {own} its own task folder",
   "run-unstarted": "start the run first",

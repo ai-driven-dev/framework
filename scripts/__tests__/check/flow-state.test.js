@@ -5,7 +5,7 @@ const path = require("node:path");
 const { describe, it } = require("node:test");
 const { scratchRoot } = require("./helpers.js");
 
-const GENERATE = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
+const GENERATE = path.resolve(__dirname, "../../../plugins/aidd-context/skills/15-flow-generate");
 const { RUNTIME_FILES } = require(path.join(GENERATE, "scripts/scaffold-flow.cjs"));
 const { fill } = require(path.join(GENERATE, "scripts/custom/flow-graph.cjs"));
 const MESSAGES = JSON.parse(fs.readFileSync(path.join(GENERATE, "scripts/messages.json"), "utf8"));

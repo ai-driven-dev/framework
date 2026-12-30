@@ -2,7 +2,7 @@
 "use strict";
 // Usage: node scripts/check/engine/sync.cjs [--check] [--root <dir>]
 // Copies the engine files of this folder into the scripts/lib folder of every skill holding scripts/contract.json.
-// It copies the flow runtime of plugins/aidd-context/skills/14-flow-generate into every skill that already holds its flow-state.cjs.
+// It copies the flow runtime of plugins/aidd-context/skills/15-flow-generate into every skill that already holds its flow-state.cjs.
 // It also generates, for each plugin holding a contract with a `scope`, hooks/artifacts.cjs and its messages (from hook.cjs and artifacts.messages.json), hooks/lib/contracts/lib/ (the one engine every contract there runs on) and hooks/lib/contracts/<skill>/ (the contract, its custom checks and the files its rules name), and names the files there with no source.
 // It writes hooks/lib/host.cjs (the CLI's Claude adapter, cli/assets/hooks-runtime/host-claude.cjs) and hooks/lib/hook-state.cjs (hook-state.cjs here) into each plugin whose hooks require them, and names one a plugin does not require.
 // It names a plugin whose hooks.json does not call the generated artifacts.cjs; that one it cannot repair.
@@ -53,7 +53,7 @@ function sync({ root = ROOT, write = false } = {}) {
 }
 
 // A skill never reaches outside itself, so each flow, a skill holding the flow runtime's flow-state.cjs, carries a copy of the runtime and of the brief.
-const RUNTIME_SKILL = path.join("plugins", "aidd-context", "skills", "14-flow-generate");
+const RUNTIME_SKILL = path.join("plugins", "aidd-context", "skills", "15-flow-generate");
 const { RUNTIME_FILES } = require(path.join(ROOT, RUNTIME_SKILL, "scripts", "scaffold-flow.cjs"));
 
 /** Flow runtime copies not byte-identical to their source, in every skill that already holds flow-state.cjs; with `write`, rewrites them. */

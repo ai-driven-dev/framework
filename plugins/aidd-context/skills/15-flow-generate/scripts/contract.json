@@ -3,7 +3,7 @@
   "unit": "folder",
   "targets": "plugins/aidd-orchestrator/skills/*/scripts/flow-state.cjs",
   "marker": "scripts/flow-state.cjs",
-  "watch": ["plugins/aidd-context/skills/14-flow-generate/**"],
+  "watch": ["plugins/aidd-context/skills/15-flow-generate/**"],
   "rules": {
     "FLOW-01": {
       "op": "custom",

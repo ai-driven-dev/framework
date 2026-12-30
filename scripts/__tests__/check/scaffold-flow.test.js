@@ -5,9 +5,9 @@ const path = require("node:path");
 const { after, describe, it } = require("node:test");
 const { lint, scratchRoot } = require("./helpers.js");
 
-const CONTRACT = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/contract.json");
+const CONTRACT = path.resolve(__dirname, "../../../plugins/aidd-context/skills/15-flow-generate/scripts/contract.json");
 
-const GENERATE = path.resolve(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate");
+const GENERATE = path.resolve(__dirname, "../../../plugins/aidd-context/skills/15-flow-generate");
 const SCAFFOLD = path.join(GENERATE, "scripts/scaffold-flow.cjs");
 const { RUNTIME_FILES } = require(SCAFFOLD);
 const flowGraph = require(path.join(GENERATE, "scripts/custom/flow-graph.cjs"));

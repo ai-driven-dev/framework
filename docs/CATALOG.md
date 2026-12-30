@@ -34,7 +34,8 @@ Bootstrap, project init, context-artifact generation, diagrams, learning, and ex
 | `11-explore`           | Survey the project across tooling, context, and codebase, then drill into one axis | `01-survey`, `02-drill`                                                                                  |
 | `12-cook`              | Manage and validate technical project or bundled recipes                       | `01-list`, `02-upsert`, `03-research`, `04-apply`, `05-validate`                                         |
 | `13-access-check`      | Check, read-only, each service link in project memory against this machine     | `01-check`                                                                                               |
-| `14-flow-generate`     | Create or revise a flow that orchestrates skills and agents                    | `01-define`, `02-write`, `03-verify`                                                                     |
+| `14-schedule-generate` | Configure a scheduled agent task and prove it on one real run before enabling it | `01-configure`, `02-test` |
+| `15-flow-generate`     | Create or revise a flow that orchestrates skills and agents                    | `01-define`, `02-write`, `03-verify`                                                                     |
 
 <!--extras-aidd-context:start-->
 

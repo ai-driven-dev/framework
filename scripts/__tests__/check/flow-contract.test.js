@@ -4,10 +4,10 @@ const path = require("node:path");
 const { after, describe, it } = require("node:test");
 const { lint, scratchRoot } = require("./helpers.js");
 
-const flowGraph = require(path.join(__dirname, "../../../plugins/aidd-context/skills/14-flow-generate/scripts/custom/flow-graph.cjs"));
+const flowGraph = require(path.join(__dirname, "../../../plugins/aidd-context/skills/15-flow-generate/scripts/custom/flow-graph.cjs"));
 
 const PLUGINS = path.resolve(__dirname, "../../../plugins");
-const GENERATE = path.join(PLUGINS, "aidd-context/skills/14-flow-generate");
+const GENERATE = path.join(PLUGINS, "aidd-context/skills/15-flow-generate");
 const FLOWS = path.join(PLUGINS, "aidd-orchestrator/skills");
 const SHIPPED = ["01-sdlc", "02-backlog", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
 // The flows that end on a draft pull request; the answer review pushes to an existing one, the backlog opens none.
