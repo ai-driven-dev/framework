@@ -11,12 +11,12 @@ Before any other step, start the run with `scripts/flow-state.cjs <task-folder> 
 ```mermaid
 flowchart TD
   entry(["Pull request with review feedback"])
-  collect["actions/01-collect.md"]
-  plan["actions/02-plan.md"]
-  deliver["actions/03-deliver.md"]
-  assert["actions/04-assert.md"]
-  review["actions/05-review.md"]
-  publish["actions/06-publish.md"]
+  collect["read actions/01-collect.md"]
+  plan["read actions/02-plan.md"]
+  deliver["read actions/03-deliver.md"]
+  assert["read actions/04-assert.md"]
+  review["read actions/05-review.md"]
+  publish["read actions/06-publish.md"]
   done(["Every thread answered"])
   stopped(["Run stopped"])
   entry --> collect

@@ -8,11 +8,11 @@ argument-hint: outcome | flow
 
 ```mermaid
 flowchart TD
-  entry([request]) --> define["actions/01-define.md"]
+  entry([request]) --> define["read actions/01-define.md"]
   define <-->|"contract to confirm"| user((user decision))
-  define -->|"contract confirmed"| write["actions/02-write.md"]
+  define -->|"contract confirmed"| write["read actions/02-write.md"]
   define -->|"no orchestration needed"| stopped([stopped])
-  write -->|"files written"| verify["actions/03-verify.md"]
+  write -->|"files written"| verify["read actions/03-verify.md"]
   write -->|"target unavailable"| stopped
   verify -->|"structural finding"| write
   verify -->|"validation passes"| ready([ready for trial])

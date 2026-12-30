@@ -4,7 +4,7 @@
 flowchart TD
   entry(["plan.md and pin.md, or the findings handed back"])
   group["Group the plan phases, or take the findings handed back as one group"]
-  build[["executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit, into run.md"]]
+  build[["executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit auto, into run.md"]]
   delivered(["Refactor committed"])
   stopped(["Refactor blocked"])
   entry --> group

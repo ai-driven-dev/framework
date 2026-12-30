@@ -7,7 +7,7 @@ const KEBAB = new RegExp(`^${NAME}$`, "u");
 const ID = `(${NAME})`;
 const PHASE_PATH = "actions/[0-9]{2}-[a-z0-9-]+\\.md";
 const KINDS = {
-  phase: new RegExp(`^${ID}\\["(${PHASE_PATH})"\\]$`, "u"),
+  phase: new RegExp(`^${ID}\\["read (${PHASE_PATH})"\\]$`, "u"),
   step: new RegExp(`^${ID}\\["([^"]+)"\\]$`, "u"),
   call: new RegExp(`^${ID}\\[\\["([^"]+)"\\]\\]$`, "u"),
   wait: new RegExp(`^${ID}\\(\\("([^"]+)"\\)\\)$`, "u"),

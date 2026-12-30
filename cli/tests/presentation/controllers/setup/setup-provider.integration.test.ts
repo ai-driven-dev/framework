@@ -45,8 +45,12 @@ async function fileExists(path: string): Promise<boolean> {
 const setupArgs = () => ["setup", "--source", "local", "--path", source, "--ide", "opencode"];
 const INSTALL = ["--plugins", PLUGIN, "--yes"];
 
+async function agentFrontmatter(): Promise<Record<string, unknown>> {
+  return parseFrontmatter(await readFile(join(project, AGENT), "utf8")).frontmatter;
+}
+
 async function agentModel(): Promise<unknown> {
-  return parseFrontmatter(await readFile(join(project, AGENT), "utf8")).frontmatter.model;
+  return (await agentFrontmatter()).model;
 }
 
 /** The main session's model, in OpenCode's user config: never a file the project tracks. */
@@ -65,7 +69,10 @@ describe("aidd setup --provider on a project", () => {
 
     const set = await aidd([...setupArgs(), ...INSTALL, "--provider", "mistral"]);
     expect(set.exitCode, set.stderr).toBe(0);
-    expect(await agentModel()).toBe("mistral/mistral-large-4#high");
+    expect(await agentFrontmatter()).toMatchObject({
+      model: "mistral/mistral-large-4",
+      variant: "high",
+    });
     expect(await mainModel()).toBe("mistral/mistral-large-4");
     expect(await readFile(join(project, "opencode.json"), "utf8")).not.toContain('"model"');
     expect(set.stdout).toContain("opencode reviewer: mistral/mistral-large-4 (high)");
@@ -86,17 +93,26 @@ describe("aidd setup --provider on a project", () => {
       "smart=mistral-next",
     ]);
     expect(set.exitCode, set.stderr).toBe(0);
-    expect(await agentModel()).toBe("mistral/mistral-next#high");
+    expect(await agentFrontmatter()).toMatchObject({
+      model: "mistral/mistral-next",
+      variant: "high",
+    });
     expect(set.stdout).toContain("opencode reviewer: mistral/mistral-next (high)");
     expect(set.stderr).toContain("mistral-next is no smart model in the table (mistral-large-4)");
 
     const kept = await aidd([...setupArgs(), ...INSTALL, "--agents-only"]);
     expect(kept.exitCode, kept.stderr).toBe(0);
-    expect(await agentModel()).toBe("mistral/mistral-next#high");
+    expect(await agentFrontmatter()).toMatchObject({
+      model: "mistral/mistral-next",
+      variant: "high",
+    });
 
     const preset = await aidd([...setupArgs(), ...INSTALL, "--provider", "mistral"]);
     expect(preset.exitCode, preset.stderr).toBe(0);
-    expect(await agentModel()).toBe("mistral/mistral-large-4#high");
+    expect(await agentFrontmatter()).toMatchObject({
+      model: "mistral/mistral-large-4",
+      variant: "high",
+    });
   });
 
   it("refuses a tier that is not one of the three, and changes nothing", async () => {

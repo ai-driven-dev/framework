@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["source.md, or the findings handed back"])
-  build[["executor agent makes the change of source.md, or fixes the findings handed back, committing with /aidd-vcs:01-commit"]]
+  build[["executor agent makes the change of source.md, or fixes the findings handed back, committing with /aidd-vcs:01-commit auto"]]
   delivered(["Change committed"])
   stopped(["Build blocked"])
   entry --> build

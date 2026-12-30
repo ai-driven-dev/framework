@@ -8,7 +8,7 @@ argument-hint: work | task folder
 
 ```mermaid
 flowchart LR
-  entry([work or task folder]) --> assert["actions/01-assert.md"]
+  entry([work or task folder]) --> assert["read actions/01-assert.md"]
   assert <-->|"no task folder: keep the report in a file?"| user((user answers))
   assert -->|"report written or shown"| done((done))
   assert -->|"no check found"| stop((stop))

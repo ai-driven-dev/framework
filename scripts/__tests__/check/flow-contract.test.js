@@ -51,7 +51,7 @@ describe("flow contract", () => {
     "a root outcome its phase does not draw": ["SKILL.md", (text) => text.replace("frame -->|ready| plan", "frame -->|go| plan"), "outcome-mismatch"],
     "a success route that skips the done end": ["SKILL.md", (text) => text.replaceAll("done", "finished"), "no-success-end"],
     "a phase no outcome stops": ["SKILL.md", (text) => text.replace("  publish -->|stopped| stopped\n", ""), "stopless-phase"],
-    "a phase file no root phase draws": ["SKILL.md", (text) => text.replace('  publish["actions/06-publish.md"]\n', "").replace(/ {2}publish -->.*\n/gu, "").replace(/-->\|(\w+)\| publish/gu, "-->|$1| done"), "orphan-phase"],
+    "a phase file no root phase draws": ["SKILL.md", (text) => text.replace('  publish["read actions/06-publish.md"]\n', "").replace(/ {2}publish -->.*\n/gu, "").replace(/-->\|(\w+)\| publish/gu, "-->|$1| done"), "orphan-phase"],
     "a phase action that is missing": ["SKILL.md", (text) => text.replace("actions/06-publish.md", "actions/07-publish.md"), "missing-phase"],
     "a step that names a capability": ["actions/01-frame.md", (text) => text.replace('original["Write the ticket', 'original["Run /aidd-pm:04-spec on the ticket'), "step-calls-capability"],
     "a skill call without its slash": ["actions/01-frame.md", (text) => text.replace('[["/aidd-pm:04-spec', '[["aidd-pm:04-spec'), "unaddressed-capability"],
@@ -66,7 +66,7 @@ describe("flow contract", () => {
     "a route back into the entry": ["actions/01-frame.md", (text) => text.replace("  entry --> take\n", "  entry --> take\n  source --> entry\n"), "misplaced-route"],
     "a slot left unfilled": ["actions/01-frame.md", (text) => text.replace("Write the ticket", "Write {{the ticket}}"), "unfilled-slot"],
     "a phase file with prose after its graph": ["actions/01-frame.md", (text) => `${text}\n## Notes\n\nSomething.\n`, "phase-shape"],
-    "a phase file two phases draw": ["SKILL.md", (text) => text.replace('  publish["actions/06-publish.md"]\n', '  publish["actions/06-publish.md"]\n  again["actions/06-publish.md"]\n'), "duplicate-phase"],
+    "a phase file two phases draw": ["SKILL.md", (text) => text.replace('  publish["read actions/06-publish.md"]\n', '  publish["read actions/06-publish.md"]\n  again["read actions/06-publish.md"]\n'), "duplicate-phase"],
     "a graph without its entry": ["SKILL.md", (text) => text.replace('  entry(["Request"])\n', ""), "no-entry"],
     "a step that delegates to an agent": ["actions/01-frame.md", (text) => text.replace('original["Write the ticket', 'original["Ask the reviewer to write the ticket'), "step-delegates"],
     "a report declared on a step some paths skip": ["actions/05-review.md", (text) => text.replace('(("Wait for outcome approval"))', '(("Wait for outcome approval into approval.md"))'), "conditional-report"],
@@ -76,11 +76,11 @@ describe("flow contract", () => {
   Object.assign(graphBreaks, {
     "a bare end label in the root": ["SKILL.md", (text) => text.replace('done(["Draft pull request"])', "done([Draft pull request])"), "unquoted-terminal"],
     "a bare outcome label in a phase": ["actions/01-frame.md", (text) => text.replace('ready(["spec.md ready"])', "ready([spec.md ready])"), "unquoted-terminal"],
-    "phase files not numbered in declaration order": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n  plan["actions/02-plan.md"]\n', '  plan["actions/02-plan.md"]\n  frame["actions/01-frame.md"]\n'), "phase-file-name"],
-    "a phase file not named for its node": ["SKILL.md", (text) => text.replace('publish["actions/06-publish.md"]', 'publish["actions/06-release.md"]'), "phase-file-name"],
+    "phase files not numbered in declaration order": ["SKILL.md", (text) => text.replace('  frame["read actions/01-frame.md"]\n  plan["read actions/02-plan.md"]\n', '  plan["read actions/02-plan.md"]\n  frame["read actions/01-frame.md"]\n'), "phase-file-name"],
+    "a phase file not named for its node": ["SKILL.md", (text) => text.replace('publish["read actions/06-publish.md"]', 'publish["read actions/06-release.md"]'), "phase-file-name"],
     "a bare entry label": ["SKILL.md", (text) => text.replace('entry(["Request"])', "entry([Request])"), "unquoted-terminal"],
-    "an entry declared after a phase": ["SKILL.md", (text) => text.replace('  entry(["Request"])\n  frame["actions/01-frame.md"]\n', '  frame["actions/01-frame.md"]\n  entry(["Request"])\n'), "declaration-order"],
-    "a root edge between declarations": ["SKILL.md", (text) => text.replace('  entry --> frame\n', "").replace('  publish["actions/06-publish.md"]\n', '  publish["actions/06-publish.md"]\n  entry --> frame\n'), "declaration-order"],
+    "an entry declared after a phase": ["SKILL.md", (text) => text.replace('  entry(["Request"])\n  frame["read actions/01-frame.md"]\n', '  frame["read actions/01-frame.md"]\n  entry(["Request"])\n'), "declaration-order"],
+    "a root edge between declarations": ["SKILL.md", (text) => text.replace('  entry --> frame\n', "").replace('  publish["read actions/06-publish.md"]\n', '  publish["read actions/06-publish.md"]\n  entry --> frame\n'), "declaration-order"],
     "a phase heading without its number": ["actions/03-deliver.md", (text) => text.replace("# 03 - ", "# "), "phase-shape"],
     "a phase heading with another number": ["actions/03-deliver.md", (text) => text.replace("# 03 - ", "# 04 - "), "phase-shape"],
     "a parallel group whose branches do not join": ["actions/05-review.md", (text) => text.replace("  review & challenge --> merge\n", "  review --> merge\n  challenge --> verdict\n"), "unjoined-fan-out"],
@@ -88,7 +88,7 @@ describe("flow contract", () => {
     "a parallel group started by a labeled route": ["actions/05-review.md", (text) => text.replace("  merge -->|findings| findings\n", "  merge -->|findings| findings & stopped\n"), "misdrawn-fan-out"],
     "a parallel group joined by a labeled route": ["actions/05-review.md", (text) => text.replace("  challenge -->|unavailable| stopped\n", "").replace("  review -->|unavailable| stopped", "  review & challenge -->|unavailable| stopped"), "misdrawn-fan-out"],
     "a parallel group of phases": ["SKILL.md", (text) => text.replace("  entry --> frame\n", "  entry --> frame & plan\n"), "root-fan-out"],
-    "an end declared before a phase": ["SKILL.md", (text) => text.replace('  frame["actions/01-frame.md"]\n', '  done(["Draft pull request"])\n  frame["actions/01-frame.md"]\n').replace(/\n {2}done\(\["Draft pull request"\]\)\n {2}stopped/u, "\n  stopped"), "declaration-order"],
+    "an end declared before a phase": ["SKILL.md", (text) => text.replace('  frame["read actions/01-frame.md"]\n', '  done(["Draft pull request"])\n  frame["read actions/01-frame.md"]\n').replace(/\n {2}done\(\["Draft pull request"\]\)\n {2}stopped/u, "\n  stopped"), "declaration-order"],
   });
   it("takes every branch of a parallel group as on each path to its join, so each branch's report is required", () => {
     const { flow } = copyOf(path.join(FLOWS, "01-sdlc"));
@@ -163,18 +163,18 @@ describe("flow graph drawing", () => {
 describe("flow graph size", () => {
   /** The cases the size check finds in a flow folder. */
   const sizeCasesOf = (flow) => casesOf(flow, require(path.join(GENERATE, "scripts/custom/graph-size.cjs")));
-  const BUILD = "executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit, into run.md";
-  /** The sdlc with its 19-word build label grown by `extra` words. */
+  const BUILD = "executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit auto, into run.md";
+  /** The sdlc with its 20-word build label grown by `extra` words. */
   const grown = (extra) => {
     const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
     edit("actions/03-deliver.md", (text) => text.replace(BUILD, `${BUILD}${" now".repeat(extra)}`));
     return flow;
   };
 
-  it("accepts a label of 20 words", () => assert.deepEqual(verdict(grown(1)), { status: 0, rules: [] }));
+  it("accepts a label of 20 words", () => assert.deepEqual(verdict(grown(0)), { status: 0, rules: [] }));
 
   it("refuses a label of 21 words as long-label", () => {
-    const flow = grown(2);
+    const flow = grown(1);
 
     assert.deepEqual(sizeCasesOf(flow), ["long-label"]);
     assert.deepEqual(verdict(flow), { status: 1, rules: ["FLOW-07"] });

@@ -4,7 +4,7 @@
 flowchart TD
   entry(["Reports"])
   notes["Note each finding back after its fix, each theoretical limit review kept out and each behavior pin.md flags"]
-  commit[["/aidd-vcs:01-commit the task folder"]]
+  commit[["/aidd-vcs:01-commit auto the task folder"]]
   push["Push the branch"]
   pr[["/aidd-vcs:02-pull-request opens the draft with the notes and each report by path"]]
   opened(["Draft pull request URL"])

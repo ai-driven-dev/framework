@@ -130,7 +130,7 @@ function rootDrawing(text, plan) {
 
 function renderRoot(text, plan) {
   const rules = (plan.rules ?? []).map((rule) => `- ${rule}\n`).join("");
-  const declarations = [...plan.phases.map((phase, index) => `${phase.slug}["${phasePath(index, phase.slug)}"]`), ...plan.ends.map((end) => `${end.id}(["${end.label}"])`)];
+  const declarations = [...plan.phases.map((phase, index) => `${phase.slug}["read ${phasePath(index, phase.slug)}"]`), ...plan.ends.map((end) => `${end.id}(["${end.label}"])`)];
   const routed = text
     .replace("{{phase and terminal declarations}}", () => asLines(declarations))
     .replace("{{edges}}", () => edges(plan));

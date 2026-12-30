@@ -11,12 +11,12 @@ Before any other step, start the run with `scripts/flow-state.cjs <task-folder> 
 ```mermaid
 flowchart TD
   entry(["Backlog session request"])
-  collect["actions/01-collect.md"]
-  triage["actions/02-triage.md"]
-  refine["actions/03-refine.md"]
-  decide["actions/04-decide.md"]
-  apply["actions/05-apply.md"]
-  verify["actions/06-verify.md"]
+  collect["read actions/01-collect.md"]
+  triage["read actions/02-triage.md"]
+  refine["read actions/03-refine.md"]
+  decide["read actions/04-decide.md"]
+  apply["read actions/05-apply.md"]
+  verify["read actions/06-verify.md"]
   done(["Backlog updated"])
   proposed(["Changes proposed"])
   open(["Backlog updated, findings open"])

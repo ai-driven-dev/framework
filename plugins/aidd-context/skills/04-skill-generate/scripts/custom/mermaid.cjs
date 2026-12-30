@@ -1,6 +1,8 @@
 "use strict";
 // Mermaid flowchart reading for the router checks. Not a check itself.
 const BOX = /([\w-]+)\["([^"]*)"\]/gu;
+/** The label of an action box: `read` tells the model to open the file, and an older label may lack it. */
+const ACTION_LABEL = /^(read )?(actions\/[^"]+\.md)$/u;
 const ARROWS = ["-->", "-.->", "==>"];
 
 const flowOf = (text) => /```mermaid\n([\s\S]*?)```/u.exec(text)?.[1];
@@ -42,6 +44,6 @@ function edges(flow) {
   return out;
 }
 
-const actionBoxes = (flow) => new Map([...flow.matchAll(BOX)].filter(([, , label]) => /^actions\/[^"]+\.md$/u.test(label)).map(([, id, label]) => [id, label]));
+const actionBoxes = (flow) => new Map([...flow.matchAll(BOX)].map(([, id, label]) => [id, ACTION_LABEL.exec(label)?.[2]]).filter(([, action]) => action));
 
-module.exports = { flowOf, lineOf, splitArrows, nodeIds, edges, actionBoxes, BOX };
+module.exports = { flowOf, lineOf, splitArrows, nodeIds, edges, actionBoxes, BOX, ACTION_LABEL };

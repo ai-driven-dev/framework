@@ -11,11 +11,11 @@ Before any other step, start the run with `scripts/flow-state.cjs <task-folder> 
 ```mermaid
 flowchart TD
   entry(["Change request"])
-  frame["actions/01-frame.md"]
-  deliver["actions/02-deliver.md"]
-  assert["actions/03-assert.md"]
-  review["actions/04-review.md"]
-  publish["actions/05-publish.md"]
+  frame["read actions/01-frame.md"]
+  deliver["read actions/02-deliver.md"]
+  assert["read actions/03-assert.md"]
+  review["read actions/04-review.md"]
+  publish["read actions/05-publish.md"]
   done(["Draft pull request"])
   stopped(["Run stopped"])
   entry --> frame

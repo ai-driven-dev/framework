@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["scope.md"])
-  pin[["executor agent runs /aidd-dev:06-test characterize on the scope of scope.md, committing with /aidd-vcs:01-commit, into pin.md"]]
+  pin[["executor agent runs /aidd-dev:06-test characterize on the scope of scope.md, committing with /aidd-vcs:01-commit auto, into pin.md"]]
   pinned(["pin.md ready"])
   stopped(["Scope uncoverable"])
   entry --> pin
