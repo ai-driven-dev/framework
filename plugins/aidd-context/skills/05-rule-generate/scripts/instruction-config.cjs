@@ -48,10 +48,20 @@ function appendConfigEntry(text, container, entry) {
   return text.slice(0, from) + separator + tail + space + entry + (trailing ? "," : "") + text.slice(close);
 }
 
+// A former glob in a config gives its place to the current one, at the same offsets.
+function replacedEntry(text, former, glob) {
+  const item = instructionsOf(parseConfig(text))?.children?.find((node) => node.value === former);
+  return item ? text.slice(0, item.offset) + quote(glob) + text.slice(item.offset + item.length) : null;
+}
+
 // The config is never a conflict and never cleaned up: a glob matching no rule is harmless.
 function planConfig(plan, project, config, selection, selected) {
   const { glob } = config;
   const found = config.files.map((file) => ({ file, text: project.readRaw(file) })).filter(({ text }) => text !== null);
+  for (const candidate of config.formerGlob ? found : []) {
+    const replaced = replacedEntry(candidate.text, config.formerGlob, glob);
+    if (replaced) return planChange(plan, candidate.file, candidate.text, replaced);
+  }
   const chosen = selected && found.find(({ file }) => file === selected);
   if (selected && !chosen) refuse(`${selection} must name an existing config: ${config.files.join(", ")}.`);
   const existing = found.find((candidate) => hasGlob(candidate, glob));

@@ -48,6 +48,12 @@ export const AGENT_MODELS: AgentModels = {
       standard: { model: "mistral-large-4", effort: "medium" },
       light: { model: "mistral-small-latest", effort: "high" },
     },
+    /** OpenCode's own name for Claude reached through Claude Code's login, no API key. */
+    "claude-agent": {
+      smart: { model: "opus", effort: "high" },
+      standard: { model: "sonnet", effort: "medium" },
+      light: { model: "haiku", effort: "medium" },
+    },
   },
 };
 

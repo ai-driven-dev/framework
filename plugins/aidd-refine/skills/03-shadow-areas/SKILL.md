@@ -8,12 +8,12 @@ argument-hint: file
 
 ```mermaid
 flowchart LR
-  source([file]) --> scan["actions/01-scan.md"]
+  source([file]) --> scan["read actions/01-scan.md"]
   scan -->|"no file, outside the workspace, empty, or a shadow report"| rejected((rejected))
-  scan --> report["actions/02-report.md"]
+  scan --> report["read actions/02-report.md"]
   report -->|"validator fails"| report
   report --> done([report next to the source])
-  done -->|"user answers"| answer["actions/03-answer.md"]
+  done -->|"user answers"| answer["read actions/03-answer.md"]
   answer -->|"diff approved"| scan
   answer -->|"declined"| done
 ```

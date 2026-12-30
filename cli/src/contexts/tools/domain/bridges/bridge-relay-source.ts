@@ -95,8 +95,7 @@ async function addToolAnswers(call, output, own, show) {
 }`;
 
 /** A prompt a bridge sent itself carries a mark and is read by no script. */
-export function userPromptSource(plugin: string): string {
-  return `/** Pure: the user's message -> every UserPromptSubmit hook's call, none for a prompt a bridge
+export const USER_PROMPT_SOURCE = `/** Pure: the user's message -> every UserPromptSubmit hook's call, none for a prompt a bridge
  * sent. The text is the user's own: a part another hook added is not. */
 function userPromptCallsFor(input, output, directory) {
   const parts = output.parts;
@@ -125,7 +124,7 @@ async function addPromptContext(input, output, directory) {
     const { text } = await answerOf(call.script, call.args, call.payload, directory);
     if (!text) continue;
     output.parts.push({
-      id: output.parts[0].id + "-" + ${JSON.stringify(plugin)} + "-" + index,
+      id: output.parts[0].id + "-" + plugin + "-" + index,
       messageID: output.message.id,
       sessionID: input.sessionID,
       type: "text",
@@ -134,9 +133,8 @@ async function addPromptContext(input, output, directory) {
     });
   }
 }`;
-}
 
-/** `sessions` is module-level, as the host re-creates the plugin: SessionStart runs once each. */
+/** `sessions` lives as long as the plugin's module, as the host re-creates the plugin: SessionStart runs once each. */
 /** Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. */
 export const SESSION_START_SOURCE = `const sessions = new Map();
 const childSessions = new Set();

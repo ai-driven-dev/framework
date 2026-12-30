@@ -8,13 +8,13 @@ argument-hint: base | title | auto
 
 ```mermaid
 flowchart LR
-  new([new request]) --> collect["actions/01-collect.md"]
-  existing([existing request]) -->|"change to reflect"| collect
-  existing -->|"targeted edit"| update["actions/04-update.md"]
-  collect --> draft["actions/02-draft.md"]
+  entry([request]) -->|"new request"| collect["read actions/01-collect.md"]
+  entry -->|"change to reflect in an existing request"| collect
+  entry -->|"targeted edit of an existing request"| update["read actions/04-update.md"]
+  collect --> draft["read actions/02-draft.md"]
   draft <-->|"title and body to approve, unless auto"| user((user answers))
   draft -->|"declined"| stopped((stopped))
-  draft -->|"new request"| create["actions/03-create.md"]
+  draft -->|"new request"| create["read actions/03-create.md"]
   draft -->|"existing request"| update
   create -->|"check fails"| create
   update -->|"check fails"| update

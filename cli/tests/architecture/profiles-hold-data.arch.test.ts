@@ -5,7 +5,7 @@ import {
   isFunctionExpression,
   isMethodDeclaration,
   type Node,
-} from "typescript/unstable/ast";
+} from "typescript/ast";
 import { describe, expect, it } from "vitest";
 import { src } from "./kind-rule-fixtures.js";
 import { readEach } from "./kind-rule-support.js";

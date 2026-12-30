@@ -2,7 +2,14 @@ import kiloJson from "../../../assets/configs/kilo/kilo.json" with { type: "json
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
 import { buildKiloFlatContract } from "../../contexts/tools/domain/behaviours/kilo/kilo-build.model.js";
-import { declareBridgeHooks } from "../../contexts/tools/domain/bridges/event-bridge.js";
+import {
+  KILO_BRIDGE_NATIVES,
+  kiloBridge,
+} from "../../contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
+import {
+  BRIDGE_RUNTIME_FILE,
+  declareBridgeHooks,
+} from "../../contexts/tools/domain/bridges/event-bridge.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
   aiddCommandsUnder,
@@ -57,15 +64,23 @@ const AGENT_FRONTMATTER = agentFrontmatterOf({
 const TOOL_SUFFIX = ".kilo.md";
 
 const KILO_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(KILO_DIRECTORY, {
-  skills: "nested",
+  skills: "single-level",
   rules: "top-level-no-frontmatter",
   agent: { ext: ".md" },
 });
 
+const BRIDGE_RUNTIME = {
+  asset: BRIDGE_RUNTIME_FILE,
+  path: `${KILO_DIRECTORY}hooks/${BRIDGE_RUNTIME_FILE}`,
+} as const;
+
 const hooks = declareBridgeHooks(
   { toolId: "kilo", directory: KILO_DIRECTORY, adapter },
-  ["session.created", "tool.execute.after", "session.idle", "tool.execute.before", "chat.message"],
-  { loaderEntry: { dir: `${KILO_DIRECTORY}plugin/`, baseName: "kilo-plugin.js" } }
+  KILO_BRIDGE_NATIVES,
+  {
+    loaderEntry: { dir: `${KILO_DIRECTORY}plugin/`, baseName: "kilo-plugin.js" },
+    bridgeRuntimes: [BRIDGE_RUNTIME],
+  }
 );
 const hooksDelivery = flatHooksSupport(hooks);
 
@@ -93,6 +108,12 @@ export const kilo = defineAiTool(
         content: kiloJson,
         destination: KILO_PROJECT_CONFIG_JSONC,
         delivery: "section",
+      },
+      {
+        name: BRIDGE_RUNTIME.asset,
+        content: kiloBridge.runtime(),
+        destination: BRIDGE_RUNTIME.path,
+        delivery: "runtime",
       },
     ],
     hooks,
@@ -129,7 +150,7 @@ export const kilo = defineAiTool(
         namespacePrefix: "aidd-",
         globalFiles: {
           dir: "{home}/.config/kilo",
-          map: flatGlobalFilePath(KILO_DIRECTORY),
+          map: flatGlobalFilePath(KILO_FLAT_LAYOUT),
         },
       }),
       models: new ModelsSection({

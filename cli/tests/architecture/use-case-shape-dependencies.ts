@@ -1,11 +1,7 @@
 /** Limit: a field typed by a port, model or contract type counts once, never by its fields. */
 /** An object with a method is a collaborator wherever declared. */
-import {
-  isObjectBindingPattern,
-  type Node,
-  type ParameterDeclaration,
-} from "typescript/unstable/ast";
-import { type Checker, SignatureKind, SymbolFlags, type Type } from "typescript/unstable/sync";
+import { isObjectBindingPattern, type Node, type ParameterDeclaration } from "typescript/ast";
+import { type Checker, SignatureKind, SymbolFlags, type Type } from "typescript/sync";
 
 /** Where the reader finds a type's checker and tells where a file sits from its path. */
 export interface DependencyReader {
