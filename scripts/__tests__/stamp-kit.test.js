@@ -6,6 +6,9 @@ const path = require("node:path");
 const test = require("node:test");
 const yaml = require("js-yaml");
 
+// The merge is a POSIX shell script that runs in a Linux sandbox, with jq.
+const posixOnly = { skip: process.platform === "win32" && "a POSIX shell script" };
+
 const root = path.resolve(__dirname, "../..");
 const stampPath = path.join(root, "scripts/stamp-kit.js");
 const targetsPath = path.join(root, "kits/aidd-sbx/targets.yaml");
@@ -82,7 +85,7 @@ test("an unknown target is refused", () => {
   assert.throws(() => execFileSync("node", [stampPath, "nope", "1.2.3", "4.5.6", os.tmpdir()], { stdio: "pipe" }));
 });
 
-test("the managed-settings merge adds the marketplace and plugins, keeping unrelated keys", () => {
+test("the managed-settings merge adds the marketplace and plugins, keeping unrelated keys", posixOnly, () => {
   const mergeCommand = claudeMergeCommand();
 
   withTempDir((dir) => {
@@ -112,7 +115,7 @@ test("the managed-settings merge adds the marketplace and plugins, keeping unrel
   });
 });
 
-test("the managed-settings merge creates a missing managed file first", () => {
+test("the managed-settings merge creates a missing managed file first", posixOnly, () => {
   const mergeCommand = claudeMergeCommand();
 
   withTempDir((dir) => {
@@ -127,7 +130,7 @@ test("the managed-settings merge creates a missing managed file first", () => {
   });
 });
 
-test("the managed-settings merge is a no-op when the user settings file is absent", () => {
+test("the managed-settings merge is a no-op when the user settings file is absent", posixOnly, () => {
   const mergeCommand = claudeMergeCommand();
 
   withTempDir((dir) => {
