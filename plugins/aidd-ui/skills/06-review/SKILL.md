@@ -7,10 +7,10 @@ argument-hint: request
 
 ```mermaid
 flowchart LR
-  prepare["actions/01-prepare.md"] --> propose["actions/02-propose.md"]
-  propose --> choose["actions/03-choose.md"]
-  choose --> write["actions/04-write.md"]
-  write --> conclude["actions/05-conclude.md"]
+  prepare["read actions/01-prepare.md"] --> propose["read actions/02-propose.md"]
+  propose --> choose["read actions/03-choose.md"]
+  choose --> write["read actions/04-write.md"]
+  write --> conclude["read actions/05-conclude.md"]
   prepare -->|"a decision blocks"| user((user answers))
   propose -->|"give the pages, wait"| user
   choose -->|"a state has no verdict"| user

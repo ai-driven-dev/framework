@@ -7,11 +7,11 @@ argument-hint: request | ticket | file
 
 ```mermaid
 flowchart LR
-  entry([request, ticket or file]) --> capture["actions/01-capture.md"]
-  capture --> explore["actions/02-explore.md"]
+  entry([request, ticket or file]) --> capture["read actions/01-capture.md"]
+  capture --> explore["read actions/02-explore.md"]
   explore -->|"the code opens a question"| explore
   explore <-->|"a decision blocks"| user((user answers))
-  explore -->|"nothing blocks"| conclude["actions/03-conclude.md"]
+  explore -->|"nothing blocks"| conclude["read actions/03-conclude.md"]
   conclude -->|"correct: revise, ask again"| conclude
   conclude -->|"explore more"| explore
   conclude -->|"approve"| done((done))

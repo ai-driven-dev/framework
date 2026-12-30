@@ -7,8 +7,8 @@ argument-hint: request
 
 ```mermaid
 flowchart LR
-  prepare["actions/01-prepare.md"] --> write["actions/02-write.md"]
-  write --> conclude["actions/03-conclude.md"]
+  prepare["read actions/01-prepare.md"] --> write["read actions/02-write.md"]
+  write --> conclude["read actions/03-conclude.md"]
   prepare -->|"a decision blocks"| user((user answers))
   write -->|"a decision blocks"| user
   user --> prepare

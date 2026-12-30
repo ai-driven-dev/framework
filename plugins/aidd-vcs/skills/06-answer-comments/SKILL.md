@@ -8,7 +8,7 @@ argument-hint: PR/MR URL | number
 
 ```mermaid
 flowchart LR
-  request([pull or merge request]) --> answer["actions/01-answer-comments.md"]
+  request([pull or merge request]) --> answer["read actions/01-answer-comments.md"]
   answer -->|"invalid input"| stopped((stopped))
   answer <-->|"summary to select or adopt"| user((user answers))
   answer -->|"unclassified history"| withheld((summary withheld))
