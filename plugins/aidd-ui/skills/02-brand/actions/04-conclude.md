@@ -4,7 +4,7 @@ Leave a brand that validates, and tell the user what follows.
 
 ## Input
 
-The engine and the brand kept.
+The engine and the brand written.
 
 ## Process
 

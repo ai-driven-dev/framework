@@ -1,6 +1,6 @@
 ---
 name: 02-brand
-description: Writes or evolves a project's brand and style guide by comparing directions when the user wants its identity, users and tone, not tokens or screens.
+description: Writes or evolves a project's brand and style guide when the user wants its identity, users and tone, not tokens or screens.
 argument-hint: request
 ---
 # Brand
@@ -9,6 +9,7 @@ argument-hint: request
 flowchart LR
   prepare["actions/01-prepare.md"] --> propose["actions/02-propose.md"]
   propose --> choose["actions/03-choose.md"]
+  propose -->|"drawn from the project"| conclude
   choose --> conclude["actions/04-conclude.md"]
   prepare -->|"a decision blocks"| user((user answers))
   propose -->|"a decision blocks"| user

@@ -101,7 +101,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [cases.md](skills/02-brand/references/cases.md) | - |
 | `references` | [engine.md](skills/02-brand/references/engine.md) | - |
 | `references` | [variants.md](skills/02-brand/references/variants.md) | - |
-| `-` | [SKILL.md](skills/02-brand/SKILL.md) | `Writes or evolves a project's brand and style guide by comparing directions when the user wants its identity, users and tone, not tokens or screens.` |
+| `-` | [SKILL.md](skills/02-brand/SKILL.md) | `Writes or evolves a project's brand and style guide when the user wants its identity, users and tone, not tokens or screens.` |
 
 #### `skills/03-foundations`
 
