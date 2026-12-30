@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Vitest picks the specs importing a change; plugin specs reach theirs by path, so text is read.
 
-// A spec naming nothing recognisable always runs: silence is not evidence.
+// Only the specs naming a changed file, or the skill holding it, run here: CI runs the whole suite.
 // `--specs-only` runs only the specs, and runs all of them when nothing changed since HEAD: that is
 // CI's whole-tree check. It takes no file list: lefthook splits `{staged_files}` into chunks under
 // --all-files, and each chunk would replay the whole suite.
@@ -39,36 +39,46 @@ if (changed.length === 0 && !SPECS_ONLY) {
   process.exit(0);
 }
 
-/** Down to two segments: one segment is a whole tree, which would name every spec. */
-function ancestorsOf(file) {
-  const parts = file.split("/");
-  if (parts.length === 1) return [file];
-  return parts.map((_, index) => parts.slice(0, index + 1).join("/")).slice(1);
-}
-
 function allSpecs() {
   return readdirSync(join(ROOT, PLUGIN_SUITE_DIR), { recursive: true })
     .filter((n) => n.endsWith(".test.js"))
     .map((n) => n.split(sep).join("/"));
 }
 
+/** What a spec writes in its text when it covers `file`. */
+function namesOf(file) {
+  const parts = file.split("/");
+  // A bare root document name is mostly a fixture a spec writes itself.
+  if (parts.length === 1) return file.endsWith(".md") ? [] : [file];
+  // A changed spec covers itself only: its folder is named by nearly every other spec.
+  if (file.startsWith(`${PLUGIN_SUITE_DIR}/`) && file.endsWith(".test.js")) return [];
+  if (parts[0] === "plugins") {
+    // A skill, or a plugin's hooks or agents, is what a spec reaches into.
+    return [file, parts.slice(0, parts[2] === "skills" ? 4 : 3).join("/")];
+  }
+  const folder = parts.slice(0, -1).join("/");
+  const names = [file];
+  if (parts.length > 2 && folder !== PLUGIN_SUITE_DIR) names.push(folder);
+  // A spec reaches a script beside it by a relative path.
+  if (parts[0] === "scripts") names.push(`/${parts.at(-1)}`);
+  return names;
+}
+
 /** A spec is its own dependency, so editing one runs it. */
 function pluginSpecsReaching(files) {
-  const specs = allSpecs();
-  return specs.filter((spec) => {
+  const names = files.flatMap(namesOf);
+  return allSpecs().filter((spec) => {
     const path = `${PLUGIN_SUITE_DIR}/${spec}`;
     if (files.includes(path)) return true;
     const text = readFileSync(join(ROOT, path), "utf8");
-    // An ancestor counts as naming the file: the exact path would miss a spec walking a folder.
-    if (files.some((file) => ancestorsOf(file).some((part) => text.includes(part)))) return true;
-    return !/(plugins|scripts)\//u.test(text);
+    return names.some((name) => text.includes(name));
   });
 }
 
 const cliFiles = changed
   .filter((file) => file.startsWith("cli/") && /\.(ts|js|json)$/u.test(file))
   .map((file) => file.slice("cli/".length));
-// Every changed file counts: a spec also reads workflows, lefthook.yml and the CLI's sources.
+// Every changed file is looked up: a spec also reads workflows, lefthook.yml and the CLI's sources.
 const pluginSpecs = changed.length === 0 ? allSpecs() : pluginSpecsReaching(changed);
 
 const ranVitest = !SPECS_ONLY && cliFiles.length > 0;
