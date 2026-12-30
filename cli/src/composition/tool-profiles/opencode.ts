@@ -167,7 +167,7 @@ export const opencode = defineAiTool(
       layout: FLAT_PLACEMENT,
       // OpenCode loads opencode.json, then opencode.jsonc over it: the model goes in the .jsonc.
       models: new ModelsSection({
-        providers: ["openai", "anthropic", "mistral"],
+        providers: ["openai", "anthropic", "mistral", "claude-agent"],
         providerPrefix: true,
         main: { settingsFile: "opencode.jsonc", schema: "https://opencode.ai/config.json" },
       }),
