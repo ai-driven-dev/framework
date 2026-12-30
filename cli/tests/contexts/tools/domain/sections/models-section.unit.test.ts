@@ -4,7 +4,7 @@ import { ModelsSection } from "../../../../../src/contexts/tools/domain/sections
 import type { ToolBuildContract } from "../../../../../src/shared/domain/materialization/build-contract.js";
 import type { AiToolId } from "../../../../../src/shared/domain/tool.js";
 import { builtAgent } from "../../../../shared/testing/built-agent.builder.js";
-import { registeredAiProfile } from "../../../../shared/testing/catalog-of.builder.js";
+import { catalogOf, registeredAiProfile } from "../../../../shared/testing/catalog-of.builder.js";
 import { TOOL } from "../../../../shared/testing/registered-tools.builder.js";
 
 /** The tool's flat build, its agents on the provider's models. */
@@ -49,11 +49,42 @@ developer_instructions = "Review.\\n"
   it("gives the reviewer the smart model, prefixed by the provider where the host wants it", () => {
     expect(write(withAgentModels(TOOL.opencode, "mistral"), "reviewer.md")).toBe(`---
 description: 'Reviews the work'
-model: 'mistral/mistral-large-4#high'
+model: 'mistral/mistral-large-4'
+variant: 'high'
 mode: 'subagent'
 ---
 Review.
 `);
+  });
+
+  it("runs OpenCode agents on a Claude subscription through its claude-agent provider", () => {
+    const contract = withAgentModels(TOOL.opencode, "claude-agent");
+    expect(write(contract, "explorer.md")).toContain(
+      "model: 'claude-agent/haiku'\nvariant: 'medium'"
+    );
+    expect(write(contract, "reviewer.md")).toContain("model: 'claude-agent/opus'\nvariant: 'high'");
+    expect(
+      registeredAiProfile(TOOL.opencode).agentModels()?.mainModel("claude-agent")
+    ).toStrictEqual({ model: "claude-agent/sonnet" });
+  });
+
+  it("keeps OpenCode's anthropic models on the API key provider", () => {
+    expect(write(withAgentModels(TOOL.opencode, "anthropic"), "explorer.md")).toContain(
+      "model: 'anthropic/claude-haiku-5-5'\nvariant: 'medium'"
+    );
+  });
+
+  it("offers claude-agent on OpenCode alone, after the providers it already had", () => {
+    const offering = catalogOf()
+      .idsInCanonicalOrder("ai")
+      .filter((id) => registeredAiProfile(id).agentModels()?.providers().includes("claude-agent"));
+    expect(offering).toStrictEqual([TOOL.opencode]);
+    expect(registeredAiProfile(TOOL.opencode).agentModels()?.providers()).toStrictEqual([
+      "openai",
+      "anthropic",
+      "mistral",
+      "claude-agent",
+    ]);
   });
 
   it("gives a Cursor agent the model of its role", () => {

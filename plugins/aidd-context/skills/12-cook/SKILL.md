@@ -8,12 +8,12 @@ argument-hint: recipe
 
 ```mermaid
 flowchart LR
-    unnamed([unnamed recipe]) --> list
-    named-new([new recipe]) --> research
-    named-update([update recipe]) --> research
-    named-research([research topic]) --> research
-    named-apply([apply recipe]) --> apply
-    named-validate([validate recipe or all]) --> validate
+    entry([request]) -->|unnamed recipe| list
+    entry -->|new recipe| research
+    entry -->|update recipe| research
+    entry -->|research topic| research
+    entry -->|apply recipe| apply
+    entry -->|validate recipe or all| validate
     list -->|list only| listed([listed])
     list -->|create, update, or reselect for research| research
     list -->|select or reselect to apply| apply

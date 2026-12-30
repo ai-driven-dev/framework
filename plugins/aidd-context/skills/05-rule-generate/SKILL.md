@@ -8,17 +8,17 @@ argument-hint: add | update | remove | publish
 
 ```mermaid
 flowchart LR
-  entry([request]) --> frame["actions/01-frame.md"]
+  entry([request]) --> frame["read actions/01-frame.md"]
   frame <-->|"operation, hosts and topic to confirm"| user((user answers))
   frame -->|"no supported host, index declined"| unsupported((unsupported))
-  frame -->|"add or update"| draft["actions/02-draft.md"]
-  frame -->|"remove or publish"| plan["actions/03-plan.md"]
+  frame -->|"add or update"| draft["read actions/02-draft.md"]
+  frame -->|"remove or publish"| plan["read actions/03-plan.md"]
   draft --> plan
   plan <-->|"plan to approve"| user
   plan -->|"revision or writer refusal"| draft
   plan -->|"cancelled"| cancelled((cancelled))
   plan -->|"writer refusal on remove or publish"| stopped((stopped))
-  plan --> write["actions/04-write.md"]
+  plan --> write["read actions/04-write.md"]
   write --> done((written))
   write -->|"rename or host drop: add"| draft
   write -->|"writer error"| stopped

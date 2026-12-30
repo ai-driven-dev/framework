@@ -67,8 +67,9 @@ const HOSTS = {
   },
   opencode: {
     path: (name) => `.opencode/agents/${name}.md`,
-    fields: (a) => ({ description: a.description, model: withEffort("#")(a), mode: "subagent" }),
+    fields: (a) => ({ description: a.description, model: a.model, variant: a.effort, mode: "subagent" }),
     uses: ["model", "effort"],
+    // OpenCode 2 ignores a variant with no model beside it.
     effortNeedsModel: true,
   },
   kilo: {

@@ -58,7 +58,13 @@ Board status:
 | `expect` | Linux and macOS, for the CLI's terminal tests |
 | [Developer Mode](https://learn.microsoft.com/windows/apps/get-started/enable-your-device-for-development) | Windows: on, so the CLI tests can create symbolic links |
 
-Fork the repository, or branch from it if you have write access.
+Without push access, fork the repository and branch off `upstream/next`:
+
+```bash
+git clone https://github.com/<you>/framework.git && cd framework
+git remote add upstream https://github.com/ai-driven-dev/framework.git
+git fetch upstream && git switch -c <type>/<short-description> upstream/next
+```
 
 What each AI tool receives, and where a host limits it: [Compatibility](docs/COMPATIBILITY.md). To add a tool: [Add a tool](.claude/skills/working-on-cli/actions/01-tool.md).
 
@@ -107,6 +113,7 @@ Native copies are released only after setup succeeds. A later failure has no aut
 | Do | Where |
 | --- | --- |
 | Branch off `next` and target `next` | [Exceptions](aidd_docs/memory/vcs.md#branches) |
+| Open it from a fork | `gh pr create --repo ai-driven-dev/framework --base next --head <you>:<branch>` |
 | Fill in the template | [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) |
 | Wait for a Maintainer review | [Governance](GOVERNANCE.md#code-decisions) |
 
