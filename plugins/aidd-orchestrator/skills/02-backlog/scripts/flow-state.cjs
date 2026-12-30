@@ -229,6 +229,8 @@ function main() {
     if (!Object.hasOwn(COMMANDS, name)) misuse("misuse-command", { name });
     // The canonical path, so a task folder spelled in another case or by its Windows short name is still one task.
     const task = fs.realpathSync.native(folder);
+    // A run recorded in the skill would be resumed by every project that uses it.
+    if (`${task}${path.sep}`.startsWith(`${fs.realpathSync.native(FLOW)}${path.sep}`)) misuse("misuse-skill", { folder: task });
     if (UNQUOTABLE.test(task)) misuse("misuse-unquotable", { folder: task });
     const ctx = { task, file: path.join(task, STATE_FILE) };
     file = ctx.file;

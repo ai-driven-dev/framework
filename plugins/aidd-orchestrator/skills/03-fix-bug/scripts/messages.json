@@ -33,6 +33,7 @@
   "misuse-arguments": "missing arguments",
   "misuse-folder": "not a folder: {folder}",
   "misuse-root": "not a task folder, it is the project root: {folder}",
+  "misuse-skill": "not a task folder, it is inside this skill: {folder}",
   "misuse-unquotable": "not a task folder, its path holds \" $ or a backtick: {folder}",
   "misuse-command": "unknown command: {name}",
   "misuse-start": "start takes nothing but --auto, and only when the request carries it",

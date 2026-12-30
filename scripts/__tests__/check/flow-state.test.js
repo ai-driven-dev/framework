@@ -425,8 +425,8 @@ describe("flow state refusals", () => {
       assert.ok(fs.existsSync(path.join(task, "flow.json")));
     }));
 
-  it("refuses as usage a missing folder past the start or named relatively, the project root, or a path the printed command cannot quote, naming it", () =>
-    withFlow(({ runIn, root }) => {
+  it("refuses as usage a missing folder past the start or named relatively, the project root, the skill itself, or a path the printed command cannot quote, naming it", () =>
+    withFlow(({ runIn, root, flow }) => {
       fs.mkdirSync(path.join(root, "a$b"));
       fs.writeFileSync(path.join(root, "a-file"), "");
       const absent = path.join(root, "absent");
@@ -435,6 +435,8 @@ describe("flow state refusals", () => {
         ["absent-relative", "misuse-folder", "absent-relative"],
         [path.join(root, "a-file"), "misuse-folder", path.join(root, "a-file")],
         [root, "misuse-root", root],
+        [flow, "misuse-skill", flow],
+        [path.join(flow, "actions"), "misuse-skill", path.join(flow, "actions")],
         [path.join(root, "a$b"), "misuse-unquotable", path.join(root, "a$b")],
       ];
       for (const [folder, message, named, args = ["start", "--auto"]] of cases) {
