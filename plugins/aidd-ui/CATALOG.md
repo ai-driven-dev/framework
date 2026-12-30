@@ -152,7 +152,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [look.md](skills/05-screens/references/look.md) | - |
 | `references` | [screens.md](skills/05-screens/references/screens.md) | - |
 | `references` | [variants.md](skills/05-screens/references/variants.md) | - |
-| `-` | [SKILL.md](skills/05-screens/SKILL.md) | `Writes a project's screens, one per wireframe, by comparing variants when the user wants to dress a wireframe, not brand, components or journeys.` |
+| `-` | [SKILL.md](skills/05-screens/SKILL.md) | `Writes a project's screens, or carries a change, when the user wants to dress a wireframe, change or drop a screen, not brand, components or journeys.` |
 
 #### `skills/06-review`
 

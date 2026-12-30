@@ -1,6 +1,6 @@
 ---
 name: 05-screens
-description: Writes a project's screens, one per wireframe, by comparing variants when the user wants to dress a wireframe, not brand, components or journeys.
+description: Writes a project's screens, or carries a change, when the user wants to dress a wireframe, change or drop a screen, not brand, components or journeys.
 argument-hint: request
 ---
 # Screens
