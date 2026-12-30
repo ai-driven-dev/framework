@@ -7,6 +7,9 @@
 <link rel="stylesheet" href="../tokens.css">
 <style>
 body {
+  font-family: var(--{{font family token CSS name}});
+  font-size: var(--{{text size token CSS name}});
+  line-height: var(--{{line height token CSS name}});
   background: var(--{{surface token CSS name}});
 }
 .{{screen id}} {
@@ -15,6 +18,7 @@ body {
   background: var(--{{surface token CSS name}});
 }
 .{{screen id}} button {
+  font: inherit;
   min-height: var(--{{control size token CSS name}});
   color: var(--{{text on action token CSS name}});
   background: var(--{{action token CSS name}});

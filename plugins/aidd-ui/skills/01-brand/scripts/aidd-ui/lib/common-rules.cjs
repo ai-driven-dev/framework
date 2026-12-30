@@ -1,4 +1,5 @@
 /** Copied byte for byte into each plugin's `hooks/lib/`, held identical by `hook-rule-copies`. */
+const path = require("node:path");
 
 // A quoted word (`"rm"`) reads unquoted; any other quoted string is an argument.
 const QUOTED = /'[^']*'|"(?:[^"\\]|\\.)*"/gu;
@@ -171,6 +172,22 @@ function errorLine(finding) {
   return `${located(finding)} ${finding.rule}${quoted(finding.excerpt)} => ${finding.fix}`;
 }
 
+/** One line per rule, folder and fix: its first warning, then how many more. */
+function warningLines(warnings) {
+  const groups = new Map();
+  for (const finding of warnings) {
+    const folder = path.posix.dirname(finding.file);
+    const key = JSON.stringify([finding.rule, folder, finding.fix]);
+    const group = groups.get(key);
+    if (group) group.more += 1;
+    else groups.set(key, { finding, folder, more: 0 });
+  }
+  return [...groups.values()].map(({ finding, folder, more }) => {
+    const rest = more ? `, and ${more} more in ${folder}` : "";
+    return `${located(finding)} ${finding.rule} warning ${finding.message}${rest} => ${finding.fix}`;
+  });
+}
+
 function counted(count, noun) {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
@@ -182,7 +199,7 @@ function formatFindings(plugin, findings) {
   return [
     `${plugin}: ${counted(errors.length, "error")}, ${counted(warnings.length, "warning")}`,
     ...errors.map(errorLine),
-    ...warnings.map((finding) => `${located(finding)} ${finding.rule} warning ${finding.message} => ${finding.fix}`),
+    ...warningLines(warnings),
   ].join("\n");
 }
 
