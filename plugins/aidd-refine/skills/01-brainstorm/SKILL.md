@@ -8,11 +8,11 @@ argument-hint: idea
 
 ```mermaid
 flowchart LR
-  idea([idea]) --> capture["actions/01-capture.md"]
+  idea([idea]) --> capture["read actions/01-capture.md"]
   capture <-->|"no idea yet"| user((user answers))
-  capture --> explore["actions/02-explore.md"]
+  capture --> explore["read actions/02-explore.md"]
   explore <-->|"questions"| user
-  explore -->|"clear enough"| conclude["actions/03-conclude.md"]
+  explore -->|"clear enough"| conclude["read actions/03-conclude.md"]
   user -->|"stop or summary"| conclude
   conclude <-->|"brief to approve, then where to keep it"| user
   conclude -->|"correction"| conclude

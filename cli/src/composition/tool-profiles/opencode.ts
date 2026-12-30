@@ -35,10 +35,11 @@ import {
   flatArtifactLayout,
 } from "../../shared/domain/materialization/flat-paths.js";
 
-/** No `name`, the file names it; `mode: subagent` keeps it out of primary agents; V2 `#variant`. */
+/** No `name`, the file names it; `mode: subagent` keeps it out of primary agents. The effort is its
+ * own `variant`, which V1 and V2 read: V1 takes `model#effort` for a model id. */
 const AGENT_FRONTMATTER = agentFrontmatterOf({
-  keep: ["description", "model"],
-  effortInModel: { open: "#" },
+  keep: ["description", "model", "variant"],
+  rename: { variant: "effort" },
   set: { mode: "subagent" },
 });
 
@@ -167,7 +168,7 @@ export const opencode = defineAiTool(
       layout: FLAT_PLACEMENT,
       // OpenCode loads opencode.json, then opencode.jsonc over it: the model goes in the .jsonc.
       models: new ModelsSection({
-        providers: ["openai", "anthropic", "mistral"],
+        providers: ["openai", "anthropic", "mistral", "claude-agent"],
         providerPrefix: true,
         main: { settingsFile: "opencode.jsonc", schema: "https://opencode.ai/config.json" },
       }),

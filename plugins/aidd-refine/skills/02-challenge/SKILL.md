@@ -8,6 +8,6 @@ argument-hint: work [techniques]
 
 ```mermaid
 flowchart LR
-  work([work and what it was asked to do]) --> challenge["actions/01-challenge.md"]
+  work([work and what it was asked to do]) --> challenge["read actions/01-challenge.md"]
   challenge --> report([report, kept in challenge.md])
 ```

@@ -77,9 +77,11 @@ script, identical to the plugin source
         "no-action": "move the steps into actions/<NN>-<slug>.md and route to it from a flowchart LR diagram",
         "no-diagram": "draw the actions as a flowchart LR diagram",
         "not-flowchart-lr": "start the diagram with flowchart LR",
-        "missing-node": "draw a node labeled {action}",
+        "missing-node": "draw a node labeled `read {action}`",
         "node-without-action": "remove the node or write its action file",
         "box-not-action": "draw only action files as boxes; cite a reference from the step that uses it",
+        "box-without-read": "label the box `read {action}`",
+        "several-entries": "start from one entry, with an edge labeled per case",
         "node-id-not-plain": "name the node with a plain id; cite a file from the step that uses it"
       }
     },
