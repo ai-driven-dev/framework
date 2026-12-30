@@ -97,11 +97,14 @@ aidd setup --ide <tool> --provider none      # back to your tool's model
 | `--agents-only` | leaves the main session alone |
 | `--global` | installs for every project |
 
+To forget the saved provider and restore your model: `aidd clean --global --force`, which also removes the machine-wide install.
+
 ## 🚧 Limits
 
-- **Tools:** every agent inherits the calling session's tools and permissions; what it writes is an instruction, not a restriction.
-- **Codex:** a Codex plugin cannot carry agents, so only the flat distribution installs them, in `.codex/agents/`, and Codex loads them only in a trusted project; `aidd setup --global` puts them in `~/.codex/agents/` instead.
-- **Models:** OpenCode V1 reads the same file but not the `#<effort>` variant. Only `aidd setup` or `aidd translate --provider` pins them, not `/plugin install`. `aidd clean` cleans one project and keeps the machine-wide provider; `aidd clean --global --force` forgets it and restores the main session's model.
-- **Updates:** reinstalling replaces the agents still shipped; one removed from the plugin stays where a copy put it until you delete it.
+| Where | Limit |
+| --- | --- |
+| Every tool | Agents have your session's permissions; "no writes" is an instruction, not a lock |
+| Codex | Plugins cannot carry agents: install them with `aidd setup`. Project agents load only in a trusted project |
+| OpenCode 1 | Agents installed with a provider do not start: use OpenCode 2, or `--provider none` |
 
 Sources: [Claude Code sub-agents](https://code.claude.com/docs/en/sub-agents), [Copilot custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration), [OpenCode agents](https://opencode.ai/v2/docs/agents), [Codex subagents](https://developers.openai.com/codex/subagents), [Cursor subagents](https://cursor.com/docs/subagents).
