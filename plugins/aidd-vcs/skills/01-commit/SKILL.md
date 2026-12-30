@@ -8,12 +8,12 @@ argument-hint: paths | auto | push
 
 ```mermaid
 flowchart LR
-  entry([request]) -->|"commit"| collect["actions/01-collect.md"]
-  entry -->|"message alone"| message["actions/02-message.md"]
+  entry([request]) -->|"commit"| collect["read actions/01-collect.md"]
+  entry -->|"message alone"| message["read actions/02-message.md"]
   collect <-->|"split to approve"| user((user answers))
   collect --> message
   message -->|"message alone"| returned((message returned))
-  message --> commit["actions/03-commit.md"]
+  message --> commit["read actions/03-commit.md"]
   commit -->|"hook rejected, correction in scope"| commit
   commit -->|"correction out of scope, stalled or failed three times"| blocked((blocked))
   commit -->|"concern left"| collect
