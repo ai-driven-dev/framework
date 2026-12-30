@@ -825,7 +825,8 @@ exports[`the data each registered profile declares > opencode 1`] = `
     "agents": {
       "description": "Review code",
       "mode": "subagent",
-      "model": "sonnet#high",
+      "model": "sonnet",
+      "variant": "high",
     },
     "commands": {
       "description": "Greet someone",
