@@ -1,5 +1,5 @@
 "use strict";
-// In phase order: the tree holds module folders only, each once; one marked changed or removed exists on disk or was created earlier.
+// In phase order: the tree holds module folders only, each once; until the plan is implemented, one marked changed or removed exists on disk or was created earlier.
 const fs = require("node:fs");
 const path = require("node:path");
 const { phaseRows, section } = require("./plan-model.cjs");
@@ -10,6 +10,7 @@ const LINE = /^([\s│├└─|]*)(\S+(?: \S+)*)/u;
 
 module.exports = (ctx) => {
   const found = [];
+  const pending = ctx.fm.fields.status !== "implemented";
   let created = [];
   let deleted = [];
   const { listed } = phaseRows(ctx);
@@ -38,7 +39,7 @@ module.exports = (ctx) => {
       if (seen.includes(rel)) found.push({ file, line: s.line, offending: rel, case: "duplicate", values: { path: rel } });
       seen.push(rel);
       const present = (fs.existsSync(path.resolve(rel)) || created.includes(rel)) && !deleted.includes(rel);
-      if ((mark === "✏" || mark === "❌") && !present) found.push({ file, line: s.line, offending: rel, case: "missing", values: { path: rel, action: mark === "✏" ? "changed" : "removed" } });
+      if (pending && (mark === "✏" || mark === "❌") && !present) found.push({ file, line: s.line, offending: rel, case: "missing", values: { path: rel, action: mark === "✏" ? "changed" : "removed" } });
       if (mark === "✅") made.push(rel);
       if (mark === "❌") gone.push(rel);
     }

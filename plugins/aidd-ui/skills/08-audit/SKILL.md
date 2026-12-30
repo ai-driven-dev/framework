@@ -7,7 +7,7 @@ argument-hint: request
 
 ```mermaid
 flowchart LR
-  scan["actions/01-scan.md"] --> report["actions/02-report.md"]
+  scan["read actions/01-scan.md"] --> report["read actions/02-report.md"]
   report --> done((done))
   scan -->|"no engine, or no design"| stop((stop))
 ```

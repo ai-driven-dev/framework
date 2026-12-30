@@ -59,7 +59,7 @@ describe("aidd setup - the help surface", () => {
       ],
       [
         "--provider <provider>",
-        "Run each tool's main session and agents on this provider's model for their role (openai, anthropic, mistral), or none for the IDE's model",
+        "Run each tool's main session and agents on this provider's model for their role (openai, anthropic, mistral, claude-agent), or none for the IDE's model",
       ],
       [
         "--model <tiers>",

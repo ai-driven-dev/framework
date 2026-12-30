@@ -60,42 +60,50 @@ aidd sync --global   # re-applies the release installed; a newer one needs `aidd
 
 ## 🧠 Models
 
-The main session and the agents run on the IDE's model unless you pick a provider when installing:
+By default, everything runs on the model picked in your tool. A provider gives each tier its own model.
+
+### Tiers
+
+| Tier | Runs |
+| --- | --- |
+| smart | Reviewer |
+| standard | Main session, on Claude Code and OpenCode only |
+| light | Explorer, executor, validator |
+
+### Providers
+
+| Provider | Tools | Needs | smart | standard | light |
+| --- | --- | --- | --- | --- | --- |
+| `openai` | Codex, Copilot, OpenCode, Kilo | | `gpt-6.1-sol` | `gpt-6.1-terra` | `gpt-6-luna` |
+| `anthropic` | Claude Code, Copilot, Cursor, OpenCode, Kilo | API key on OpenCode | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5` |
+| `claude-agent` | OpenCode 2 | Claude subscription, `opencode auth login claude-agent` | `opus` | `sonnet` | `haiku` |
+| `mistral` | OpenCode, Kilo | | `mistral-large-4` | `mistral-large-4` | `mistral-small-latest` |
+
+### Choose a provider
 
 ```bash
-aidd setup --ide opencode --provider mistral   # main session and agents on Mistral models
-aidd setup --ide opencode --provider none      # back to the IDE's model
-aidd setup --global --ide codex,opencode --plugins all --provider openai   # every project
-aidd setup --global --ide codex,opencode --plugins all --agents-only   # every project, agents refreshed on each tool's saved provider, main session untouched
+aidd setup --ide <tool> --provider <provider>
+aidd setup --ide <tool> --provider none      # back to your tool's model
 ```
 
-| Tier | Runs | openai | anthropic | mistral |
-| --- | --- | --- | --- | --- |
-| smart | Reviewer | `gpt-6.1-sol` | `claude-opus-5-5` | `mistral-large-4` |
-| standard | Main session | `gpt-6.1-terra` | `claude-sonnet-5-5` | `mistral-large-4` |
-| light | Explorer, executor, validator | `gpt-6-luna` | `claude-haiku-5-5` | `mistral-small-latest` |
+- One provider per run: every `--ide` must support it.
+- The provider is saved for the whole machine; other projects follow at their next install.
 
-Claude Code takes anthropic, Codex openai, Copilot openai or anthropic, Cursor anthropic, OpenCode and Kilo all three. A run takes one provider, so every `--ide` it names must take it: `--ide claude,codex` is refused.
+### Options
 
-The tiers are the only knobs, the roles stay fixed: `--model light=<id>,smart=<id>` changes a tier's model and keeps its effort. An id outside the table is installed with a warning, and some Copilot plans refuse an agent that pins any model.
+| Option | Effect |
+| --- | --- |
+| `--model light=<id>,smart=<id>` | another model for a tier |
+| `--agents-only` | leaves the main session alone |
+| `--global` | installs for every project |
 
-- `--model` needs a provider and starts from its preset; a new `--provider`, `none` included, forgets it. A custom id goes to every `--ide` of the run.
-- On OpenCode and Kilo, an id that already names a provider is written as given: `--provider anthropic --model light=claude-code/claude-haiku-5-5` runs the light agents through OpenCode's `claude-code` provider.
-- Claude Code writes the anthropic tiers as `haiku`, `sonnet` and `opus`, which follow each new model. A model the calling session passes when it starts an agent wins over the agent's own.
-- On Claude Code and Codex, a preset with no `--model`, from a released source, installs the hosted catalog with models; a tier override, a local source or a release without that catalog builds it locally with the same models.
-
-- `--agents-only` leaves main-session settings and their saved restore state untouched, including with `--provider none`. With no `--provider`, each `--ide` tool keeps the provider saved for it, else the first its profile lists. A tool set to `none` stays on the IDE's model. A tool whose `none` was saved before none was remembered is saved on its first provider by its first agents-only run, and stays there until `--provider none` is run again.
-- The provider holds for the whole machine: other projects get it at their next install; to update the agents they already have, run `aidd setup --ide … --provider …` there, `none` included.
-- Nothing changes until the install has succeeded.
-- The main session's model is written in the IDE's own user settings, so it changes every project on the machine: Claude Code's `settings.json` (under `CLAUDE_CONFIG_DIR` when set) and OpenCode's `~/.config/opencode/opencode.jsonc`, or `opencode.json` when only that one is there. `--provider none` restores what it replaced and the file's comments stay. A `model` in a project's own settings still wins. Codex, Copilot, Cursor and Kilo keep the model picked in the IDE.
-- Effort: smart runs at `high`, the others at `medium`. Mistral Small takes no effort between `none` and `high`, so the light tier runs at `high`.
-- The command ends with a report: per IDE, the model of the main session and of each agent, and the plugins it updated.
+To forget the saved provider and restore your model: `aidd clean --global --force`, which also removes the machine-wide install.
 
 ## 🚧 Limits
 
-- **Tools:** every agent inherits the calling session's tools and permissions; what it writes is an instruction, not a restriction.
-- **Codex:** a Codex plugin cannot carry agents, so only the flat distribution installs them, in `.codex/agents/`, and Codex loads them only in a trusted project; `aidd setup --global` puts them in `~/.codex/agents/` instead.
-- **Models:** OpenCode V1 reads the same file but not the `#<effort>` variant. Only `aidd setup` or `aidd translate --provider` pins them, not `/plugin install`. `aidd clean` cleans one project and keeps the machine-wide provider; `aidd clean --global --force` forgets it and restores the main session's model.
-- **Updates:** reinstalling replaces the agents still shipped; one removed from the plugin stays where a copy put it until you delete it.
+| Where | Limit |
+| --- | --- |
+| Every tool | Agents have your session's permissions; "no writes" is an instruction, not a lock |
+| Codex | Plugins cannot carry agents: install them with `aidd setup`. Project agents load only in a trusted project |
 
 Sources: [Claude Code sub-agents](https://code.claude.com/docs/en/sub-agents), [Copilot custom agents](https://docs.github.com/en/copilot/reference/custom-agents-configuration), [OpenCode agents](https://opencode.ai/v2/docs/agents), [Codex subagents](https://developers.openai.com/codex/subagents), [Cursor subagents](https://cursor.com/docs/subagents).

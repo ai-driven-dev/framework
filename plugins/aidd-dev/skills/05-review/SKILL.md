@@ -8,11 +8,11 @@ argument-hint: work | plan
 
 ```mermaid
 flowchart LR
-  entry([work or plan]) --> prepare["actions/01-prepare.md"]
+  entry([work or plan]) --> prepare["read actions/01-prepare.md"]
   prepare -->|"no work to review"| stop((stop))
   prepare <-->|"functional named without plan or criteria"| user((user answers))
-  prepare --> review["actions/02-review.md"]
-  review --> conclude["actions/03-conclude.md"]
+  prepare --> review["read actions/02-review.md"]
+  review --> conclude["read actions/03-conclude.md"]
   conclude <-->|"no task folder or plan to hold the report"| user
   conclude -->|"round misses the template"| conclude
   conclude -->|"approve"| approve([approve])
