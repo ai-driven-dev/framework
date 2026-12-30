@@ -8,7 +8,7 @@
 | --- | --- |
 | [1. Start](#1-start) | Join a project, start one, or look around |
 | [2. Memory](#2-memory) | Give the AI a memory of the project |
-| [3. Harness engineering](#3-harness-engineering) | Create skills, rules, agents, commands, hooks and scheduled tasks |
+| [3. Harness engineering](#3-harness-engineering) | Create skills, rules, agents, commands, hooks, scheduled tasks and flows |
 | [4. Flows](#4-flows) | Build, fix, refactor, ship, plan, decide, verify |
 | [5. Learn](#5-learn) | Keep what the work teaches you |
 | [6. Update](#6-update) | Keep the memory and the plugins current |
@@ -53,6 +53,7 @@
 | A command | `/aidd-context:07-command-generate` |
 | A hook | `/aidd-context:08-hook-generate` |
 | A scheduled task | `/aidd-context:14-schedule-generate` |
+| A flow that chains skills and agents | `/aidd-context:15-flow-generate` |
 | Something, kind unknown | `/aidd-context:03-context-generate` |
 | Follow a how-to sheet | `/aidd-context:12-cook` |
 
@@ -195,6 +196,7 @@ flowchart TD
 | Find gaps in an idea, stories, a PRD or a spec | `/aidd-refine:03-shadow-areas` |
 | Check the facts in a text | `/aidd-refine:04-fact-check` |
 | Audit a codebase, read-only | `/aidd-dev:04-audit` |
+| Find a bug's cause, without fixing it | `/aidd-dev:08-debug` |
 
 ### Prove it works
 

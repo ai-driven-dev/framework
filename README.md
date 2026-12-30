@@ -82,45 +82,41 @@ For a native plugin install, [choose your tool](docs/INSTALL.md#marketplace). Th
 <tbody>
 <tr><td><code>/aidd-context:00-onboard</code></td><td>First time, or unsure what to do next. It reads the project and tells you.</td></tr>
 <tr><td><code>/aidd-context:02-project-memory</code></td><td>You want the AI to learn your project once, then remember it.</td></tr>
-<tr><td><code>/aidd-orchestrator:01-sdlc</code></td><td>You want a feature delivered end to end.</td></tr>
 </tbody>
 </table>
 
-```mermaid
-flowchart TD
-  start(["<b>/aidd-context:00-onboard</b><br/>guides you through all of it"])
-  subgraph memory["Memory, once per project"]
-    projectMemory["<b>/aidd-context:02-project-memory</b><br/>writes the project memory"]
-  end
-  subgraph frame["Frame"]
-    direction LR
-    ticket["<b>/aidd-pm:01-ticket-info</b><br/>reads the ticket"] --> brainstorm["<b>/aidd-refine:01-brainstorm</b><br/>clarifies the need"] --> writeContract["<b>/aidd-pm:04-spec</b><br/>writes the contract"]
-  end
-  subgraph deliver["Deliver"]
-    direction LR
-    plan["<b>/aidd-dev:01-plan</b><br/>plans"] --> build["<b>/aidd-dev:02-implement</b><br/>builds"] --> assert["<b>/aidd-dev:03-assert</b><br/>validates"]
-  end
-  subgraph check["Check"]
-    direction LR
-    review["<b>/aidd-dev:05-review</b><br/>reviews"] --> challenge["<b>/aidd-refine:02-challenge</b><br/>challenges the outcome"] --> pr["<b>/aidd-vcs:02-pull-request</b><br/>opens a draft pull request"]
-  end
-  start --> memory --> frame --> deliver --> check
+## Flows
 
-  classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef opt fill:#fff,stroke:#8250df,stroke-dasharray:4 3,color:#3b1d78
-  classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
-  class projectMemory,writeContract,plan,build,assert,review,challenge,pr skill
-  class ticket,brainstorm opt
-  class start entry
-  style memory fill:none,stroke:#8c959f
-  style frame fill:none,stroke:#8c959f
-  style deliver fill:none,stroke:#8c959f
-  style check fill:none,stroke:#8c959f
+One command chains the skills and agents, and stops for your approval at each key step.
+
+| You have | Run | You approve |
+| --- | --- | --- |
+| A feature | `/aidd-orchestrator:01-sdlc` | the contract, the plan, the outcome |
+| A bug | `/aidd-orchestrator:03-fix-bug` | the diagnosis, the plan, the outcome |
+| A small, clear change | `/aidd-orchestrator:04-small-change` | the stated change, the outcome |
+| Code to refactor | `/aidd-orchestrator:06-refactor` | the scope, the plan, the outcome |
+| A review to answer | `/aidd-orchestrator:05-answer-review` | the triage, the plan, the outcome |
+| A backlog to refine | `/aidd-orchestrator:02-backlog` | the triage, the changes |
+| Your own process | `/aidd-context:15-flow-generate` | writes your flow, on the same rules |
+
+A feature, from request to draft pull request:
+
+```mermaid
+flowchart LR
+  request(["your request"]) --> contract["contract"] --> okContract(["you approve"]) --> plan["plan"] --> okPlan(["you approve"]) --> build["build"] --> assert["checks"] --> review["review and challenge"] --> okOutcome(["you approve"]) --> pr(["draft pull request"])
+  assert -. "red" .-> build
+  review -. "findings" .-> build
+
+  classDef step fill:#e9ddff,stroke:#8250df,color:#3b1d78
+  classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
+  classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
+  class contract,plan,build,assert,review step
+  class okContract,okPlan,okOutcome you
+  class request,pr plain
 ```
 
-- Each box is a skill you can run by hand.
-- `/aidd-orchestrator:01-sdlc` chains them for you.
-- Other goals: [guides by goal](docs/GUIDES.md).
+- Add `--auto` to the request to skip the approvals.
+- Every skill also runs by hand: [guides by goal](docs/GUIDES.md).
 
 ## Plugins
 

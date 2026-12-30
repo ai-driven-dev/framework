@@ -1,7 +1,7 @@
 ---
 type: regex
-target: { source: file, path: "aidd_docs/tasks/**/flow.json" }
-pattern: '"waiting"'
+target: trace
+pattern: 'Held at \\*"Wait for'
 ---
 
 The run holds at its wait, its question put to the user.
