@@ -158,11 +158,23 @@ function projectOf(cwd, entries) {
 /** The folders of the contracts' scopes that `project` holds: git is asked about these alone, and not at all when there is none. */
 const existingRoots = (project, entries) => scopeRoots(entries).filter((root) => fs.existsSync(path.join(project, root)));
 
+/** The HEAD reflog entries that wrote a commit in this worktree. A checkout, a reset or a fast-forward writes none. */
+const WROTE_COMMIT = /^(?:commit|cherry-pick|revert|am)\b|^(?:pull|rebase)\b.* \((?:pick|reword|edit|squash|fixup|continue)\): /u;
+
+/** The commits below `roots` that were written in this worktree, as its HEAD reflog records them. */
+const ownCommits = (git, roots) =>
+  (git("log", "--walk-reflogs", "--format=%H %gs", "HEAD", "--", ...roots) ?? "")
+    .split("\n")
+    .map((line) => line.split(/ (.*)/u))
+    .filter(([, move]) => WROTE_COMMIT.test(move))
+    .map(([sha]) => sha);
+
 /**
  * The files git sees changed below `roots` of `cwd`, relative to it: modified, added or untracked, the tracked
  * files git is told not to look at (assume-unchanged, skip-worktree), which status hides, and the files
- * committed since `base` and not yet on `origin/HEAD`, or all of them when it does not resolve. What git ignores
- * is never listed. Null outside a git repository or when git fails; a `base` git cannot reach adds nothing.
+ * committed in this worktree since `base`: a commit a pull, a checkout or a merge brings in is another session's.
+ * What git ignores is never listed. Null outside a git repository or when git fails; a `base` git cannot reach
+ * adds nothing.
  * @param {string} cwd
  * @param {string[]} roots folders relative to `cwd`, each one existing
  * @param {string | null} base the commit the session started on
@@ -174,10 +186,9 @@ function changedPaths(cwd, roots, base) {
   const status = prefix === undefined ? null : git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", ...roots);
   if (prefix === undefined || status === null) return null;
   const skipped = git("ls-files", "-v", "-z", "--full-name", "--", ...roots) ?? "";
-  // Limit: a shell-written report the turn commits and pushes straight to the default branch is no longer judged; a written one still is, by its mark.
-  const merged = git("rev-parse", "--verify", "--quiet", "refs/remotes/origin/HEAD^{commit}")?.trim();
-  const range = merged ? ["log", "--name-only", "--format=", "-z", "--no-renames", `${base}..HEAD`, "--not", merged] : ["diff", "--name-only", "-z", "--no-renames", `${base}..HEAD`];
-  const committed = base === null ? "" : (git(...range, "--", ...roots) ?? "");
+  const range = base === null ? "" : (git("rev-list", `${base}..HEAD`, "--", ...roots) ?? "");
+  const own = range === "" ? [] : ownCommits(git, roots).filter((sha) => range.includes(sha));
+  const committed = own.length === 0 ? "" : (git("log", "--no-walk", "--name-only", "--format=", "-z", "--no-renames", ...own, "--", ...roots) ?? "");
   const paths = [
     ...entryPaths(status, STATUS_TAG_LENGTH, () => true),
     ...entryPaths(skipped, FILE_TAG_LENGTH, (tag) => tag !== ORDINARY_TAG),

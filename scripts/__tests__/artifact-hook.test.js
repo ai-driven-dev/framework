@@ -686,12 +686,10 @@ test.describe("commits the session did not make", () => {
   const own = `${REVIEW_TASK}/review.md`;
   const merged = "aidd_docs/tasks/pay/review.md";
 
-  /** A committed session with `origin/HEAD` naming `ref`, and the git of its project. */
-  function sessionWithRemote(ref) {
+  /** A committed session, and the git of its project. */
+  function sessionWithGit() {
     const s = committedSession("aidd-dev");
-    const g = (...args) => fixtureGit(s.root, ...args);
-    g("symbolic-ref", "refs/remotes/origin/HEAD", ref);
-    return { s, g };
+    return { s, g: (...args) => fixtureGit(s.root, ...args) };
   }
 
   /** Commits the session's own broken report. */
@@ -701,14 +699,16 @@ test.describe("commits the session did not make", () => {
     g("commit", "--quiet", "-m", "own review");
   }
 
-  /** Puts on `origin/next` a broken report another session merged, then moves HEAD back to where it was. */
+  /** Puts on `origin/next` a broken report another session committed in its own worktree. */
   function mergeElsewhere(s, g) {
-    const base = g("rev-parse", "HEAD").trim();
-    s.put(merged, RAW_REVIEW);
-    g("add", "-A");
-    g("commit", "--quiet", "-m", "merged by another session");
-    g("update-ref", "refs/remotes/origin/next", "HEAD");
-    g("reset", "--quiet", "--hard", base);
+    const other = path.join(s.root, ".git", "other");
+    g("worktree", "add", "--quiet", "--detach", other);
+    const file = path.join(other, merged);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, RAW_REVIEW);
+    fixtureGit(other, "add", "-A");
+    fixtureGit(other, "commit", "--quiet", "-m", "merged by another session");
+    fixtureGit(other, "update-ref", "refs/remotes/origin/next", "HEAD");
   }
 
   const MOVES = {
@@ -716,23 +716,27 @@ test.describe("commits the session did not make", () => {
       g("merge", "--quiet", "--ff-only", "origin/next");
       s.put(own, RAW_REVIEW);
     },
-    "a checkout of the default branch": (s, g) => {
+    "a checkout of the target branch": (s, g) => {
       g("checkout", "--quiet", "--detach", "origin/next");
       s.put(own, RAW_REVIEW);
     },
-    "a merge of the default branch": (s, g) => {
+    "a merge of the target branch": (s, g) => {
       commitOwn(s, g);
       g("merge", "--quiet", "--no-edit", "origin/next");
     },
-    "a rebase on the default branch": (s, g) => {
+    "a rebase on the target branch": (s, g) => {
       commitOwn(s, g);
       g("rebase", "--quiet", "origin/next");
+    },
+    "a pull that rebases": (s, g) => {
+      commitOwn(s, g);
+      g("pull", "--quiet", "--rebase", path.join(".git", "other"), "HEAD");
     },
   };
 
   for (const [move, apply] of Object.entries(MOVES)) {
     test(`after ${move}, its own report is judged and none the move brought in`, () => {
-      const { s, g } = sessionWithRemote("refs/remotes/origin/next");
+      const { s, g } = sessionWithGit();
       mergeElsewhere(s, g);
 
       apply(s, g);
@@ -744,23 +748,12 @@ test.describe("commits the session did not make", () => {
     });
   }
 
-  test("its own commits stay judged once its branch is pushed, until the default branch holds them", () => {
-    const { s, g } = sessionWithRemote("refs/remotes/origin/next");
+  test("its own commits stay judged once pushed", () => {
+    const { s, g } = sessionWithGit();
+
+    commitOwn(s, g);
     g("update-ref", "refs/remotes/origin/next", "HEAD");
-
-    commitOwn(s, g);
-    g("update-ref", "refs/remotes/origin/feat/review", "HEAD");
     s.shell("git push");
-    const found = lines(s.stop());
-
-    assert.ok(judged(found, own), String(found));
-  });
-
-  test("with a remote default branch that no longer resolves, its own commits stay judged", () => {
-    const { s, g } = sessionWithRemote("refs/remotes/origin/gone");
-
-    commitOwn(s, g);
-    s.shell("git commit -am review");
     const found = lines(s.stop());
 
     assert.ok(judged(found, own), String(found));
@@ -923,8 +916,8 @@ test.describe("what the scan costs", () => {
 
     s.stop();
 
-    const scans = git.calls().filter((call) => / (status|ls-files|diff) /u.test(call));
-    assert.ok(scans.some((call) => call.includes(" diff ") && call.includes("..HEAD")), "the committed changes are asked for");
+    const scans = git.calls().filter((call) => / (status|ls-files|rev-list|log) /u.test(call));
+    assert.ok(scans.some((call) => call.includes("--name-only")), "the committed changes are asked for");
     for (const call of scans) assert.ok(call.endsWith(" -- aidd_docs/backlog/stories"), call);
   });
 
