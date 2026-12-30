@@ -152,6 +152,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [rule-hosts.cjs](skills/05-rule-generate/scripts/rule-hosts.cjs) | - |
 | `scripts` | [rule-project.cjs](skills/05-rule-generate/scripts/rule-project.cjs) | - |
 | `scripts` | [rule-source.cjs](skills/05-rule-generate/scripts/rule-source.cjs) | - |
+| `scripts` | [scoped-rules-loader.cjs](skills/05-rule-generate/scripts/scoped-rules-loader.cjs) | - |
 | `scripts` | [validate-rule.cjs](skills/05-rule-generate/scripts/validate-rule.cjs) | - |
 | `scripts` | [write-rule.cjs](skills/05-rule-generate/scripts/write-rule.cjs) | - |
 | `-` | [SKILL.md](skills/05-rule-generate/SKILL.md) | `Creates, updates, publishes or removes a coding rule across hosts when a convention is set, changed or dropped, not for skills, agents or hooks.` |

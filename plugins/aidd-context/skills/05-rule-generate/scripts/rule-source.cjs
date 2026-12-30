@@ -77,6 +77,12 @@ function parseLegacySource(match, text, relativePath) {
   return { ...parseJson(match[1], `Unparseable source: ${relativePath}`), body: text.slice(match[0].length) };
 }
 
+// The writer quotes a value as JSON; a person may quote it as YAML does, in single quotes with '' for one.
+function parseScalar(value, message) {
+  const single = /^'((?:[^']|'')*)'$/u.exec(value);
+  return single ? single[1].replaceAll("''", "'") : parseJson(value, message);
+}
+
 function parseFrontmatterSource(match, relativePath) {
   const rule = { body: match[2], paths: [], targets: [] };
   const unparseable = `Unparseable source line in ${relativePath}.`;
@@ -85,8 +91,8 @@ function parseFrontmatterSource(match, relativePath) {
     const glob = SOURCE_LINE.glob.exec(line);
     const targets = SOURCE_LINE.targets.exec(line);
     const nativeOptions = SOURCE_LINE.nativeOptions.exec(line);
-    if (description) rule.description = parseJson(description[1], unparseable);
-    else if (glob) rule.paths.push(parseJson(glob[1], unparseable));
+    if (description) rule.description = parseScalar(description[1], unparseable);
+    else if (glob) rule.paths.push(parseScalar(glob[1], unparseable));
     else if (targets) rule.targets = targets[1] ? targets[1].split(", ") : [];
     else if (nativeOptions && rule.nativeOptions === undefined) rule.nativeOptions = parseJson(nativeOptions[1], unparseable);
     else if (!SOURCE_LINE.paths.test(line)) refuse(unparseable);

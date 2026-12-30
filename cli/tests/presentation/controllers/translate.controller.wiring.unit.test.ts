@@ -236,7 +236,7 @@ describe("aidd translate - the help surface", () => {
       ["--force", "Overwrite existing files at canonical paths under --out", undefined],
       [
         "--provider <provider>",
-        "Run the agents on this provider's model for their role (openai, anthropic, mistral), or none to leave each on the IDE's model",
+        "Run the agents on this provider's model for their role (openai, anthropic, mistral, claude-agent), or none to leave each on the IDE's model",
         undefined,
       ],
     ]);
