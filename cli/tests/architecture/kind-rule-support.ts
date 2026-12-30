@@ -6,7 +6,7 @@ import {
   isTemplateExpression,
   type Node,
   type SourceFile,
-} from "typescript/unstable/ast";
+} from "typescript/ast";
 import type { Rule, Violation } from "./kinds.js";
 import { walk, withVirtualProject } from "./ts-project.js";
 

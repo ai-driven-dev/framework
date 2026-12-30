@@ -1,4 +1,4 @@
-import type { GitCatalogRefForm } from "../../contract/native-registration-spec.js";
+import type { GitCatalogRefForm } from "../native-registration-spec.js";
 
 /** A Git catalog and the ref a host is to pin it at. */
 export interface GitCatalogSource {

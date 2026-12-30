@@ -13,8 +13,7 @@ type Bound = "directory" | "toolSuffix";
 type DeclaredParams<P> = Omit<P, Bound> & Partial<Pick<P, Extract<keyof P, Bound>>>;
 
 type Declared<T extends new (params: never) => unknown> =
-  | InstanceType<T>
-  | DeclaredParams<ParamsOf<T>>;
+  InstanceType<T> | DeclaredParams<ParamsOf<T>>;
 
 export type McpTomlDeclaration = Omit<Extract<McpConfigParams, { format: "toml" }>, "toml">;
 

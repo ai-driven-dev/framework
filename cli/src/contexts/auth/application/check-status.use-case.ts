@@ -11,8 +11,7 @@ import type { CredentialRecordRepository } from "../ports/credential-record-repo
 import type { IdentityVerifier } from "../ports/identity-verifier.js";
 
 export type CheckStatusResult =
-  | { authenticated: true; login: string; level: AuthLevel }
-  | { authenticated: false };
+  { authenticated: true; login: string; level: AuthLevel } | { authenticated: false };
 
 export interface CheckStatusDeps {
   readonly records: CredentialRecordRepository;

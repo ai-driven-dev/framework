@@ -122,7 +122,7 @@ test("renders each host's native file from the CLI mapping", (t) => {
   const desc = "Reviews a diff for defects. Use to check a change before merge.";
   assert.equal(read(".claude/agents/code-reviewer.md"), `---\nname: code-reviewer\ndescription: ${desc}\nmodel: sonnet\neffort: high\ntools: Read, Grep\ncolor: blue\n---\n\n${body}`);
   assert.equal(read(".cursor/agents/code-reviewer.md"), `---\nname: code-reviewer\ndescription: ${desc}\nmodel: "sonnet[effort=high]"\n---\n\n${body}`);
-  assert.equal(read(".opencode/agents/code-reviewer.md"), `---\ndescription: ${desc}\nmodel: "sonnet#high"\nmode: subagent\n---\n\n${body}`);
+  assert.equal(read(".opencode/agents/code-reviewer.md"), `---\ndescription: ${desc}\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n${body}`);
   assert.equal(read(".kilo/agents/code-reviewer.md"), `---\ndescription: ${desc}\nmodel: sonnet\nvariant: high\nmode: subagent\n---\n\n${body}`);
   assert.equal(read(".kiro/agents/code-reviewer.md"), `---\nname: code-reviewer\ndescription: ${desc}\ntools:\n  - "*"\n---\n\n${body}`);
   assert.equal(read(".kimi-code/agents/code-reviewer.md"), `---\nname: code-reviewer\ndescription: ${desc}\ntools:\n  - Read\n  - Grep\n---\n\n${body}`);

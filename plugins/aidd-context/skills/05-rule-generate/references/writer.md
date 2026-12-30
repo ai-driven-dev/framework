@@ -38,7 +38,7 @@ Fill it from the draft: each front matter key is a field, and `body` is the draf
 | `description` | one line, required |
 | `body` | the rule, starting with `# <title>`, required |
 | `paths` | an array of globs, optional; absent means every file |
-| `nativeOptions.<host>` | a per-rule field from the host docs in `hosts.md`; a host left out keeps its options, `{}` clears them |
+| `nativeOptions.<host>` | a per-rule field from the host's own docs; a host left out keeps its options, `{}` clears them |
 
 ## Options
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MATCHES_TOOL_SOURCE,
   TOOL_USE_SOURCE,
-  userPromptSource,
+  USER_PROMPT_SOURCE,
 } from "../../../../../src/contexts/tools/domain/bridges/bridge-relay-source.js";
 import { SEND_PROMPT_SOURCE } from "../../../../../src/contexts/tools/domain/bridges/bridge-source.js";
 
@@ -75,7 +75,8 @@ describe("the source of the event that adds to the user's message", () => {
   const prompt = (answers: string[]) =>
     evaluated<{
       addPromptContext: (input: unknown, output: unknown, directory: string) => Promise<void>;
-    }>(userPromptSource("probe"), "{ addPromptContext }", {
+    }>(USER_PROMPT_SOURCE, "{ addPromptContext }", {
+      plugin: "probe",
       USER_PROMPT_SUBMIT: [
         { script: "a.cjs", args: [] },
         { script: "b.cjs", args: [] },

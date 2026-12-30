@@ -360,7 +360,11 @@ describe("UninstallTools - a project's tools", () => {
     );
 
     expect(result).toStrictEqual([
-      { toolId: TOOL.opencode, fileCount: 1, deletedFiles: [".opencode/hooks/opencode-events.js"] },
+      {
+        toolId: TOOL.opencode,
+        fileCount: 2,
+        deletedFiles: [".opencode/hooks/opencode-events.js", ".opencode/hooks/aidd-bridge.js"],
+      },
     ]);
     expect((await deps.manifestRepo.load())?.hasTool(TOOL.opencode)).toBe(false);
   });

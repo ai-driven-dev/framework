@@ -62,9 +62,9 @@ describe("adding a plugin to a project on disk", () => {
       it("materializes flat files even when source is local marketplace", async () => {
         const deps = await buildInstallationDeps({ tools: registeredTools() });
         await initAndInstall(deps, PROJECT_ROOT, opencode);
-        // OpenCode copies its flat BUILT tree: skills under <plugin>/, agents <plugin>-<name>.
+        // OpenCode copies its flat BUILT tree: skills <plugin>-<skill>, agents <plugin>-<name>.
         deps.fs.setFile(
-          "/built/opencode/.opencode/skills/sample-plugin/demo/SKILL.md",
+          "/built/opencode/.opencode/skills/sample-plugin-demo/SKILL.md",
           "# Demo skill"
         );
         await seedFromDirectory(deps.fs, PLUGIN_FIXTURE, { useAbsolutePaths: true });

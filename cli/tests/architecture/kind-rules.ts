@@ -13,7 +13,7 @@ import {
   type Node,
   type SourceFile,
   SyntaxKind,
-} from "typescript/unstable/ast";
+} from "typescript/ast";
 import { present } from "../shared/testing/present.builder.js";
 import { literalsOf, nameText, readEach, violation } from "./kind-rule-support.js";
 import type { KindId } from "./kind-table.js";

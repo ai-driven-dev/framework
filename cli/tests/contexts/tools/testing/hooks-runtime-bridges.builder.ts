@@ -102,6 +102,7 @@ export async function workspace(
     prefix: "aidd-hooks-runtime-bridge-",
     plugin: "aidd-sample",
     bridge,
+    runtime: bridgedHost(host).runtime(),
     scripts: {
       "record.cjs": RECORDER,
       "silent.cjs": "",

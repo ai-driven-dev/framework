@@ -2,8 +2,7 @@ import { invalidJsonReason } from "../describe-error.js";
 import { JsonParseError } from "../shared.error.js";
 
 export type ParsedJson =
-  | { readonly ok: true; readonly value: unknown }
-  | { readonly ok: false; readonly error: unknown };
+  { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly error: unknown };
 
 export function tryParseJson(text: string | null): ParsedJson {
   if (text === null) return { ok: false, error: null };
