@@ -8,17 +8,17 @@ argument-hint: need | update name | remove name
 
 ```mermaid
 flowchart LR
-  entry([need]) --> frame["actions/01-frame.md"]
+  entry([need]) --> frame["read actions/01-frame.md"]
   frame <-->|"operation, name, hosts and need to confirm"| user((user answers))
   frame -->|"no host can do it"| unsupported((unsupported))
-  frame --> plan["actions/02-plan.md"]
+  frame --> plan["read actions/02-plan.md"]
   plan <-->|"plan to approve"| user
   plan -->|"revision or writer refusal"| frame
   plan -->|"cancelled"| cancelled((cancelled))
-  plan --> write["actions/03-write.md"]
+  plan --> write["read actions/03-write.md"]
   write -->|"writer error"| stopped((stopped))
   write -->|"remove done"| done((written))
-  write --> verify["actions/04-verify.md"]
+  write --> verify["read actions/04-verify.md"]
   verify -->|"trial failed"| plan
   verify <-->|"trial to approve"| user
   verify -->|"trial declined"| unverified((run not verified))

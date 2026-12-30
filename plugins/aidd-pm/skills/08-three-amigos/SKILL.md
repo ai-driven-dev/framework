@@ -8,8 +8,8 @@ argument-hint: artifact | reports
 
 ```mermaid
 flowchart LR
-  target([Epic or Story]) --> assess --> report([one role report])
-  reports([three role reports]) --> reconcile --> result([findings, conflicts, questions])
+  entry([request]) -->|"Epic or Story"| assess --> report([one role report])
+  entry -->|"three role reports"| reconcile --> result([findings, conflicts, questions])
 ```
 
 ## Actions

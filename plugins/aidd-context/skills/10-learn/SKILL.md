@@ -8,10 +8,10 @@ argument-hint: conversation | file | diff | review
 
 ```mermaid
 flowchart LR
-  entry([request]) --> find["actions/01-find.md"]
-  find --> propose["actions/02-propose.md"]
+  entry([request]) --> find["read actions/01-find.md"]
+  find --> propose["read actions/02-propose.md"]
   propose <-->|"table to decide, per row"| user((user answers))
-  propose --> write["actions/03-write.md"]
+  propose --> write["read actions/03-write.md"]
   write <-->|"task folder to confirm"| user
   find -->|"source unreadable or nothing new"| stopped((stopped))
   find -->|"memory absent: asked, then handed to project memory"| stopped
