@@ -72,7 +72,7 @@ describe("scaffold flow", () => {
     assert.deepEqual(lint(path.join(GENERATE, "scripts/contract.json"), flow), { status: 0, out: "", err: "" });
     const task = path.join(path.dirname(flow), "task");
     fs.mkdirSync(task);
-    const started = spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "start", "interactive"], { encoding: "utf8" });
+    const started = spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, "start"], { encoding: "utf8" });
     assert.equal(started.status, 0, started.stderr);
   });
 

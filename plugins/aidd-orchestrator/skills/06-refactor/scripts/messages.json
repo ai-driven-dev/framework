@@ -35,9 +35,9 @@
   "misuse-root": "not a task folder, it is the project root: {folder}",
   "misuse-unquotable": "not a task folder, its path holds \" $ or a backtick: {folder}",
   "misuse-command": "unknown command: {name}",
-  "misuse-start": "start takes one mode, auto or interactive",
+  "misuse-start": "start takes nothing but --auto, and only when the request carries it",
   "misuse-route": "route takes one outcome",
   "misuse-wait": "wait takes no argument",
   "misuse-answer": "answer takes approved or refused",
-  "usage": "usage: flow-state.cjs <task-folder> start <auto|interactive> | route <outcome> | wait | answer <approved|refused>"
+  "usage": "usage: flow-state.cjs <task-folder> start [--auto] | route <outcome> | wait | answer <approved|refused>"
 }

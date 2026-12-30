@@ -1131,9 +1131,9 @@ test("the run the runtime itself leaves after start and route is answered", () =
   fs.mkdirSync(task, { recursive: true });
   s.start();
   const flow = (...args) => assert.equal(spawnSync(process.execPath, [FLOW_SCRIPT, task, ...args], { encoding: "utf8", env: ENV }).status, 0);
-  flow("start", "auto");
+  flow("start", "--auto");
   past(path.join(task, "flow.json"), -60);
-  s.shell(`node "${FLOW_SCRIPT}" "${task}" start auto`);
+  s.shell(`node "${FLOW_SCRIPT}" "${task}" start --auto`);
   assert.match(lines(s.stop()).join("\n"), /RUN-01 .*frame/u);
 });
 

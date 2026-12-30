@@ -110,13 +110,13 @@ describe("digest redaction", () => {
 describe("digest from each host's parsed trace", () => {
   test("Claude Code transcript", () => {
     const list = [
-      { type: "assistant", message: { content: [{ type: "tool_use", id: "a", name: "Bash", input: { command: "node flow-state.cjs start interactive" } }] } },
+      { type: "assistant", message: { content: [{ type: "tool_use", id: "a", name: "Bash", input: { command: "node flow-state.cjs start" } }] } },
       { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "a", content: [{ type: "text", text: "started" }] }] } },
       { type: "assistant", message: { content: [{ type: "tool_use", id: "b", name: "Agent", input: { subagent_type: "executor", description: "deliver" } }] } },
       { type: "assistant", message: { content: [{ type: "text", text: "Approve?" }] } },
     ];
     const d = digest(normalizeTranscript(list), tmp(), []);
-    assert.deepEqual([d.runtime, d.agents, d.last], [[{ args: "start interactive", output: "started" }], [{ type: "executor", description: "deliver" }], "Approve?"]);
+    assert.deepEqual([d.runtime, d.agents, d.last], [[{ args: "start", output: "started" }], [{ type: "executor", description: "deliver" }], "Approve?"]);
   });
 
   test("OpenCode stream", () => {

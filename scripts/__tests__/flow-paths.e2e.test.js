@@ -112,7 +112,7 @@ function drive(flow, declared, steps) {
   const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
   made.push(task);
   const run = (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
-  assert.equal(run("start", "auto").status, 0);
+  assert.equal(run("start", "--auto").status, 0);
   const visited = new Set();
   for (const { phase, outcome } of steps) {
     visited.add(phase);
@@ -333,7 +333,7 @@ for (const name of FIXING) {
     test("deliver builds once and answers two rounds of findings; a third round is refused and the run stops", () => {
       const round = [{ phase: "assert", outcome: "findings" }, { phase: "deliver", outcome: "delivered" }];
       const run = runIn(reported());
-      run("start", "auto");
+      run("start", "--auto");
       for (const { phase, outcome } of [...BUILT, ...round, ...round]) assert.equal(run("route", outcome).status, 0, `${phase} -${outcome}->`);
 
       const capped = run("route", "findings");

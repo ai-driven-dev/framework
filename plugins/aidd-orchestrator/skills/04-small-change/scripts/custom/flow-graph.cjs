@@ -353,4 +353,4 @@ function check(ctx) {
   return hits;
 }
 
-module.exports = Object.assign(check, { SUCCESS_END, ROOT_KINDS, PHASE_KINDS, readGraph, readRoot, phaseGraphs, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES, ENTRY, KEBAB, phasePath, phaseNumber });
+module.exports = Object.assign(check, { SUCCESS_END, ROOT_KINDS, PHASE_KINDS, readGraph, readRoot, phaseGraphs, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, reportOf, stopsAt, stopOutcomes, incompleteness, routeHint, fill, ENTRY, KEBAB, phasePath, phaseNumber });

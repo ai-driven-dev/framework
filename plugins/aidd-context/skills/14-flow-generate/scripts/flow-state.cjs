@@ -7,7 +7,7 @@
 // One caller at a time: two concurrent commands can both read then both write, and one of them is lost.
 const fs = require("node:fs");
 const path = require("node:path");
-const { SUCCESS_END, readRoot, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, stopsAt, stopOutcomes, incompleteness, routeHint, fill, MODES } = require("./custom/flow-graph.cjs");
+const { SUCCESS_END, readRoot, readNodes, waitsOf, answerTarget, declaredReports, declaredCopies, stopsAt, stopOutcomes, incompleteness, routeHint, fill } = require("./custom/flow-graph.cjs");
 
 const EXIT_REFUSED = 1;
 const EXIT_USAGE = 2;
@@ -21,6 +21,7 @@ const FLOW = path.resolve(__dirname, "..");
 // A host may prefix the skill folder with its plugin, so a flow is known by its numbered name.
 const FLOW_NAME = /\d{2}-[a-z0-9-]+$/u;
 const STATE_FILE = "flow.json";
+const AUTO_FLAG = "--auto";
 const RUN_TEXTS = ["flow", "at", "mode"];
 // A path the printed close command would not hold inside double quotes.
 const UNQUOTABLE = /["$`]/u;
@@ -120,8 +121,8 @@ function unfaithfulCopies(root, run, task) {
 }
 
 function start(ctx, args) {
-  const [mode] = args;
-  if (args.length !== 1 || !MODES.includes(mode)) misuse("misuse-start");
+  if (args.length > 1 || (args.length && args[0] !== AUTO_FLAG)) misuse("misuse-start");
+  const mode = args.length ? "auto" : "interactive";
   const root = readFlowRoot();
   const found = ownRun(ctx);
   if (found && !root.ends.has(found.at)) {

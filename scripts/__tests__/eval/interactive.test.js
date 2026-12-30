@@ -13,7 +13,7 @@ test("a transcript becomes Claude calls paired with their output, the last text 
   const trace = normalizeTranscript([
     use("a", "Skill", { skill: "aidd-orchestrator:01-sdlc" }),
     result("a", "loaded"),
-    use("b", "Bash", { command: "node flow-state.cjs start interactive" }),
+    use("b", "Bash", { command: "node flow-state.cjs start" }),
     result("b", "started at frame"),
     say("Approve the spec?"),
   ]);

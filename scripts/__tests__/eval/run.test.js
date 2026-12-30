@@ -83,7 +83,7 @@ test("codex: the saved session gives each spawn as an Agent with its role, in or
   const trace = normalizeCodex(read("codex-stream.jsonl"), read("codex-rollout.jsonl"));
   const agents = trace.calls.filter((c) => c.tool === "Agent").map((c) => c.input.subagent_type);
   assert.deepEqual(agents, ["aidd-orchestrator-executor", "aidd-orchestrator-validator", "aidd-orchestrator-reviewer"]);
-  const start = trace.calls.findIndex((c) => c.tool === "Bash" && /flow-state\.cjs.*\bstart auto\b/.test(c.input.command));
+  const start = trace.calls.findIndex((c) => c.tool === "Bash" && /flow-state\.cjs.*\bstart\b/.test(c.input.command));
   assert.ok(start >= 0 && start < trace.calls.findIndex((c) => c.tool === "Agent"));
   assert.ok(trace.calls.some((c) => c.tool === "Skill" && c.input.skill === "aidd-orchestrator:04-small-change"));
   assert.match(trace.lastMessage, /^The `--auto` route applies/);
@@ -102,7 +102,7 @@ test("codex: the main session is the one no parent spawned", () => {
 
 const trace = {
   calls: [
-    { tool: "Bash", input: { command: "node flow-state.cjs start auto" }, output: "stopped => stopped" },
+    { tool: "Bash", input: { command: "node flow-state.cjs start --auto" }, output: "stopped => stopped" },
     { tool: "Agent", input: { subagent_type: "x-executor" }, output: "" },
     { tool: "Agent", input: { subagent_type: "x-reviewer" }, output: "" },
   ],
@@ -121,7 +121,7 @@ test("tool_used: counts calls matching input_match within min and max", () => {
 });
 
 test("tool_order: the first before precedes the first after", () => {
-  const before = { tool: "Bash", input_match: "start (auto|interactive)" };
+  const before = { tool: "Bash", input_match: "start\\b" };
   assert.equal(run(g("tool_order", { before, after: "Agent" })).passed, true);
   assert.equal(run(g("tool_order", { before: "Agent", after: before })).passed, false);
   assert.equal(run(g("tool_order", { before, after: "Skill" })).explanation, '"after" tool Skill never called');
@@ -136,7 +136,7 @@ test("regex: last message by default, trace over raw and normalized lines, a fil
   assert.equal(run(g("regex", { pattern: "nope", match: "not_contains" })).passed, true);
   assert.equal(run(g("regex", { target: "trace", pattern: "RAWSTREAM" })).passed, true);
   assert.equal(run(g("regex", { target: "trace", pattern: "stopped => stopped" })).passed, true);
-  assert.equal(run(g("regex", { target: "trace", pattern: "start auto" })).passed, true);
+  assert.equal(run(g("regex", { target: "trace", pattern: "start --auto" })).passed, true);
   const cwd = tmp();
   fs.mkdirSync(path.join(cwd, "src"));
   fs.writeFileSync(path.join(cwd, "src", "slug.js"), "maxLength");

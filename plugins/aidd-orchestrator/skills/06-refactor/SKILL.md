@@ -6,7 +6,7 @@ argument-hint: "[--auto] scope | audit report"
 
 # Refactor code end to end
 
-Before any other step, start the run with `scripts/flow-state.cjs <task-folder> start <auto|interactive>` from this skill's own folder, not the project's, then follow what it prints: the task folder is the request's own, reused or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, and the mode is `auto` only when the request carries `--auto`.
+Before any other step, start the run with `scripts/flow-state.cjs <task-folder> start` from this skill's own folder, not the project's, then follow what it prints: the task folder is the request's own, reused or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, and `--auto` is added only when the request carries it.
 
 ```mermaid
 flowchart TD
