@@ -227,21 +227,21 @@ describe("the engine translate()", () => {
   });
 
   describe("opencode target (flat mode)", () => {
-    it("emits commands under .opencode/commands/sample-plugin/ with name prefix", () => {
+    it("emits commands under .opencode/commands/sample-plugin/, named by their path", () => {
       const files = translator.translate(makeDist(), opencode);
       const greet = files.find(
         (f) => f.relativePath === ".opencode/commands/sample-plugin/greet.md"
       );
       expect(greet).toBeDefined();
-      expect(greet?.content).toContain("name: 'aidd-sample-plugin:greet'");
+      expect(greet?.content).not.toContain("name:");
     });
 
     it("emits agents at their native flat path", () => {
       expect(pathsFor(opencode)).toContain(".opencode/agents/sample-plugin-reviewer.md");
     });
 
-    it("emits skills under .opencode/skills/sample-plugin/", () => {
-      expect(pathsFor(opencode)).toContain(".opencode/skills/sample-plugin/hello/SKILL.md");
+    it("emits skills as .opencode/skills/sample-plugin-<skill>/", () => {
+      expect(pathsFor(opencode)).toContain(".opencode/skills/sample-plugin-hello/SKILL.md");
     });
 
     it("emits a rule at the top of .opencode/rules/, named by its plugin", () => {

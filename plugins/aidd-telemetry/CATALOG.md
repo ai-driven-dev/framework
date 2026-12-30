@@ -28,21 +28,19 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [hooks.json](hooks/hooks.json) |
 | [ledger.cjs](hooks/ledger.cjs) |
 | [task.cjs](hooks/task.cjs) |
+| [task.messages.json](hooks/task.messages.json) |
 
 #### `hooks/lib`
 
 | File |
 |------|
 | [aidd.cjs](hooks/lib/aidd.cjs) |
-| [claude-only.cjs](hooks/lib/claude-only.cjs) |
-| [codex-session-file.cjs](hooks/lib/codex-session-file.cjs) |
 | [consent.cjs](hooks/lib/consent.cjs) |
 | [context.cjs](hooks/lib/context.cjs) |
 | [git.cjs](hooks/lib/git.cjs) |
 | [host.cjs](hooks/lib/host.cjs) |
 | [jsonl.cjs](hooks/lib/jsonl.cjs) |
 | [telemetry-dir.cjs](hooks/lib/telemetry-dir.cjs) |
-| [tool.cjs](hooks/lib/tool.cjs) |
 
 ### `skills`
 

@@ -15,7 +15,7 @@ module.exports = (ctx) => {
     if (!fs.existsSync(abs)) continue;
     const fm = frontmatter(readText(abs));
     for (const key of ["model", "effort"]) {
-      if (key in fm.fields) found.push({ file: path.relative(ctx.root, abs), line: fm.fieldLine[key], offending: `${key}: ${fm.fields[key]}`, fix: `remove ${key} from the front matter, the host picks it` });
+      if (key in fm.fields) found.push({ file: path.relative(ctx.root, abs), line: fm.fieldLine[key], offending: `${key}: ${fm.fields[key]}`, values: { key } });
     }
   }
   return found;

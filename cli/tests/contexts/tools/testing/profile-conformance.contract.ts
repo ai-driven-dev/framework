@@ -1,6 +1,5 @@
 import { isAbsolute } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CONFIG_MCP } from "../../../../src/contexts/tools/contract/config-refs.js";
 import type { AiTool, IdeToolConfig } from "../../../../src/contexts/tools/domain/profile.js";
 import { isProfileSectionKey } from "../../../../src/contexts/tools/domain/profile.js";
 import { AgentsSection } from "../../../../src/contexts/tools/domain/sections/agents-section.js";
@@ -215,6 +214,12 @@ export const PROFILE_CHECKS: readonly ConformanceCheck<ConformanceSubject>[] = [
     if (plugins?.kind !== "flat" || flat === undefined) return;
     expect(flat.artifacts.hooks.supported).toBe(plugins.hooksAcceptance().accepts);
   }),
+  aiCheck("lets its flat build carry the commands its flat install writes", (profile) => {
+    const flat = profile.buildContracts?.flat?.();
+    if (profile.plugins()?.kind !== "flat" || flat === undefined) return;
+    if (capability(profile, "commands", CommandsSection) === undefined) return;
+    expect(flat.artifacts.commands?.supported).toBe(true);
+  }),
   aiCheck("names a variable, never a path", (profile) => {
     const plugins = profile.plugins();
     if (plugins?.kind !== "native") return;
@@ -233,11 +238,6 @@ export const PROFILE_CHECKS: readonly ConformanceCheck<ConformanceSubject>[] = [
   }),
   aiCheck("declares a plugins capability", (profile) => {
     expect(profile.plugins()).not.toBeNull();
-  }),
-  aiCheck("feeds its mcp file from the mcp config", (profile) => {
-    const config = profile.section("mcp")?.config;
-    if (config === undefined) return;
-    expect(config.consumes(CONFIG_MCP)).toBe(true);
   }),
   aiCheck("settles several candidate config files as its mcp config declares", async (profile) => {
     const config = profile.section("mcp")?.config;

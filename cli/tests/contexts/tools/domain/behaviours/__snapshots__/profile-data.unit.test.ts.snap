@@ -517,7 +517,9 @@ exports[`the data each registered profile declares > kilo 1`] = `
   "builds": [
     "flat",
   ],
-  "configFiles": {},
+  "configFiles": {
+    "aidd-bridge.js": ".kilo/hooks/aidd-bridge.js",
+  },
   "directory": ".kilo/",
   "displayName": "Kilo Code",
   "distribution": {
@@ -590,7 +592,7 @@ exports[`the data each registered profile declares > kilo 1`] = `
     "flatLayout": {
       "namespacePrefix": "aidd-",
       "rules": "top-level-no-frontmatter",
-      "skillLayout": "nested",
+      "skillLayout": "single-level",
     },
     "kind": "flat",
   },
@@ -705,7 +707,11 @@ exports[`the data each registered profile declares > kiro 1`] = `
         "*",
       ],
     },
-    "commands": null,
+    "commands": {
+      "argument-hint": "<name>",
+      "description": "Greet someone",
+      "name": "aidd:01:greet",
+    },
     "rules": {
       "a description alone": {
         "inclusion": "always",
@@ -752,6 +758,16 @@ exports[`the data each registered profile declares > kiro 1`] = `
       "reviewer.md": ".kiro/agents/reviewer.md",
       "team/sub/reviewer.md": ".kiro/agents/reviewer.md",
     },
+    "commands": {
+      "00_behavior/auto_accept.md": ".kiro/prompts/aidd-auto_accept.md",
+      "01-plan/greet.md": ".kiro/prompts/aidd-greet.md",
+      "01_plan/02_steps/review.md": ".kiro/prompts/aidd-review.md",
+      "04_code/implement.md": ".kiro/prompts/aidd-implement.md",
+      "commit": ".kiro/prompts/aidd-commit",
+      "commit.md": ".kiro/prompts/aidd-commit.md",
+      "review.prompt.md": ".kiro/prompts/aidd-review.prompt.md",
+      "v2-tools/x.md": ".kiro/prompts/aidd-x.md",
+    },
     "rules": {
       "00-architecture/.gitkeep": ".kiro/steering/00-architecture/.gitkeep",
       "01-standards/1-mermaid.md": ".kiro/steering/01-standards/1-mermaid.md",
@@ -777,6 +793,7 @@ exports[`the data each registered profile declares > kiro 1`] = `
   "sections": [
     "agents",
     "skills",
+    "commands",
     "rules",
     "hooks",
     "layout",
@@ -793,6 +810,7 @@ exports[`the data each registered profile declares > opencode 1`] = `
     "flat",
   ],
   "configFiles": {
+    "aidd-bridge.js": ".opencode/hooks/aidd-bridge.js",
     "opencode-events.js": ".opencode/hooks/opencode-events.js",
   },
   "directory": ".opencode/",
@@ -866,7 +884,7 @@ exports[`the data each registered profile declares > opencode 1`] = `
     "flatLayout": {
       "namespacePrefix": "aidd-",
       "rules": "top-level-no-frontmatter",
-      "skillLayout": "nested",
+      "skillLayout": "single-level",
     },
     "kind": "flat",
   },

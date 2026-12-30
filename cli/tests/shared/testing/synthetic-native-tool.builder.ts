@@ -1,5 +1,4 @@
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
-import { MCP_CONFIG_REF } from "../../../src/contexts/tools/contract/config-refs.js";
 import { declareHooks } from "../../../src/contexts/tools/domain/formats/hooks/declaration.js";
 import { projectHooksSupport } from "../../../src/contexts/tools/domain/formats/hooks/routes.js";
 import { toTypedMcpSection } from "../../../src/contexts/tools/domain/formats/mcp/typed-mcp-section.js";
@@ -194,7 +193,6 @@ const MCP_CONFIG = defineAiTool({
         format: "json",
         mergeStrategy: "framework-prime",
         transformContent: toTypedMcpSection,
-        consumes: [MCP_CONFIG_REF],
       }),
     },
     hooks: { delivery: { kind: "none", reason: "the synthetic MCP tool runs no hooks" } },

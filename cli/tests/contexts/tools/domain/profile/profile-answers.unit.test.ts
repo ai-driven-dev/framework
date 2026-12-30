@@ -10,7 +10,11 @@ import {
 } from "../../../../../src/contexts/tools/domain/profile/profile-answers.js";
 import { ConfigSection } from "../../../../../src/contexts/tools/domain/sections/config-section.js";
 
-const settings = new ConfigSection({ outputPath: ".x/settings.json", mergeStrategy: "none" });
+const settings = new ConfigSection({
+  outputPath: ".x/settings.json",
+  mergeStrategy: "none",
+  staticContent: "{}",
+});
 const assets = [
   { name: "a.json", content: {}, destination: ".x/a.json", delivery: "install" as const },
   { name: "b.json", content: {}, destination: ".x/b.json", delivery: "runtime" as const },

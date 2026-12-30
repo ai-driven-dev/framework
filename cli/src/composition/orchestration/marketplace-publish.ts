@@ -1,3 +1,4 @@
+import { WriteCatalogReadme } from "../../contexts/distribution/application/publish/write-catalog-readme.use-case.js";
 import type { ToolCatalog } from "../../contexts/tools/contract/tool-catalog.js";
 import { PublishMarketplaces } from "../../orchestration/marketplace/publish/publish-marketplaces.use-case.js";
 import { PublishToolCatalog } from "../../orchestration/marketplace/publish/publish-tool-catalog.use-case.js";
@@ -29,7 +30,10 @@ export function wireMarketplacePublish(base: Base, assetProvider: AssetProvider)
     publishMarketplaces: new PublishMarketplaces(
       base.tools,
       new PublishToolCatalog(
-        marketplaceBuildOf(base.tools, { fs: base.fs, logger: base.logger, assetProvider }),
+        {
+          ...marketplaceBuildOf(base.tools, { fs: base.fs, logger: base.logger, assetProvider }),
+          writeReadme: (request) => new WriteCatalogReadme(base.fs, base.fs).execute(request),
+        },
         () => makeTemporaryDirectory("aidd-publish-"),
         base.tagCatalogRelease,
         base.verifyCatalogInstall,

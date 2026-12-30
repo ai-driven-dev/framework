@@ -8,7 +8,6 @@ import { SyncServerPlugins } from "../contexts/host-registration/application/ser
 import { WithdrawFromHost } from "../contexts/host-registration/application/withdraw/withdraw-from-host.use-case.js";
 import { ConfigFileMergerAdapter } from "../contexts/installation/infrastructure/config-file-merger-adapter.js";
 import { ManifestRepositoryAdapter } from "../contexts/installation/infrastructure/manifest-repository-adapter.js";
-import { PlatformAdapter } from "../contexts/installation/infrastructure/platform-adapter.js";
 import { UserManifestRepositoryAdapter } from "../contexts/installation/infrastructure/user-manifest-repository-adapter.js";
 import type { HostLocation } from "../contexts/tools/contract/home-path.js";
 import { JsoncWriter } from "../contexts/tools/infrastructure/jsonc-writer.adapter.js";
@@ -193,7 +192,6 @@ export function wireBase(options: BaseOptions) {
     projectRoot,
     logger,
     currentVersion: pkg.version,
-    platform: new PlatformAdapter(),
     prompter: terminalPrompter(),
     userSourceReferences,
     catalogSwitch: options.catalogSwitch,

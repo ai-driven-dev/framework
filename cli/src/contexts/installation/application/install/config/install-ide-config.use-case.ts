@@ -1,4 +1,3 @@
-import { basename } from "node:path";
 import type { InstallationFile } from "../../../../../shared/domain/installation-file.js";
 import { mergesIntoFile } from "../../../../../shared/domain/merge.js";
 import type { IdeToolId } from "../../../../../shared/domain/tool.js";
@@ -101,9 +100,9 @@ export class InstallIdeConfig {
       manifest: options.manifest,
     });
     if (userOwned) return null;
-    const fileName = basename(outputPath);
-    const asset = this.deps.assets.loadConfigAsset(options.toolId, fileName);
-    const content = typeof asset === "string" ? asset : JSON.stringify(asset, null, 2);
-    return capability.fileOf(content);
+    const content = capability.resolveStaticContent((fileName) =>
+      this.deps.assets.loadConfigAsset(options.toolId, fileName)
+    );
+    return content === null ? null : capability.fileOf(content);
   }
 }

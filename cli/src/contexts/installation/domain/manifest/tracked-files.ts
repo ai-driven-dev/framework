@@ -14,11 +14,7 @@ export interface TrackedFileData {
 }
 
 export function toTrackedFiles(files: readonly InstallationFile[]): TrackedFile[] {
-  return files.map((f) => ({
-    relativePath: f.relativePath,
-    hash: f.hash,
-    ...(f.frameworkPath !== undefined && { frameworkPath: f.frameworkPath }),
-  }));
+  return files.map((f) => ({ relativePath: f.relativePath, hash: f.hash }));
 }
 
 export function toTrackedFileData(files: readonly TrackedFile[]): TrackedFileData[] {

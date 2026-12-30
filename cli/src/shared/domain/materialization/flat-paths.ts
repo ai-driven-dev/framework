@@ -1,4 +1,4 @@
-import { basename } from "../paths.model.js";
+import { commandFilePath } from "./command-file-path.js";
 
 export function agentStem(agentFile: string): string {
   return agentFile.replace(/(\.agent)?\.md$/, "");
@@ -19,12 +19,13 @@ export interface FlatArtifactLayout {
   /** For a tool reading no frontmatter, or whose `ruleMarkdown` writes the frontmatter it reads. */
   readonly rules: "nested" | "top-level-no-frontmatter" | "top-level";
   readonly agent: { readonly ext: string } | { readonly folderFile: string };
+  readonly commandsDir: string | null;
 }
 
 export function flatArtifactLayout(
   directory: string,
   parts: Pick<FlatArtifactLayout, "skills" | "agent"> &
-    Partial<Pick<FlatArtifactLayout, "skillsDir" | "agentsDir" | "rulesDir" | "rules">>
+    Partial<Omit<FlatArtifactLayout, "directory" | "skills" | "agent">>
 ): FlatArtifactLayout {
   return {
     directory,
@@ -34,6 +35,7 @@ export function flatArtifactLayout(
     skills: parts.skills,
     rules: parts.rules ?? "nested",
     agent: parts.agent,
+    commandsDir: parts.commandsDir ?? null,
   };
 }
 
@@ -75,8 +77,8 @@ export function flatSectionPath(
   if (section === "agents") return flatAgentFilePath(layout, plugin, name);
   const top = flatRulesPlacement(layout, plugin);
   if (section === "rules" && top !== null) return `${top.prefix}${name.replaceAll("/", "-")}`;
-  const file = section === "commands" ? basename(name) : name;
-  return `${layout.directory}${section}/${plugin}/${file}`;
+  if (section === "commands") return commandFilePath(layout, plugin, name);
+  return `${layout.directory}${section}/${plugin}/${name}`;
 }
 
 /** Limit: a tool with its own rule frontmatter gets a glob too; none declares a config artifact. */
@@ -109,9 +111,7 @@ export function ownsFlatArtifact(
   const skill = below(layout.skillsDir);
   if (skill !== null) return skill.startsWith(`${plugin}${layout.skills === "nested" ? "/" : "-"}`);
   if (rulesGlobOf(flatRulesPlacement(layout, plugin), [relativePath]) !== null) return true;
-  if (relativePath.startsWith(flatSectionPath(layout, "commands", { plugin, name: "" }))) {
-    return true;
-  }
+  if (relativePath.startsWith(commandFilePath(layout, plugin, ""))) return true;
   return below(layout.agentsDir)?.startsWith(`${plugin}-`) ?? false;
 }
 

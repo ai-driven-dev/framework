@@ -8,10 +8,10 @@ module.exports = (ctx) => {
   return sections.flatMap((section) => {
     const offending = `## ${section.name}`;
     const rank = section.name === CLOSED ? CATEGORIES.length : CATEGORIES.indexOf(section.name);
-    if (rank < 0) return [{ line: section.line, offending, fix: `use a category of: ${CATEGORIES.join(", ")}` }];
-    if (rank <= previous) return [{ line: section.line, offending, fix: `write each category once, in this order: ${CATEGORIES.join(", ")}, then Closed` }];
+    if (rank < 0) return [{ line: section.line, offending, case: "unknown-category", values: { categories: CATEGORIES.join(", ") } }];
+    if (rank <= previous) return [{ line: section.line, offending, case: "category-order", values: { categories: CATEGORIES.join(", ") } }];
     previous = rank;
-    if (!gaps.some((gap) => gap.category === section.name)) return [{ line: section.line, offending, fix: "omit a section without gaps" }];
+    if (!gaps.some((gap) => gap.category === section.name)) return [{ line: section.line, offending, case: "empty-section" }];
     return [];
   });
 };

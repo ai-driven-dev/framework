@@ -5,10 +5,8 @@ import type {
   NativeActivationSpec,
   NativeRegistrationSection,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import type { ShippedConfig } from "../../contexts/tools/contract/tool-profile.js";
 import { buildCodexContract } from "../../contexts/tools/domain/behaviours/codex/codex-build.model.js";
-import { mergeCodexConfigToml } from "../../contexts/tools/domain/behaviours/codex/codex-config.model.js";
 import { buildCodexFlatContract } from "../../contexts/tools/domain/behaviours/codex/codex-flat-build.model.js";
 import {
   CODEX_INSTRUCTIONS_DIR,
@@ -79,7 +77,6 @@ const hooks = declareHooks(
     config: {
       outputPath: ".codex/hooks.json",
       mergeStrategy: "user-prime",
-      consumes: ["codex-hooks"],
     },
   }
 );
@@ -148,8 +145,6 @@ const CODEX_LAYOUT = nativeLayout({
 const MCP_CONFIG: McpTomlDeclaration = {
   outputPath: ".codex/config.toml",
   format: "toml",
-  mergeWith: mergeCodexConfigToml,
-  consumes: [MCP_CONFIG_REF],
 };
 
 // Guidance is read only from AGENTS.md; `.codex/rules/` is Starlark: use `.codex/instructions/`.

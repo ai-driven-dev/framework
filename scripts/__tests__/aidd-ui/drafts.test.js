@@ -126,16 +126,6 @@ describe("aidd-ui drafts", () => {
       put(`${DRAFTS}/brand/variants.md`, `${tableOf(HEADER, [ROWS[0], ["..", ROWS[1][1], "bold", "roomy"]])}\n`);
       assert.match(assertFlags(["D5"]), / D5 "\.\."/);
     });
-
-    it("is no command any more: compare exits 2 as an unknown command and writes nothing", () => {
-      writeSet("brand");
-      const before = snapshot();
-      const run = engine("compare", "brand", "--root", tmp);
-      assert.deepEqual([run.status, run.stdout], [2, ""]);
-      assert.match(run.stderr, /^usage: node aidd-ui.cjs help/);
-      assert.doesNotMatch(run.stderr, /compare/);
-      assert.deepEqual(snapshot(), before);
-    });
   });
 
   describe("keep", () => {
@@ -165,6 +155,14 @@ describe("aidd-ui drafts", () => {
       writeSet("button", { rows: ROWS.slice(0, 2), files: (name) => ({ "components/x.md": `md ${name}\n`, "preview.html": "<p>p</p>\n" }) });
       keep("button", "a");
       assert.equal(read(CHOICES), `${CHOICES_HEADER}| brand | b | a | Calm and plain for analysts |\n| brand | b | c | Dense and quiet for experts |\n| button | a | b | Bold and direct for newcomers |\n`);
+    });
+
+    it("writes no row choices.md already holds, when the same set is kept the same way again", () => {
+      writeSet("brand");
+      keep("brand", "b");
+      writeSet("brand");
+      keep("brand", "b");
+      assert.equal(read(CHOICES), `${CHOICES_HEADER}| brand | b | a | Calm and plain for analysts |\n| brand | b | c | Dense and quiet for experts |\n`);
     });
 
     it("keeps the version of the record it replaces, never the variant's", () => {

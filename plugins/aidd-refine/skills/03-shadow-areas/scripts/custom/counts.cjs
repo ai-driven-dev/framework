@@ -7,7 +7,7 @@ module.exports = (ctx) => {
   const status = count === 0 ? "clean" : "open";
   const { fields, fieldLine } = ctx.fm;
   const found = [];
-  if (fields.open !== undefined && fields.open !== String(count)) found.push({ line: fieldLine.open, offending: `open: ${fields.open}`, fix: `count the open gaps: ${count}` });
-  if (["clean", "open"].includes(fields.status) && fields.status !== status) found.push({ line: fieldLine.status, offending: `status: ${fields.status}`, fix: `set status: ${status}` });
+  if (fields.open !== undefined && fields.open !== String(count)) found.push({ line: fieldLine.open, offending: `open: ${fields.open}`, case: "open-count", values: { count } });
+  if (["clean", "open"].includes(fields.status) && fields.status !== status) found.push({ line: fieldLine.status, offending: `status: ${fields.status}`, case: "status", values: { status } });
   return found;
 };

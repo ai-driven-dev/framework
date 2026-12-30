@@ -7,6 +7,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { ERROR, rootFiles, lintFile, formatFindings } = require("./lib/memory-lint.cjs");
+const { CONTEXT_FILES: TOOL_FILES, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, hostsReport } = require("./lib/detect.cjs");
 
 const MEMORY_DIR = "aidd_docs/memory";
 const DOCS_README = "aidd_docs/README.md";
@@ -15,7 +16,7 @@ const TEMPLATES = path.join(__dirname, "..", "assets", "templates");
 
 // The capability table of `references/capabilities.md`; a test holds them equal.
 const ALWAYS_WRITTEN = Object.freeze(["project-brief.md", "architecture.md", "codebase-map.md", "coding-assertions.md", "testing.md", "vcs.md", "ecosystem.md"]);
-const CONDITIONAL_FILES = Object.freeze(["backlog.md", "sources.md", "po-practices.md", "deployment.md", "api.md", "cli.md", "package.md", "auth.md", "database.md", "data.md", "messaging.md", "realtime.md", "ui.md", "mobile.md", "desktop.md"]);
+const CONDITIONAL_FILES = Object.freeze(["backlog.md", "sources.md", "po-practices.md", "deployment.md", "api.md", "cli.md", "package.md", "auth.md", "database.md", "data.md", "messaging.md", "realtime.md", "ui.md", "mobile.md", "desktop.md", "browsing.md"]);
 const ROW_FILES = Object.freeze([...ALWAYS_WRITTEN, ...CONDITIONAL_FILES]);
 const ACCEPTED_NAMES = Object.freeze({
   "ecosystem.md": ["integration.md"],
@@ -23,29 +24,10 @@ const ACCEPTED_NAMES = Object.freeze({
   "ui.md": ["design.md", "forms.md", "navigation.md"],
 });
 
-// The tool table of `references/tools.md`; a test holds them equal.
-const TOOL_FILES = Object.freeze({
-  claude: "CLAUDE.md",
-  codex: "AGENTS.md",
-  cursor: "AGENTS.md",
-  opencode: "AGENTS.md",
-  kilo: "AGENTS.md",
-  kiro: "AGENTS.md",
-  kimi: "AGENTS.md",
-  antigravity: "AGENTS.md",
-  copilot: "AGENTS.md",
-});
-
-// Spelled as the memory hook spells them; a test holds them equal.
-const BLOCK_OPEN = "<!-- aidd_project_memory:start -->";
-const BLOCK_CLOSE = "<!-- aidd_project_memory:end -->";
-const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
-const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
 const COPILOT_FILE = ".github/copilot-instructions.md";
 const COPILOT_POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
-const MARKERS = [BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE];
 
-const USAGE = "usage: project-memory.cjs changes | scaffold [file...] | wire <tool...> | check";
+const USAGE = "usage: project-memory.cjs changes | detect | scaffold [file...] | wire <tool...> | check";
 
 class UsageError extends Error {}
 
@@ -183,7 +165,12 @@ function check(root) {
   return { lines: formatFindings("check", found), status: found.some((finding) => finding.severity === ERROR) ? 1 : 0 };
 }
 
-const COMMANDS = { changes, scaffold, wire, check };
+/** The host AI tools installed in the project, and those not wired to its memory. */
+function detect(root) {
+  return [JSON.stringify(hostsReport(root))];
+}
+
+const COMMANDS = { changes, detect, scaffold, wire, check };
 
 function main(argv) {
   const [command, ...args] = argv;

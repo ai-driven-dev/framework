@@ -1,12 +1,10 @@
 import { join } from "node:path";
 import { placedRulesGlobOf } from "../../../../shared/domain/materialization/artifact-path.js";
-import {
-  carriesRelease,
-  SOURCE_PLUGIN_MANIFEST_RELATIVE,
-} from "../../../../shared/domain/plugin/canon-paths.js";
+import { SOURCE_PLUGIN_MANIFEST_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
 import type { PluginName } from "../../../../shared/domain/plugin/plugin-name.js";
 import type { SourceMarketplaceRef } from "../../../../shared/domain/plugin/source-refs.js";
+import { parseJsonOrRefuse } from "../../../../shared/domain/reading/json-file.js";
 import { asPlainObject } from "../../../../shared/domain/reading/plain-object.js";
 import {
   MarketplaceOutDirNotEmptyError,
@@ -70,7 +68,6 @@ export class DiskSink implements PluginTreeSink {
       (await writePluginHooks(this.deps, t, {
         name: plugin.name,
         hooks,
-        carriesRelease: carriesRelease(plugin.name, canon.components.hooks),
       })) + (await writePluginMcp(this.deps, t, { name: plugin.name, mcp }));
     return {
       files: manifest + files.length + folded,
@@ -94,8 +91,12 @@ export class DiskSink implements PluginTreeSink {
   }
 
   private async validateSourceManifest(pluginSrc: string): Promise<void> {
-    const raw = await this.deps.fs.readFile(join(pluginSrc, SOURCE_PLUGIN_MANIFEST_RELATIVE));
-    this.deps.schemaCheck.validate("plugin-manifest", JSON.parse(raw));
+    this.deps.schemaCheck.validate("plugin-manifest", await this.readSourceManifest(pluginSrc));
+  }
+
+  private async readSourceManifest(pluginSrc: string): Promise<unknown> {
+    const path = join(pluginSrc, SOURCE_PLUGIN_MANIFEST_RELATIVE);
+    return parseJsonOrRefuse(await this.deps.fs.readFile(path), path);
   }
 
   /** A built file, at its place under outDir. A flat build refuses one a first build wrote. */
@@ -109,8 +110,7 @@ export class DiskSink implements PluginTreeSink {
   private async writeManifest(t: DiskTarget, canon: PluginDistribution, pluginSrc: string) {
     const { contract } = t;
     if (!contract.synthesizeManifest || !contract.manifestFileRelative) return 0;
-    const raw = await this.deps.fs.readFile(join(pluginSrc, SOURCE_PLUGIN_MANIFEST_RELATIVE));
-    const source = asPlainObject(JSON.parse(raw)) ?? {};
+    const source = asPlainObject(await this.readSourceManifest(pluginSrc)) ?? {};
     const synthesized = contract.synthesizeManifest(source, presenceOf(canon), (warning) =>
       this.deps.logger.warn(warning)
     );

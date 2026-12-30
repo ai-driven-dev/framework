@@ -5,12 +5,8 @@ import type {
   ToolBuildContract,
 } from "../../../../shared/domain/materialization/build-contract.js";
 import { basename } from "../../../../shared/domain/paths.model.js";
-import {
-  carriesRelease,
-  PLUGIN_MCP_RELATIVE,
-} from "../../../../shared/domain/plugin/canon-paths.js";
+import { PLUGIN_HOOKS_RELATIVE } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { PluginDistribution } from "../../../../shared/domain/plugin/plugin-distribution.js";
-import { PLUGIN_HOOKS_RELATIVE } from "../canon-format.js";
 import { agentLinks } from "../rules/agent-markdown.js";
 import {
   agentShape,
@@ -21,7 +17,14 @@ import { relativeLinks } from "../rules/links.js";
 import type { FrameworkBuildMode } from "../translate-profile.js";
 import { buildFlatPlans } from "./build-flat.js";
 import { flatRules } from "./build-flat-rules.js";
-import { agentFiles, convertedHooksFile, hooksPath, isEntry } from "./build-shared.js";
+import {
+  agentFiles,
+  convertedHooksFile,
+  hooksPath,
+  isEntry,
+  marketplaceCommands,
+  marketplaceMcp,
+} from "./build-shared.js";
 
 /** A flat layout leaves its MCP servers and hooks file to the sink, which merges them. */
 export function buildPlans(
@@ -36,7 +39,7 @@ function marketplacePlans(
   canon: PluginDistribution,
   contract: ToolBuildContract
 ): PlannedComponents {
-  const { agents, hooks, mcp, rules, skills } = contract.artifacts;
+  const { agents, commands, hooks, mcp, rules, skills } = contract.artifacts;
   const { pluginRootToken } = contract;
   const hookPlans = hooks.supported
     ? marketplaceHooks(canon, hooks, pluginRootToken)
@@ -44,6 +47,7 @@ function marketplacePlans(
   return {
     plans: [
       ...(agents.supported ? marketplaceAgents(canon, agents) : []),
+      ...(commands?.supported ? marketplaceCommands(canon, commands) : []),
       ...hookPlans.plans,
       ...(mcp.supported ? marketplaceMcp(canon, mcp, pluginRootToken) : []),
       ...(rules?.supported ? marketplaceRules(canon, rules) : []),
@@ -99,9 +103,8 @@ function marketplaceHooks(
   const shipped = canon.components.hooks.filter(
     ({ relativePath }) => !(artifact.skipHooksJson && relativePath === PLUGIN_HOOKS_RELATIVE)
   );
-  const conversion = { plugin, carriesRelease: carriesRelease(plugin, canon.components.hooks) };
   const plans = shipped.map((file) => {
-    const converted = convertedHooksFile(artifact, file, conversion);
+    const converted = convertedHooksFile(artifact, file, plugin);
     warnings.push(...converted.warnings);
     return {
       source: file.relativePath,
@@ -113,23 +116,6 @@ function marketplaceHooks(
     };
   });
   return { plans, warnings };
-}
-
-function marketplaceMcp(
-  canon: PluginDistribution,
-  artifact: SupportedArtifact,
-  rootToken: string | undefined
-): ComponentPlan[] {
-  const plugin = canon.manifest.name;
-  return canon.components.mcp.map(({ relativePath, content }) => ({
-    source: relativePath,
-    path: `plugins/${plugin}/${artifactPath(artifact, plugin, PLUGIN_MCP_RELATIVE)}`,
-    content,
-    shape: artifact.transform
-      ? (text) => artifact.transform?.(text, plugin, PLUGIN_MCP_RELATIVE) ?? text
-      : undefined,
-    rootToken,
-  }));
 }
 
 function marketplaceSkills(

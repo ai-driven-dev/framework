@@ -4,9 +4,6 @@
  * the host's stdin into a neutral event, `answer()` and `continueTurn()` print the host's own
  * answer. The build puts one such adapter per tool at `hooks/lib/host.cjs`; the plugin tree
  * ships Claude Code's. Node built-ins only; anything unreadable is no event, and prints nothing.
- * A level 2 PostToolUse answer is held, and released at the next model call by this file run as the
- * PreInvocation hook's command: agy takes no context from a PostToolUse answer, and that call's
- * PreInvocation is where it can still inject (https://antigravity.google/docs/hooks).
  */
 const fs = require("node:fs");
 const os = require("node:os");
@@ -103,61 +100,12 @@ function injected(texts) {
   return { injectSteps: texts.map((text) => ({ systemMessage: { systemMessage: text } })) };
 }
 
-const HELD_FOLDER = "held-answers";
-
-/** Where the texts held for a conversation wait, or null when there is no safe place. The file is
- * named by a digest of the id, which the host does not promise is a plain name. */
-function heldFile(conversationId, create) {
-  if (typeof conversationId !== "string") return null;
-  const folder = hooksFolder(HELD_FOLDER, create);
-  const name = require("node:crypto").createHash("sha256").update(conversationId).digest("hex");
-  return folder === null ? null : path.join(folder, name);
-}
-
-/** Holds `text` for the session's next model call, one JSON line per text. A session ended before
- * that call leaves its file in the temp directory. */
-function hold(text) {
-  try {
-    const file = heldFile(current.sessionId, true);
-    if (file === null) return;
-    fs.appendFileSync(file, `${JSON.stringify(text)}\n`, { mode: 0o600 });
-  } catch {}
-}
-
-/** The texts held for a conversation, in the order held, which are held no more. The file is
- * renamed before it is read, so a flat and a plugin install of the owner release it once. */
-function takeHeld(conversationId) {
-  const file = heldFile(conversationId, false);
-  if (file === null) return [];
-  const claimed = `${file}.${process.pid}`;
-  try {
-    fs.renameSync(file, claimed);
-  } catch {
-    return [];
-  }
-  try {
-    return fs.readFileSync(claimed, "utf8").split("\n").filter(Boolean).map(JSON.parse);
-  } catch {
-    return [];
-  } finally {
-    fs.rmSync(claimed, { force: true });
-  }
-}
-
-/** Prints what was held for the conversation of the PreInvocation on stdin. */
-function release() {
-  const texts = takeHeld(readPayload()?.conversationId);
-  if (texts.length > 0) print(injected(texts));
-}
-
-/** A Stop answer continues the turn. A SessionStart answer is an injected system message, which
- * `agy` hands the model before its first call. A PostToolUse answer is held when it requires
- * something (level 2), for `release`; one that only informs is dropped. */
-function answer({ level, text } = {}) {
-  if (typeof text !== "string" || text === "") return;
-  if (current?.event === "Stop") return continueTurn(text);
-  if (current?.event === "PostToolUse" && level === 2) return hold(text);
-  if (current?.event === "SessionStart") print(injected([text]));
+/** A SessionStart answer is an injected system message, which `agy` hands the model before its
+ * first call. `agy` takes no context from a PostToolUse answer, and at Stop only a continuation
+ * reaches the model, so neither prints anything (https://antigravity.google/docs/hooks). */
+function answer({ text } = {}) {
+  if (current?.event !== "SessionStart" || typeof text !== "string" || text === "") return;
+  print(injected([text]));
 }
 
 /** Refuses the tool call about to run, with `reason` as what the model is told. Does nothing at any
@@ -204,6 +152,33 @@ function hooksFolder(name, create) {
   return ownFolder(hooks, create) && ownFolder(own, create) ? own : null;
 }
 
-module.exports = { readEvent, answer, continueTurn, refuse, release, ownFolder, hooksFolder };
+/** Runs `hook` on the host's event and answers its verdict in this host's terms: `inform`, which
+ * never holds a turn end, `continue` before the turn ends, or `refuse` the tool about to run. Its
+ * `text` for the model and `person` for the person are lists of `{ case, values }`, each a
+ * message of what `messages` loads, with its `{name}` filled. A hook that throws, or whose messages fail to load or lack a
+ * case, answers nothing and exits 0, with one line on standard error. */
+function run(hook, messages = () => ({})) {
+  let loaded;
+  const told = (said = []) =>
+    said
+      .map(({ case: name, values = {} }) => {
+        if (!Object.hasOwn(loaded, name)) throw new Error(`no message for case ${name}`);
+        return loaded[name].replace(/\{(\w+)\}/gu, (whole, key) =>
+          key in values ? values[key] : whole
+        );
+      })
+      .join("\n");
+  try {
+    const event = readEvent();
+    const verdict = event === undefined ? undefined : hook(event);
+    loaded = messages();
+    const [text, person] = [told(verdict?.text), told(verdict?.person)];
+    if (verdict?.kind === "inform") answer({ text, person });
+    else if (verdict?.kind === "continue") continueTurn(text, person);
+    else if (verdict?.kind === "refuse") refuse(text);
+  } catch (error) {
+    process.stderr.write(`aidd hook failed: ${String(error?.message ?? error).split("\n")[0]}\n`);
+  }
+}
 
-if (require.main === module) release();
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

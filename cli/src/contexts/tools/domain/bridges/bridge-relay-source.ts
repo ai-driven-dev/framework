@@ -52,19 +52,42 @@ async function refuseToolUse(call, output, directory) {
   if (refusal !== null) throw new Error(refusal);
 }
 
+/** The answers of every PostToolUse hook of this plugin for a call, run together, in list order. */
+function toolAnswers(call, directory) {
+  return Promise.all(postToolUseCallsFor(call, directory).map((hook) => answerOf(hook.script, hook.args, hook.payload, directory)));
+}
+
+/** The bridges of this host process, by hooks folder, and the calls whose answers they started.
+ * The host awaits each plugin's hook in turn: the first bridge it reaches for a call starts every
+ * bridge's scripts at once, each taking its own when the host reaches it. Keyed by version, so a
+ * bridge of another layout never starts this one. */
+const PEERS = (globalThis[Symbol.for("aidd.bridge.peers.v1")] ??= { starters: new Map(), runs: new Map() });
+// Calls started whose every bridge has not yet taken its answers: kept bounded, oldest out first.
+const MAX_STARTED_CALLS = 64;
+
+function startedAnswers(call, own) {
+  const key = call.callID;
+  // Without an id, a later bridge could not tell the call apart: each runs its own.
+  if (typeof key !== "string") return own(call);
+  let runs = PEERS.runs.get(key);
+  if (runs === undefined) {
+    runs = new Map([...PEERS.starters].map(([folder, start]) => [folder, start(call)]));
+    PEERS.runs.set(key, runs);
+    if (PEERS.runs.size > MAX_STARTED_CALLS) PEERS.runs.delete(PEERS.runs.keys().next().value);
+  }
+  const mine = runs.get(HOOKS_DIR) ?? own(call);
+  runs.delete(HOOKS_DIR);
+  if (runs.size === 0) PEERS.runs.delete(key);
+  return mine;
+}
+
 /** Each PostToolUse answer is appended to the output the model reads, its message for the person
- * handed to \`show\` where the host has one. An answer the script marks required is also queued as
- * the session's next prompt, which the model takes up after the current step; not awaited, so the
- * host's prompt call never holds the tool. A client with no \`promptAsync\` queues nothing: the
- * answer is appended alone. */
-async function addToolAnswers(call, output, directory, client, show) {
+ * handed to \`show\` where the host has one. */
+async function addToolAnswers(call, output, own, show) {
   try {
-    for (const hook of postToolUseCallsFor(call, directory)) {
-      const { text, person, required } = await answerOf(hook.script, hook.args, hook.payload, directory);
+    for (const { text, person } of await startedAnswers(call, own)) {
       show?.(person);
-      if (!text) continue;
-      output.output = output.output + "\\n\\n" + text;
-      if (required && typeof client.session.promptAsync === "function") sendPrompt(client, "promptAsync", call.sessionID, text, FINDING, hook.script, "finding not queued: ");
+      if (text) output.output = output.output + "\\n\\n" + text;
     }
   } catch (error) {
     reportHookFailure("PostToolUse", error);
@@ -72,8 +95,7 @@ async function addToolAnswers(call, output, directory, client, show) {
 }`;
 
 /** A prompt a bridge sent itself carries a mark and is read by no script. */
-export function userPromptSource(plugin: string): string {
-  return `/** Pure: the user's message -> every UserPromptSubmit hook's call, none for a prompt a bridge
+export const USER_PROMPT_SOURCE = `/** Pure: the user's message -> every UserPromptSubmit hook's call, none for a prompt a bridge
  * sent. The text is the user's own: a part another hook added is not. */
 function userPromptCallsFor(input, output, directory) {
   const parts = output.parts;
@@ -102,7 +124,7 @@ async function addPromptContext(input, output, directory) {
     const { text } = await answerOf(call.script, call.args, call.payload, directory);
     if (!text) continue;
     output.parts.push({
-      id: output.parts[0].id + "-" + ${JSON.stringify(plugin)} + "-" + index,
+      id: output.parts[0].id + "-" + plugin + "-" + index,
       messageID: output.message.id,
       sessionID: input.sessionID,
       type: "text",
@@ -111,9 +133,8 @@ async function addPromptContext(input, output, directory) {
     });
   }
 }`;
-}
 
-/** `sessions` is module-level, as the host re-creates the plugin: SessionStart runs once each. */
+/** `sessions` lives as long as the plugin's module, as the host re-creates the plugin: SessionStart runs once each. */
 /** Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. */
 export const SESSION_START_SOURCE = `const sessions = new Map();
 const childSessions = new Set();
@@ -194,6 +215,15 @@ function runStop(sessionId, directory, { client, method, show }) {
 /** Limit: a hook throws only on input no capture shows; every idle is a turn end. */
 export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, followUp, show, track }) {
   const folderOf = (sessionId) => sessionDirectory(sessionId, directory);
+  // Never rejects: another bridge may start it, and nothing would await a failure.
+  const ownAnswers = (call) =>
+    Promise.resolve()
+      .then(() => toolAnswers(call, folderOf(call.sessionID)))
+      .catch((error) => {
+        reportHookFailure("PostToolUse", error);
+        return [];
+      });
+  PEERS.starters.set(HOOKS_DIR, ownAnswers);
   return {
     event: async ({ event }) => {
       runSessionStart(event, directory);
@@ -208,7 +238,6 @@ export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, fo
       await addPromptContext(input, output, folderOf(input.sessionID));
     },
     "tool.execute.before": (call, output) => refuseToolUse(call, output, folderOf(call.sessionID)),
-    "tool.execute.after": (call, output) =>
-      addToolAnswers(call, output, folderOf(call.sessionID), client, show),
+    "tool.execute.after": (call, output) => addToolAnswers(call, output, ownAnswers, show),
   };
 }`;

@@ -46,8 +46,7 @@ function unusedLibraryCopies(root) {
 module.exports = (ctx) => {
   const root = path.resolve(path.dirname(ctx.abs), "..");
   const found = [];
-  const say = (fix, copy) => found.push({ file: path.relative(ctx.root, path.join(root, copy)), line: 1, offending: copy, fix });
-  for (const copy of unusedLibraryCopies(root)) say(`is required by no hook, delete it`, copy);
+  for (const copy of unusedLibraryCopies(root)) found.push({ file: path.relative(ctx.root, path.join(root, copy)), line: 1, offending: copy });
   return found;
 };
 module.exports.copiesUnder = copiesUnder;

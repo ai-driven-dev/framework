@@ -34,9 +34,7 @@ export interface RemoveProjectFilesRequest {
 }
 
 export type AnyCleanProjectFilesRequest =
-  | CleanProjectFilesRequest
-  | AssertProjectRemovableRequest
-  | RemoveProjectFilesRequest;
+  CleanProjectFilesRequest | AssertProjectRemovableRequest | RemoveProjectFilesRequest;
 
 /** What CleanProjectFiles is built from. */
 export interface CleanProjectFilesDeps {

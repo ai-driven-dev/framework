@@ -8,36 +8,50 @@
       "op": "custom",
       "in": "README.md",
       "check": "markdown-links",
+      "fix": {
+        "cross-repo-relative-link": "{raw} (cross-repo relative link; suggestion: {suggestion})",
+        "local-path-not-found": "{raw} (local path not found)",
+        "anchor-not-found": "{raw} (no heading in the target file answers that fragment)"
+      },
       "why": "a link, an @import or a src: target that resolves nowhere sends the reader or the agent to nothing"
     },
     "DOC-02": {
       "op": "custom",
       "in": "README.md",
       "check": "referenced-paths",
+      "fix": "{target} names nothing on disk",
       "why": "a path the prose names in backticks dies when the file is deleted, in a commit that touches no page"
     },
     "DOC-03": {
       "op": "custom",
       "in": "README.md",
       "check": "context-imports",
+      "fix": "import inside the HTML block opened line {opened} by {text}, add a blank line after the opening line or move the imports out",
       "why": "an @import inside an HTML block is skipped by a context loader: the file looks right and loads nothing"
     },
     "DOC-05": {
       "op": "custom",
       "in": "README.md",
       "check": "doc-duplication",
+      "fix": "the same sentence is also in {others}, keep it in one home and point the others at it",
       "why": "a fact copied into a second page stops being one fact: the copies drift"
     },
     "DOC-06": {
       "op": "custom",
       "in": "README.md",
       "check": "mermaid-names",
+      "fix": "the class \"{name}\" is also a node or a subgraph, rename the class",
       "why": "a class named like a node breaks every diagram after it on the page, and GitHub shows raw text"
     },
     "DOC-07": {
       "op": "custom",
       "in": "README.md",
       "check": "architecture-plugins",
+      "fix": {
+        "no-table": "add the table with the columns Plugin and Owns, one row per plugin",
+        "missing-row": "add a row for plugins/{name}",
+        "stale-row": "no plugins/{name}, delete the row or name the plugin in backticks"
+      },
       "why": "a plugin missing from the architecture roster, or a row for one that is gone, tells the reader a wrong map"
     }
   }

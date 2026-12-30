@@ -1,6 +1,6 @@
 # Persistence
 
-Write `aidd_docs/product/<product-slug>.md`. Every changed brief has a non-empty `objective` and one listed revision.
+Write `aidd_docs/product/<product-slug>-brief.md`. Every changed brief has a non-empty `objective` and one listed revision.
 
 | Situation | Files | Revision |
 | --- | --- | --- |

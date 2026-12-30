@@ -1,11 +1,5 @@
 /** One string literal, so no line opens with the keyword the import rule reads as its own. */
-export const NODE_IMPORTS_SOURCE =
-  'import { spawn, spawnSync } from "node:child_process";\nimport { fileURLToPath } from "node:url";';
-
-/** The scripts folder of a plugin, resolved from the generated module's own url. */
-export function hooksDirDeclaration(plugin: string): string {
-  return `const HOOKS_DIR = fileURLToPath(new URL("../hooks/${plugin}/", import.meta.url));`;
-}
+export const NODE_IMPORTS_SOURCE = 'import { spawn, spawnSync } from "node:child_process";';
 
 export function reportHookFailureSource(host: string): string {
   return `function reportHookFailure(script, error) {
@@ -20,15 +14,13 @@ function exitDescription(code, signal) {
 export const DEFAULT_HOOK_LIMIT_MS = 5000;
 
 /** Never rejects; `runCaptureSync` is the same run without yielding, for the turn end. */
-export const runCaptureSource = (
-  hookLimitMs: number
-): string => `/** What both runners spawn: a hook script under node from the plugin's scripts folder, in the
+export const RUN_CAPTURE_SOURCE = `/** What both runners spawn: a hook script under node from the plugin's scripts folder, in the
  * payload's directory, with its payload on stdin. Never process.execPath: a host's own path need
  * not be a Node runtime. */
 function scriptRun(script, args, payload, directory) {
   return {
     argv: [HOOKS_DIR + script, ...args],
-    options: { cwd: directory, timeout: ${hookLimitMs} },
+    options: { cwd: directory, timeout: hookLimitMs },
     input: JSON.stringify(payload),
   };
 }
@@ -107,18 +99,13 @@ function personOf(output) {
   return String(output?.systemMessage ?? "").trim();
 }
 
-const NO_ANSWER = { text: "", person: "", required: false };
+const NO_ANSWER = { text: "", person: "" };
 
-/** A settled run, which exited 0 or 2. \`required\` is what the adapter prints for a finding the
- * model must deal with before going on. */
+/** A settled run, which exited 0 or 2. */
 function answerFrom(code, stdout, stderr) {
-  if (code === 2) return { text: stderr.trim(), person: "", required: false };
+  if (code === 2) return { text: stderr.trim(), person: "" };
   const output = stdoutJson(stdout);
-  return {
-    text: String(output?.additionalContext ?? "").trim(),
-    person: personOf(output),
-    required: output?.required === true,
-  };
+  return { text: String(output?.additionalContext ?? "").trim(), person: personOf(output) };
 }
 
 /** A script that fails to run, or exits other than 0 or 2, is reported and answers nothing. */
@@ -141,7 +128,6 @@ function stopReasonOf(script, args, payload, directory) {
 
 /** A refusal is reported under `failure`, never thrown into the host. */
 export const SEND_PROMPT_SOURCE = `const FOLLOW_UP = { aidd: "stop-follow-up" };
-const FINDING = { aidd: "finding" };
 
 function isBridgePrompt(parts) {
   return parts.some((part) => typeof part.metadata?.aidd === "string");

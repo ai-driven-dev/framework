@@ -1,6 +1,5 @@
 import type { ShippedHooks } from "../../../../shared/domain/materialization/build-contract.js";
 import { rewritePluginRootInJson } from "../../../../shared/domain/materialization/plugin-root-path-rewrite.js";
-import { HOST_ADAPTER_PATH } from "../../../../shared/domain/plugin/canon-paths.js";
 import type { ProjectHookEntry } from "../../contract/tool-vocabulary.js";
 import { toBase64 } from "../formats/base64.js";
 import type { HookEventMap } from "../formats/hooks/descriptor.js";
@@ -28,9 +27,6 @@ export interface WrappedCommandHooksTarget {
     readonly projectRoot: string;
     readonly pluginDir: (plugin: string) => string;
   };
-  /** The host event where a PostToolUse answer can reach the model, when PostToolUse takes none. */
-  /** There, the plugin carrying the release gets a handler releasing all plugins' held answers. */
-  readonly releasesPostToolAnswersAt?: string;
   readonly descriptor: {
     readonly flat: { readonly scriptsDir: string };
     readonly eventMap: HookEventMap;
@@ -67,26 +63,6 @@ function scriptPathOf(
   return suffix.startsWith(SCRIPTS)
     ? pluginScriptPath(target.descriptor.flat.scriptsDir, pluginName, suffix)
     : locate(suffix);
-}
-
-/** Seconds the handler that releases a held answer may run: it only reads one small file. */
-const RELEASE_TIMEOUT = 5;
-
-function addReleaseHandler(
-  target: WrappedCommandHooksTarget,
-  { plugin: pluginName, locate = (pluginPath) => pluginPath, carriesRelease }: ShippedHooks,
-  handlers: Record<string, (ProjectHookEntry | HandlerGroup)[]>
-): void {
-  const releaseEvent = target.releasesPostToolAnswersAt;
-  if (!carriesRelease || releaseEvent === undefined) return;
-  const adapter = scriptPathOf(target, { pluginName, suffix: HOST_ADAPTER_PATH, locate });
-  const command = `node ./${adapter}`;
-  handlers[releaseEvent] = [
-    toHandler(
-      releaseEvent,
-      target.runsFrom?.projectRoot ?? ".."
-    )({ command, timeout: RELEASE_TIMEOUT }),
-  ];
 }
 
 function handlersOf(
@@ -131,7 +107,6 @@ export function convert(
     ([toolEvent, { entries }]) => !TOOL_EVENTS.has(toolEvent) || entries.length > 0
   );
   const handlers = Object.fromEntries(kept.map(([toolEvent, { entries }]) => [toolEvent, entries]));
-  addReleaseHandler(target, shipped, handlers);
   return {
     handlers,
     warnings: [

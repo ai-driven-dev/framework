@@ -44,17 +44,12 @@ function showPerson(person) {
   if (hasPerson(person)) print({ type: "progress", message: person });
 }
 
-/** Level 1 informs the model, level 2 requires a fix after a write. At Stop, any answer
- * continues the turn: there is no other way to reach the model there. `person` is shown at any
- * event, beside a `text` or alone. */
-function answer({ level, text, person } = {}) {
+/** Informs the model; at Stop only a continuation reaches it, so the turn ends with `person`
+ * shown alone. `person` is shown at any event, beside a `text` or alone. */
+function answer({ text, person } = {}) {
   if (current === undefined) return;
   showPerson(person);
-  if (typeof text !== "string" || text === "") return;
-  if (current.event === "Stop") return continueTurn(text);
-  if (level === 2 && current.event === "PostToolUse") {
-    return print({ decision: "block", reason: text });
-  }
+  if (typeof text !== "string" || text === "" || current.event === "Stop") return;
   print({ additionalContext: text });
 }
 
@@ -66,4 +61,6 @@ function denyToolCall(reason) {
 
 // @part own-folder
 
-module.exports = { readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };
+// @part run
+
+module.exports = { run, readEvent, answer, continueTurn, refuse, ownFolder, hooksFolder };

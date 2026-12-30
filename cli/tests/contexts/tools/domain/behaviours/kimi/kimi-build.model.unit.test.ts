@@ -17,6 +17,7 @@ const PRESENCE = {
   hasAgents: true,
   agentsList: ["reviewer.md"],
   skillsList: ["commit"],
+  hasCommands: true,
   hasHooksJson: true,
   hooks: {
     SessionStart: [
@@ -79,10 +80,32 @@ describe("building Kimi's plugin contract", () => {
     });
   });
 
+  it("names the commands folder with a ./ path only for a plugin holding commands", () => {
+    expect([
+      synthesize()({ name: "aidd-test" }, PRESENCE).commands,
+      synthesize()({ name: "aidd-test" }, { ...PRESENCE, hasCommands: false }).commands,
+    ]).toStrictEqual(["./commands/", undefined]);
+  });
+
+  it("carries a plugin's commands folder as it is, for Kimi to register", () => {
+    expect(contract().artifacts.commands).toMatchObject({
+      supported: true,
+      source: { kind: "fullTree", srcDir: "commands" },
+      placement: { kind: "relative" },
+    });
+  });
+
   it("names no skills and no servers for a plugin holding none", () => {
     const manifest = synthesize()(
       { name: "aidd-test" },
-      { ...PRESENCE, skillsList: [], hasMcpJson: false, mcpServers: {}, hooks: {} }
+      {
+        ...PRESENCE,
+        skillsList: [],
+        hasCommands: false,
+        hasMcpJson: false,
+        mcpServers: {},
+        hooks: {},
+      }
     );
 
     expect(manifest).toEqual({ name: "aidd-test" });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { cursor } from "../../../src/composition/tool-profiles/cursor.js";
-import { CONFIG_MCP } from "../../../src/contexts/tools/contract/config-refs.js";
 import {
   expectClaudeStyleCatalog,
   pluginTreeShapeOf,
@@ -18,7 +17,6 @@ describe("cursor declarations the rest of the CLI reads", () => {
     expect(
       JSON.parse(mcp?.transform(JSON.stringify({ mcpServers: { a: { command: "node" } } })))
     ).toHaveProperty("mcpServers");
-    expect(cursor.section("mcp").config?.consumes(CONFIG_MCP)).toBe(true);
   });
 });
 

@@ -76,11 +76,6 @@ interface DirCase {
   home: string;
   env: NodeJS.ProcessEnv;
 }
-interface HookToolCase {
-  payload_session_id: string | null;
-  env_session_id: string | null;
-  transcript_path: string | null;
-}
 const cases = JSON.parse(text("cases.json")) as {
   gitConfig: Record<string, GitConfigCase>;
   binding: Record<string, BindingCase>;
@@ -91,7 +86,6 @@ const cases = JSON.parse(text("cases.json")) as {
   cloneIdentity: Record<string, StatCase>;
   environmentRefusal: Record<string, NodeJS.ProcessEnv>;
   telemetryDir: Record<string, DirCase>;
-  hookTool: Record<string, HookToolCase>;
 };
 const expected = JSON.parse(text("expected.json")) as Record<string, Record<string, unknown>>;
 
@@ -239,20 +233,6 @@ describe("the shared fixture of task bindings", () => {
     const joinPath = input.platform === "win32" ? win32.join : posix.join;
     expect(telemetryDirOf((name) => input.env[name], input.home, joinPath)).toBe(
       expected.telemetryDir?.[name]
-    );
-  });
-
-  it("states which tool each hook payload is, well formed, for the hook test to execute", () => {
-    for (const [name, input] of Object.entries(cases.hookTool)) {
-      expect(["claude", "codex", null], name).toContain(expected.hookTool?.[name]);
-      expect(Object.keys(input).sort(), name).toEqual([
-        "env_session_id",
-        "payload_session_id",
-        "transcript_path",
-      ]);
-    }
-    expect(Object.values(expected.hookTool ?? {})).toEqual(
-      expect.arrayContaining(["claude", "codex", null])
     );
   });
 });

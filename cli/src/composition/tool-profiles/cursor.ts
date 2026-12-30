@@ -1,7 +1,6 @@
 import cursorSettings from "../../../assets/configs/cursor/settings.json" with { type: "json" };
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-cursor.cjs";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import { buildCursorFlatContract } from "../../contexts/tools/domain/behaviours/cursor/cursor-flat-build.model.js";
 import { agentFrontmatterOf } from "../../contexts/tools/domain/formats/agents/agent-format.js";
 import {
@@ -54,7 +53,8 @@ const OUTPUT_PLUGIN_TREE = {
   marketplaceRelative: ".cursor-plugin/marketplace.json",
   agentMarkdown: CURSOR_AGENT_MARKDOWN,
   mcpRelative: PLUGIN_MCP.relativePath,
-};
+  commands: true,
+} as const;
 
 const CURSOR_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".cursor/", {
   skills: "single-level",
@@ -144,7 +144,6 @@ export const cursor = defineAiTool({
       config: new McpConfigPart({
         outputPath: `${DIRECTORY}mcp.json`,
         format: "json",
-        consumes: [MCP_CONFIG_REF],
       }),
       plugin: PLUGIN_MCP,
     },

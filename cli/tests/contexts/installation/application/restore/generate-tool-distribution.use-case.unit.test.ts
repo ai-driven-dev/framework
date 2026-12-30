@@ -9,13 +9,8 @@ import type { ToolId } from "../../../../../src/shared/domain/tool.js";
 import { BundledAssetProviderAdapter } from "../../../../../src/shared/infrastructure/asset-loader.js";
 import { InMemoryFileAdapter } from "../../../../shared/testing/in-memory-file-adapter.fake.js";
 import { registeredTools, TOOL } from "../../../../shared/testing/registered-tools.builder.js";
-import { FakePlatform } from "../../testing/fake-platform.fake.js";
 
 const PROJECT_ROOT = "/test-project";
-
-const configRefs = [{ name: "vscodeSettings", path: "config/vscode/settings.json" }];
-
-const contentFiles = new Map([["config/vscode/settings.json", '{"editor.tabSize": 2}']]);
 
 const assets = new BundledAssetProviderAdapter(wireTools());
 
@@ -25,9 +20,8 @@ function generate(
 ): Promise<InstallationFile[]> {
   return new GenerateToolDistribution(
     new InstallConfig(new InMemoryFileAdapter({})),
-    new FakePlatform("linux"),
     assetProvider
-  ).execute({ config, configRefs, contentFiles, projectRoot: PROJECT_ROOT });
+  ).execute({ config, projectRoot: PROJECT_ROOT });
 }
 
 async function pathsFor(toolId: ToolId, assetProvider?: BundledAssetProviderAdapter) {
@@ -35,12 +29,6 @@ async function pathsFor(toolId: ToolId, assetProvider?: BundledAssetProviderAdap
     .map((f) => f.relativePath)
     .sort();
 }
-
-describe("GenerateToolDistribution - IDE tools", () => {
-  it("gives an IDE tool its config files and no content section", async () => {
-    expect(await pathsFor(TOOL.vscode)).toStrictEqual([".vscode/settings.json"]);
-  });
-});
 
 describe("GenerateToolDistribution - a tool's own config assets", () => {
   it("regenerates the shared OpenCode plugin runtime alongside tool configuration", async () => {

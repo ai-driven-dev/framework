@@ -41,6 +41,7 @@ flowchart TD
 - Owned files are regenerated, co-owned ones merged: `cli/src/shared/domain/merge.ts`.
 - A build leaves `{{TOOLS}}` for a Copilot install to resolve, and the install writes the manifest the build synthesizes.
 - One hooks descriptor per tool, one merge engine; `cli/assets/hooks-runtime/` adapters import nothing from the CLI.
+- An OpenCode or Kilo bridge starts every bridge's `PostToolUse` scripts together on the first call; `PreToolUse` stays in order so a refusal stops the rest.
 - A tool reading only AGENTS.md gets a plugin's rules in one marked block there.
 
 ## Invariants
@@ -49,3 +50,7 @@ flowchart TD
 - Machine claims change under an inter-process lock, never stolen for age.
 - `git` exports `GIT_*` into every child; strip them before reading a repository.
 - `AIDD_BUILD_OUT_DIR` accepts only `dist` or a folder under `.e2e-build/`: the build empties it.
+
+## Known limits
+
+- A plugin's MCP file gets no Windows launch rewrite (`npx` to `cmd /c npx`). No plugin ships one today, and whether each host needs it is unverified.

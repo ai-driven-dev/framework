@@ -121,6 +121,14 @@ test("changes never rewrites the git index, so it cannot race the person's own g
 
 // ---- scaffold ----
 
+test("detect lists the installed tools, never one only AGENTS.md names, and those whose context file lacks the block", () => {
+  const root = project({ "AGENTS.md": "# Agents\n", "CLAUDE.md": "# Claude\n\n<aidd_project_memory>\n</aidd_project_memory>\n", ".cursorrules": "x\n", "kilo.json": "{}\n" });
+  fs.mkdirSync(path.join(root, ".claude"));
+  const result = run(root, "detect");
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), { hosts: ["claude", "cursor", "kilo"], unwired: ["cursor", "kilo"] });
+});
+
 test("scaffold lays out an empty project: on-demand folders, the docs README, every always file and the named ones", () => {
   within({}, (root) => {
     const result = run(root, "scaffold", "api.md");
@@ -184,8 +192,10 @@ test("wire creates an absent context file from the template, which carries the m
 
 test("wire adds the marker pair once to a context file holding none, and keeps its content", () => {
   within({ "AGENTS.md": "# Team rules\n\n- Keep this.\n" }, (root) => {
-    run(root, "wire", "codex", "cursor");
-    run(root, "wire", "opencode");
+    const shared = run(root, "wire", "kilo", "codex", "cursor");
+    assert.equal(shared.status, 0, shared.stderr);
+    assert.equal(shared.stdout.trim().split("\n").length, 1);
+    assert.equal(run(root, "wire", "opencode").status, 0);
     assert.equal(read(root, "AGENTS.md"), `# Team rules\n\n- Keep this.\n\n${OPEN}\n${CLOSE}\n`);
   });
 });
@@ -321,6 +331,30 @@ test("check lints every line of a bank file the last commit did not hold, and a 
   });
 });
 
+const OLD_GATES = "# Coding Assertions\n\n## Gates\n\n| Command | When | Proves |\n| --- | --- | --- |\n| `make test` | before commit | the suite |\n";
+const NEW_GATES = template("memory/coding-assertions.md").replace(/\{\{[^{}\n]*\}\}/gu, "x");
+
+test("check answers nothing for an old-shape coding-assertions.md that a change touched on an unrelated line", () => {
+  within({ [`${MEMORY}/coding-assertions.md`]: OLD_GATES }, (root) => {
+    git(root, "init", "-q");
+    commitAll(root, "bank");
+    write(root, `${MEMORY}/coding-assertions.md`, `${OLD_GATES}\n## Prerequisites\n\n- Node.\n`);
+    const result = run(root, "check");
+    assert.equal(result.status, 0, result.stdout);
+    assert.equal(result.stdout, "check: nothing to fix\n");
+  });
+});
+
+test("check refuses a newly written coding-assertions.md without an Agent table, and accepts the template's shape", () => {
+  within({ [`${MEMORY}/coding-assertions.md`]: OLD_GATES }, (root) => {
+    const result = run(root, "check");
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, new RegExp(`^${MEMORY}/coding-assertions\\.md:3 M8 "### Agent"`, "mu"));
+    write(root, `${MEMORY}/coding-assertions.md`, NEW_GATES);
+    assert.equal(run(root, "check").stdout, "check: nothing to fix\n");
+  });
+});
+
 test("check leaves out an on-demand file", () => {
   within({ [`${MEMORY}/internal/notes.md`]: `# N\n\n${PLACEHOLDER}\n` }, (root) => {
     assert.equal(run(root, "check").stdout, "check: nothing to fix\n");
@@ -343,7 +377,7 @@ test("an unknown subcommand prints the usage and fails", () => {
   within({}, (root) => {
     const result = run(root, "nope");
     assert.equal(result.status, 1);
-    assert.equal(result.stderr, "usage: project-memory.cjs changes | scaffold [file...] | wire <tool...> | check\n");
+    assert.equal(result.stderr, "usage: project-memory.cjs changes | detect | scaffold [file...] | wire <tool...> | check\n");
   });
 });
 
@@ -365,12 +399,6 @@ test("the script's row files, always files and accepted names are the capability
   const accepted = Object.fromEntries(rows.filter((cells) => namesIn(cells[6]).length > 0).map((cells) => [namesIn(cells[2])[0], namesIn(cells[6])]));
   assert.deepEqual(ACCEPTED_NAMES, accepted);
   for (const name of Object.values(accepted).flat()) assert.ok(!ROW_FILES.includes(name), `${name} is accepted and also a row file`);
-});
-
-test("the script's tool map is the tools table's", () => {
-  const { TOOL_FILES } = require(SCRIPT);
-  const rows = tableRows("tools.md").filter((cells) => cells.length === 5 && cells[1] !== "Tool");
-  assert.deepEqual(TOOL_FILES, Object.fromEntries(rows.map((cells) => [cells[1], namesIn(cells[3])[0]])));
 });
 
 test("the script and the hook spell the markers and the copilot pointer alike", () => {

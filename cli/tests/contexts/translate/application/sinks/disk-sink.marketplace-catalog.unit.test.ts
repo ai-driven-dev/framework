@@ -143,6 +143,7 @@ describe("what a marketplace layout does with a plugin's presence flags", () => 
         hasAgents: true,
         agentsList: ["reviewer.md"],
         skillsList: ["hello"],
+        hasCommands: false,
         hasHooksJson: true,
         hooks: {},
         hasMcpJson: false,

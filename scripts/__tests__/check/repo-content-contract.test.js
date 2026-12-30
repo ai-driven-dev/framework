@@ -12,7 +12,7 @@ const LIBRARY = "module.exports = { rules: true };\n";
 /** The contract with only the content rules: the others read anchor files a scratch repo lacks. */
 function contentContract() {
   const contract = engine.loadContract(CONTRACT);
-  for (const id of Object.keys(contract.rules)) if (!/^REPO-(0[45678]|09|1[01])$/u.test(id)) delete contract.rules[id];
+  for (const id of Object.keys(contract.rules)) if (!/^REPO-(0[45678]|09|1[012])$/u.test(id)) delete contract.rules[id];
   return contract;
 }
 
@@ -109,6 +109,18 @@ describe("repo content rules", () => {
 
   it("REPO-11 lets a path that stays inside its skill through", () => {
     assert.deepEqual(ids({ "plugins/a/skills/s/actions/01-go.md": "Fill `../assets/t.md`, then run `node scripts/e.cjs`.\n" }), []);
+  });
+
+  it("REPO-12 flags a skill writing from a template with no contract", () => {
+    assert.deepEqual(ids({ "plugins/a/skills/s/assets/epic-template.md": "# Epic: {{x}}\n" }), ["REPO-12"]);
+  });
+
+  it("REPO-12 lets a skill whose template a contract checks through", () => {
+    assert.deepEqual(ids({ "plugins/a/skills/s/assets/epic-template.md": "# Epic: {{x}}\n", "plugins/a/skills/s/scripts/contract.json": "{}\n" }), []);
+  });
+
+  it("REPO-12 ignores an asset that is not a template", () => {
+    assert.deepEqual(ids({ "plugins/a/skills/s/assets/brief.md": "# Brief\n" }), []);
   });
 
   it("REPO-06 flags a library copy no hook requires", () => {

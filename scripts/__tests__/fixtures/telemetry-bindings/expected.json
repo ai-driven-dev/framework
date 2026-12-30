@@ -249,22 +249,6 @@
     "win32-xdg": "D:\\xdg\\aidd\\telemetry",
     "win32-default": "C:\\Users\\someone\\.config\\aidd\\telemetry"
   },
-  "hookTool": {
-    "claude-posix-transcript": "claude",
-    "claude-windows-transcript-with-backslashes": "claude",
-    "claude-custom-config-dir": "claude",
-    "session-id-differs-from-the-environment": null,
-    "environment-has-no-session-id": null,
-    "environment-session-id-empty": null,
-    "payload-has-no-session-id": null,
-    "codex-rollout-path-with-the-inherited-claude-id": "codex",
-    "codex-windows-rollout-path": "codex",
-    "payload-has-no-transcript-path": null,
-    "projects-is-only-part-of-a-name": null,
-    "codex-outside-claude": "codex",
-    "codex-home-under-a-projects-directory": "codex",
-    "codex-payload-has-no-session-id": null
-  },
   "consentLog": {
     "no-file": {
       "damaged": false,

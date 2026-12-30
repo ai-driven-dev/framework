@@ -90,6 +90,7 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     });
     expect(await of("record.cjs")).toEqual([
       {
+        plugin: "probe",
         script: "record.cjs",
         args: ["--quiet"],
         payload: {
@@ -111,11 +112,13 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     const { tool, calls } = await open(host);
     for (const name of ["bash", "read", "edit"]) await tool(name);
 
+    // A call's after-tool scripts start together: which tool ran which script is the subject, not their order.
     expect(
       (await calls())
-        .map((c) => c.script)
-        .filter((script) => ["any.cjs", "fix.cjs", "note.cjs"].includes(script))
-    ).toEqual(["any.cjs", "note.cjs", "any.cjs", "fix.cjs", "any.cjs"]);
+        .filter((c) => ["any.cjs", "fix.cjs", "note.cjs"].includes(c.script))
+        .map((c) => `${String(c.payload.tool_name)} ${c.script}`)
+        .sort()
+    ).toEqual(["bash any.cjs", "edit any.cjs", "edit fix.cjs", "read any.cjs", "read note.cjs"]);
   });
 
   it("lets a script that never reads its payload exit without breaking the host", async () => {
@@ -204,9 +207,35 @@ describe("the bridge body every host shares, in Kilo's module", () => {
     await idling;
   });
 
+  it("runs each plugin's own SessionStart once when their bridges share one runtime", async () => {
+    const first = await open(host);
+    const second = await open(host, REFERENCE_HOOKS, undefined, undefined, {
+      plugin: "other",
+      into: first.directory,
+    });
+    for (const plugin of [first, second])
+      await plugin.emit(sessionStarted(host, "ses_one", first.directory));
+
+    await vi.waitFor(
+      async () =>
+        expect([
+          (await first.of("record.cjs")).length,
+          (await second.of("record.cjs")).length,
+        ]).toEqual([1, 1]),
+      { timeout: CHILD_PROCESS_WAIT_MS }
+    );
+  });
+
   // Observed on Kilo 7.7.5 and 7.8.32: the host idles between follow-ups, Stop blocked forever.
   it("continues a turn once when two plugins each send a follow-up, never again at the second one's turn", async () => {
-    const plugins = [await open(host), await open(host)];
+    const first = await open(host);
+    const plugins = [
+      first,
+      await open(host, REFERENCE_HOOKS, undefined, undefined, {
+        plugin: "other",
+        into: first.directory,
+      }),
+    ];
     const idle = { type: "session.idle", properties: { sessionID: "shared" } };
     for (const plugin of plugins)
       await plugin.emit(sessionStarted(host, "shared", plugin.directory));

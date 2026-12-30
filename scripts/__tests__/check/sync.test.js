@@ -71,6 +71,7 @@ describe("contract sync", () => {
       for (const file of ["a/scripts/contract.json", "a/assets/t.md", ...ENGINE_FILES.map((name) => `lib/${name}`)]) assert.ok(fs.existsSync(path.join(hooks, "lib", "contracts", file)), file);
       assert.equal(fs.existsSync(path.join(hooks, "lib", "contracts", "a", "scripts", "lib")), false);
       assert.ok(fs.readFileSync(path.join(hooks, "lib", "host.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../../cli/assets/hooks-runtime/host-claude.cjs"))));
+      assert.ok(fs.readFileSync(path.join(hooks, "lib", "hook-state.cjs")).equals(fs.readFileSync(path.resolve(__dirname, "../../check/engine/hook-state.cjs"))));
       assert.equal(sync("--check").status, 0);
     });
 
@@ -91,16 +92,22 @@ describe("contract sync", () => {
       assert.equal(fs.existsSync(path.join(plugin(), "hooks")), false);
     });
 
-    it("a plugin whose hook requires the host adapter gets it, and one that stops requiring it is named", () => {
-      fs.mkdirSync(path.join(plugin(), "hooks"), { recursive: true });
-      fs.writeFileSync(path.join(plugin(), "hooks", "h.cjs"), 'require("./lib/host.cjs");\n');
-      sync();
-      assert.equal(sync("--check").status, 0);
-      fs.writeFileSync(path.join(plugin(), "hooks", "h.cjs"), "");
-      assert.match(sync("--check").stdout, /hooks\/lib\/host\.cjs has no source/u);
-      sync();
-      assert.equal(fs.existsSync(path.join(plugin(), "hooks", "lib", "host.cjs")), false);
-    });
+    for (const [name, source] of [
+      ["host.cjs", "../../../cli/assets/hooks-runtime/host-claude.cjs"],
+      ["hook-state.cjs", "../../check/engine/hook-state.cjs"],
+    ]) {
+      it(`a plugin whose hook requires lib/${name} gets it, and one that stops requiring it is named`, () => {
+        fs.mkdirSync(path.join(plugin(), "hooks", "lib"), { recursive: true });
+        fs.writeFileSync(path.join(plugin(), "hooks", "lib", "h.cjs"), `require("./${name}");\n`);
+        sync();
+        assert.ok(fs.readFileSync(path.join(plugin(), "hooks", "lib", name)).equals(fs.readFileSync(path.resolve(__dirname, source))));
+        assert.equal(sync("--check").status, 0);
+        fs.writeFileSync(path.join(plugin(), "hooks", "lib", "h.cjs"), "");
+        assert.match(sync("--check").stdout, new RegExp(`hooks/lib/${name.replace(".", "\\.")} has no source`, "u"));
+        sync();
+        assert.equal(fs.existsSync(path.join(plugin(), "hooks", "lib", name)), false);
+      });
+    }
 
     it("an orphan copy and a hook left without a scoped contract are named, then removed", () => {
       scope();

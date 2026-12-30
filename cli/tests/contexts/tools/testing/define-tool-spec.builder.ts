@@ -5,6 +5,7 @@ import { anEmptyContract } from "../../../shared/testing/empty-build-contract.bu
 export const settings = new ConfigSection({
   outputPath: ".x/settings.json",
   mergeStrategy: "none",
+  staticContent: "{}",
 });
 
 export const aiSpec = {

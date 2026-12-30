@@ -22,7 +22,13 @@ describe("a profile's shipped config", () => {
     const tool = defineAiTool({
       ...aiSpec,
       capabilities: {
-        config: [new ConfigSection({ outputPath: ".x/section.json", mergeStrategy: "none" })],
+        config: [
+          new ConfigSection({
+            outputPath: ".x/section.json",
+            mergeStrategy: "none",
+            staticContentAssetFile: "section.json",
+          }),
+        ],
       },
       configAssets: [
         { ...settings, delivery: "install" },

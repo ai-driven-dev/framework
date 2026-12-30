@@ -16,10 +16,6 @@ describe("claude mcp", () => {
       expect(JSON.parse(written)).toHaveProperty("mcpServers");
     });
 
-    it("does not consume unknown config names", () => {
-      expect(claude.section("mcp").config?.consumes("vscodeDir")).toBe(false);
-    });
-
     it("mcp config preserves user customizations during update", () => {
       expect(claude.section("mcp").config?.fileOf("{}").mergeStrategy).toBe("user-prime");
     });

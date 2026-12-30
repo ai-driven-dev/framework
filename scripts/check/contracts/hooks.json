@@ -14,6 +14,10 @@
       "op": "custom",
       "in": "hooks.json",
       "check": "handlers",
+      "fix": {
+        "missing-file": "{rel} does not exist",
+        "unparsable-file": "{rel} does not parse"
+      },
       "why": "a missing or broken handler fails at the event, not at install"
     }
   }

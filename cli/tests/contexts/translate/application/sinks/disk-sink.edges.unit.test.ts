@@ -190,7 +190,7 @@ describe("a flat MCP artifact", () => {
     ["names a merge but no destination", { merge }],
     ["names a destination but no merge", { mergeDest }],
   ])("writes nothing when it %s", async (_label, parts) => {
-    const fs = seeded({ [`${PLUGIN_SRC}/.mcp.json`]: "{ not json" });
+    const fs = seeded({ [`${PLUGIN_SRC}/.mcp.json`]: "{}" });
     const contract = contractOf({ mcp: { ...COPY, ...parts } });
 
     const count = await write(fs, targetOf(contract, "flat"));
@@ -309,6 +309,19 @@ describe("a source path a Windows host reports with backslashes", () => {
 
     expect(failure).toBeInstanceOf(JsonParseError);
     expect(failure).toMatchObject({ path: expect.stringMatching(/cfg[\\/]hooks\.json$/) });
+  });
+
+  it("names a source plugin manifest that is not JSON by its path", async () => {
+    const fs = seeded({ [`${PLUGIN_SRC}/.claude-plugin/plugin.json`]: "{ not json" });
+
+    const failure = await write(fs, targetOf(contractOf({}), "marketplace")).catch(
+      (error: unknown) => error
+    );
+
+    expect(failure).toBeInstanceOf(JsonParseError);
+    expect(failure).toMatchObject({
+      path: expect.stringMatching(/\.claude-plugin[\\/]plugin\.json$/),
+    });
   });
 });
 

@@ -100,7 +100,10 @@ const hasWord = (text, word) => new RegExp(`(?<![\\w$])${escapeRegex(word)}(?![\
 const codeTokens = (project) => tokenEntries(project).map((entry) => entry.path);
 
 // A listing past this size is no UI code: git's output is then left for the walk.
-const GIT_LISTING_BYTES = 64 * 1024 * 1024;
+const KIBIBYTE = 1024;
+const MEBIBYTE = KIBIBYTE * KIBIBYTE;
+const GIT_LISTING_MEBIBYTES = 64;
+const GIT_LISTING_BYTES = GIT_LISTING_MEBIBYTES * MEBIBYTE;
 
 /** A caller's git variable never points the listing at another repository; null outside one. */
 function listedByGit(project, roots) {

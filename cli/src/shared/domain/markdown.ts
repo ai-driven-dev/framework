@@ -1,3 +1,5 @@
+import { tryParseJson } from "./reading/json-file.js";
+
 const FRONTMATTER_DELIMITER = "---";
 
 export function parseFrontmatter(content: string): {
@@ -25,14 +27,11 @@ export function parseFrontmatter(content: string): {
   return { frontmatter, body };
 }
 
-function isJsonArray(s: string): boolean {
-  if (!s.startsWith("[")) return false;
-  // biome-ignore lint/plugin: text that is no JSON is no array
-  try {
-    return Array.isArray(JSON.parse(s));
-  } catch {
-    return false;
-  }
+/** `null` for text that is no JSON array. */
+function jsonArrayOf(s: string): unknown[] | null {
+  if (!s.startsWith("[")) return null;
+  const parsed = tryParseJson(s);
+  return parsed.ok && Array.isArray(parsed.value) ? parsed.value : null;
 }
 
 function serializeListItem(item: unknown): string {
@@ -45,7 +44,7 @@ function serializeScalar(key: string, value: unknown, quote?: "single" | "double
   if (typeof value === "boolean") return `${key}: ${value}`;
   const s = String(value);
   // JSON-array strings (e.g. from cursor globs) are emitted raw so they stay as YAML inline arrays.
-  if (isJsonArray(s)) return `${key}: ${s}`;
+  if (jsonArrayOf(s) !== null) return `${key}: ${s}`;
   return quote === "double"
     ? `${key}: ${JSON.stringify(s)}`
     : `${key}: '${s.replaceAll("'", "''")}'`;
@@ -154,8 +153,7 @@ function unquote(value: string): string | undefined {
 
 function parseScalar(value: string): unknown {
   if (SCALAR_LITERALS.has(value)) return SCALAR_LITERALS.get(value);
-  if (isJsonArray(value)) return JSON.parse(value);
-  return unquote(value) ?? value;
+  return jsonArrayOf(value) ?? unquote(value) ?? value;
 }
 
 /** Every rule touching a document's header goes through this one shape. */

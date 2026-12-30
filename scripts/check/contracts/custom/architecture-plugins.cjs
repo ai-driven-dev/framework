@@ -12,13 +12,13 @@ module.exports = (ctx) => {
   if (!fs.existsSync(doc) || !fs.existsSync(plugins)) return [];
   const lines = fs.readFileSync(doc, "utf8").split("\n");
   const head = lines.findIndex((line) => line.trim().startsWith("|") && cells(line).includes("Plugin") && cells(line).includes("Owns"));
-  if (head < 0) return [{ file: DOC, line: 1, fix: "add the table with the columns Plugin and Owns, one row per plugin" }];
+  if (head < 0) return [{ file: DOC, line: 1, case: "no-table" }];
   const column = cells(lines[head]).indexOf("Plugin");
   const documented = [];
   for (let at = head + 2; at < lines.length && lines[at].trim().startsWith("|"); at += 1) documented.push({ name: /`([^`]+)`/u.exec(cells(lines[at])[column] ?? "")?.[1], line: at + 1 });
   const present = fs.readdirSync(plugins, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
   return [
-    ...present.filter((name) => !documented.some((row) => row.name === name)).map((name) => ({ file: DOC, line: head + 1, offending: name, fix: `add a row for plugins/${name}` })),
-    ...documented.filter((row) => !present.includes(row.name)).map((row) => ({ file: DOC, line: row.line, offending: row.name, fix: `no plugins/${row.name}, delete the row or name the plugin in backticks` })),
+    ...present.filter((name) => !documented.some((row) => row.name === name)).map((name) => ({ file: DOC, line: head + 1, offending: name, case: "missing-row", values: { name } })),
+    ...documented.filter((row) => !present.includes(row.name)).map((row) => ({ file: DOC, line: row.line, offending: row.name, case: "stale-row", values: { name: row.name } })),
   ];
 };

@@ -28,11 +28,21 @@ const PLAN = {
 let root;
 let target;
 
+/** One JSON object on stdout, as the writers print, and nothing on stderr; `err` is its error message. */
+function outcome(result) {
+  assert.equal(result.stderr, "");
+  const out = JSON.parse(result.stdout);
+  return { code: result.status, out, err: out.error?.message ?? "", errorCode: out.error?.code };
+}
+
+function spawn(args, input) {
+  return outcome(spawnSync(process.execPath, args, { input, encoding: "utf8" }));
+}
+
 function run(plan, dir = target, ...extra) {
   const file = path.join(root, "plan.json");
   fs.writeFileSync(file, JSON.stringify(plan));
-  const result = spawnSync(process.execPath, [ENGINE, file, dir, ...extra], { encoding: "utf8" });
-  return { code: result.status, out: result.stdout, err: result.stderr };
+  return spawn([ENGINE, file, dir, ...extra]);
 }
 
 function read(file) {
@@ -77,8 +87,8 @@ describe("skill scaffold", () => {
   });
 
   it("reads a plan from stdin without creating an intermediate plan file", () => {
-    const result = spawnSync(process.execPath, [ENGINE, "-", target], { input: JSON.stringify(PLAN), encoding: "utf8" });
-    assert.equal(result.status, 0, result.stderr);
+    const result = spawn([ENGINE, "-", target], JSON.stringify(PLAN));
+    assert.equal(result.code, 0, result.err);
     assert.deepEqual(fs.readdirSync(root), ["brainstorm"]);
     assert.deepEqual(fs.readdirSync(path.join(target, "actions")), ["01-capture.md", "02-explore.md", "03-conclude.md"]);
     fillContent(target);
@@ -87,9 +97,9 @@ describe("skill scaffold", () => {
   });
 
   it("rejects malformed JSON from stdin before writing anything", () => {
-    const result = spawnSync(process.execPath, [ENGINE, "-", target], { input: "{", encoding: "utf8" });
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /scaffold-skill:/u);
+    const result = spawn([ENGINE, "-", target], "{");
+    assert.deepEqual([result.code, result.errorCode], [1, "REFUSED"]);
+    assert.match(result.err, /JSON/u);
     assert.deepEqual(fs.readdirSync(root), []);
   });
 
@@ -161,14 +171,39 @@ describe("skill scaffold", () => {
     assert.match(err, /conclude/u);
   });
 
+  for (const [shape, plan] of [
+    ["a plan that is not an object", null],
+    ["a plan that is a list", []],
+    ["a name that is not text", withPlan((plan) => (plan.name = 7))],
+    ["entries that are not a list", withPlan((plan) => (plan.entries = {}))],
+    ["actions that are not a list", withPlan((plan) => (plan.actions = {}))],
+    ["an action that is not an object", withPlan((plan) => (plan.actions[0] = null))],
+    ["next edges that are not a list", withPlan((plan) => (plan.actions[0].next = {}))],
+    ["a next edge that is not an object", withPlan((plan) => (plan.actions[0].next = [null]))],
+  ]) {
+    it(`refuses ${shape} with exit 1, writing nothing`, () => {
+      const { code, err } = run(plan);
+      assert.equal(code, 1);
+      assert.match(err, /the plan cannot be drawn/u);
+      assert.equal(fs.existsSync(target), false);
+    });
+  }
+
+  it("reports a folder it cannot write as a FILESYSTEM error with exit 3, never a stack trace", () => {
+    fs.writeFileSync(path.join(root, "file"), "x");
+    const { code, err, errorCode } = run(PLAN, path.join(root, "file", "skill"));
+    assert.deepEqual([code, errorCode], [3, "FILESYSTEM"]);
+    assert.match(err, /^ENOTDIR: not a directory, mkdir '.*'$/u);
+  });
+
   it("never overwrites a file that exists, and says which it kept", () => {
     fs.mkdirSync(path.join(target, "actions"), { recursive: true });
     fs.writeFileSync(path.join(target, "SKILL.md"), "kept\n");
     const { code, out } = run(PLAN);
     assert.equal(code, 0);
     assert.equal(read("SKILL.md"), "kept\n");
-    assert.match(out, /kept .*SKILL\.md/u);
-    assert.match(out, /created .*01-capture\.md/u);
+    const operation = (name) => out.files.find((file) => file.path.endsWith(name)).operation;
+    assert.deepEqual([operation("SKILL.md"), operation("01-capture.md")], ["kept", "created"]);
   });
 
   it("refuses a template that lost a slot it fills, so no placeholder ships", () => {
@@ -178,9 +213,9 @@ describe("skill scaffold", () => {
     fs.writeFileSync(template, fs.readFileSync(template, "utf8").replace("{{read-next step}}", "{{next}}"));
     const file = path.join(root, "plan.json");
     fs.writeFileSync(file, JSON.stringify(PLAN));
-    const result = spawnSync(process.execPath, [path.join(copy, "scripts/scaffold-skill.cjs"), file, target], { encoding: "utf8" });
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /\{\{read-next step\}\}/u);
+    const result = spawn([path.join(copy, "scripts/scaffold-skill.cjs"), file, target]);
+    assert.equal(result.code, 1);
+    assert.match(result.err, /\{\{read-next step\}\}/u);
   });
 
   it("links every next action in one sentence, so an action with several branches passes the check", () => {
@@ -222,16 +257,16 @@ describe("skill scaffold", () => {
     }
     const file = path.join(root, "plan.json");
     fs.writeFileSync(file, JSON.stringify(PLAN));
-    const result = spawnSync(process.execPath, [path.join(copy, "scripts/scaffold-skill.cjs"), file, target], { encoding: "utf8" });
-    assert.equal(result.status, 0, result.stderr);
+    const result = spawn([path.join(copy, "scripts/scaffold-skill.cjs"), file, target]);
+    assert.equal(result.code, 0, result.err);
     const explore = read("actions/02-explore.md");
     assert.doesNotMatch(explore, /\{\{read-next step\}\}|\r/u);
     assert.match(explore, /\[conclude\]\(03-conclude\.md\)/u);
   });
 
   it("refuses a call without a plan and a folder with exit 2", () => {
-    const result = spawnSync(process.execPath, [ENGINE], { encoding: "utf8" });
-    assert.equal(result.status, 2);
-    assert.match(result.stderr, /usage: scaffold-skill\.cjs <plan\.json\|-> <skill-folder>/u);
+    const result = spawn([ENGINE]);
+    assert.deepEqual([result.code, result.errorCode], [2, "USAGE"]);
+    assert.match(result.err, /usage: scaffold-skill\.cjs <plan\.json\|-> <skill-folder>/u);
   });
 });

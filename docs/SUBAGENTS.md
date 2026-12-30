@@ -80,6 +80,7 @@ Claude Code takes anthropic, Codex openai, Copilot openai or anthropic, Cursor a
 The tiers are the only knobs, the roles stay fixed: `--model light=<id>,smart=<id>` changes a tier's model and keeps its effort. An id outside the table is installed with a warning, and some Copilot plans refuse an agent that pins any model.
 
 - `--model` needs a provider and starts from its preset; a new `--provider`, `none` included, forgets it. A custom id goes to every `--ide` of the run.
+- On OpenCode and Kilo, an id that already names a provider is written as given: `--provider anthropic --model light=claude-code/claude-haiku-5-5` runs the light agents through OpenCode's `claude-code` provider.
 - Claude Code writes the anthropic tiers as `haiku`, `sonnet` and `opus`, which follow each new model. A model the calling session passes when it starts an agent wins over the agent's own.
 - On Claude Code and Codex, a preset with no `--model`, from a released source, installs the hosted catalog with models; a tier override, a local source or a release without that catalog builds it locally with the same models.
 

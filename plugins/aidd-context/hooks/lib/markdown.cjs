@@ -15,16 +15,20 @@ function fenceOpener(line) {
   return match[1];
 }
 
+const COMMENT_OPEN = "<!--";
+const COMMENT_CLOSE = "-->";
+
 /** The line without its HTML comments, and whether a comment is still open at its end. */
 function withoutComments(line, open) {
   let kept = "";
   let rest = line;
   let inside = open;
   for (;;) {
-    const at = rest.indexOf(inside ? "-->" : "<!--");
+    const marker = inside ? COMMENT_CLOSE : COMMENT_OPEN;
+    const at = rest.indexOf(marker);
     if (at === -1) return { text: inside ? kept : kept + rest, open: inside };
     if (!inside) kept += rest.slice(0, at);
-    rest = rest.slice(at + (inside ? 3 : 4));
+    rest = rest.slice(at + marker.length);
     inside = !inside;
   }
 }

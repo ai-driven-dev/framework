@@ -21,6 +21,12 @@ describe("building Kiro's flat contract", () => {
     );
   });
 
+  it("sits a command as a top-level prompt under .kiro/prompts, named after its plugin", () => {
+    expect(
+      artifactPath(supported(present(artifacts.commands)), "aidd-dev", "commands/01_plan/plan.md")
+    ).toBe(".kiro/prompts/aidd-dev-plan.md");
+  });
+
   it("places hook scripts under .kiro/hooks/<plugin>/ and merges them into .kiro/hooks/aidd.json", () => {
     const hooks = supported(artifacts.hooks);
 

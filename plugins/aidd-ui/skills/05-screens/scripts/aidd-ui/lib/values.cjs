@@ -13,10 +13,21 @@ const SIZE_WORDS = ["size", "radius", "space", "spacing"];
 const WORD_SEPARATOR = "-";
 const BYTE = 255;
 const PRECISION = 4;
+const HEX_RADIX = 16;
+const HEX_PAIR = 2;
+// A short hex colour writes each channel with one digit, doubled to read it.
+const SHORT_HEX_DIGITS = 3;
+// Where each channel's pair starts in a full hex colour, then where its alpha pair does.
+const HEX_CHANNEL_STARTS = [0, HEX_PAIR, 2 * HEX_PAIR];
+const OPAQUE_HEX_DIGITS = 6;
+const ALPHA_HEX_DIGITS = 8;
+// rgb()'s captures: the red, green and blue channels, then the alpha.
+const FIRST_CHANNEL = 1;
+const ALPHA = 4;
 const WHITESPACE = /\s+/g;
 
 const channel = (byte) => Number((byte / BYTE).toFixed(PRECISION));
-const hex6 = (bytes) => `#${bytes.map((byte) => Math.round(byte).toString(16).padStart(2, "0")).join("")}`;
+const hex6 = (bytes) => `#${bytes.map((byte) => Math.round(byte).toString(HEX_RADIX).padStart(HEX_PAIR, "0")).join("")}`;
 
 /** A colour as `{colorSpace, components, alpha?, hex?}`: an opaque one keeps its hex. */
 function colour(bytes, alpha, hex) {
@@ -26,10 +37,10 @@ function colour(bytes, alpha, hex) {
 }
 
 function fromHex(digits) {
-  const full = digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits;
-  const bytes = [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16));
-  const alpha = full.length === 8 ? channel(parseInt(full.slice(6), 16)) : 1;
-  return colour(bytes, alpha, `#${full.slice(0, 6).toLowerCase()}`);
+  const full = digits.length === SHORT_HEX_DIGITS ? [...digits].map((digit) => digit + digit).join("") : digits;
+  const bytes = HEX_CHANNEL_STARTS.map((at) => parseInt(full.slice(at, at + HEX_PAIR), HEX_RADIX));
+  const alpha = full.length === ALPHA_HEX_DIGITS ? channel(parseInt(full.slice(OPAQUE_HEX_DIGITS), HEX_RADIX)) : 1;
+  return colour(bytes, alpha, `#${full.slice(0, OPAQUE_HEX_DIGITS).toLowerCase()}`);
 }
 
 /** Whether a value is a font family list: names, quoted or not, ending the way CSS lets it. */
@@ -45,7 +56,7 @@ function fromCss(text) {
   const hex = HEX.exec(css);
   if (hex) return { kind: "value", type: "color", value: fromHex(hex[1]), css };
   const rgb = RGB.exec(css);
-  if (rgb) return { kind: "value", type: "color", value: colour(rgb.slice(1, 4).map(Number), rgb[4] === undefined ? 1 : Number(rgb[4])), css };
+  if (rgb) return { kind: "value", type: "color", value: colour(rgb.slice(FIRST_CHANNEL, ALPHA).map(Number), rgb[ALPHA] === undefined ? 1 : Number(rgb[ALPHA])), css };
   for (const [pattern, type] of [[LENGTH, "dimension"], [TIME, "duration"]]) {
     const measure = pattern.exec(css);
     if (measure) return { kind: "value", type, value: { value: Number(measure[1]), unit: measure[2] }, css };

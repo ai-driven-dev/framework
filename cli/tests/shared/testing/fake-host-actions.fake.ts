@@ -1,6 +1,6 @@
+import type { GitCatalogSource } from "../../../src/contexts/host-registration/contract/verify/git-catalog-source.js";
 import type { HostRefusal } from "../../../src/contexts/host-registration/domain/native-refusal.js";
 import { isRefOnHost } from "../../../src/contexts/host-registration/domain/record/host-ref.js";
-import type { GitCatalogSource } from "../../../src/contexts/host-registration/domain/verify/git-catalog-source.js";
 import type { HostActions } from "../../../src/contexts/host-registration/ports/host-actions.js";
 import type { Scope } from "../../../src/shared/domain/scope.js";
 

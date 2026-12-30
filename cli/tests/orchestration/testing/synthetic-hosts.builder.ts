@@ -1,6 +1,5 @@
 import { nativeRegistrationsOf } from "../../../src/composition/contexts/host-registration.js";
 import type { RegisteredCatalog } from "../../../src/composition/contexts/tools.js";
-import { MCP_CONFIG_REF } from "../../../src/contexts/tools/contract/config-refs.js";
 import { declareHooks } from "../../../src/contexts/tools/domain/formats/hooks/declaration.js";
 import { projectHooksSupport } from "../../../src/contexts/tools/domain/formats/hooks/routes.js";
 import { toTypedMcpSection } from "../../../src/contexts/tools/domain/formats/mcp/typed-mcp-section.js";
@@ -148,6 +147,11 @@ export const HOST_MCP_SCHEMA = "https://hostmcp.invalid/config.json";
 /** The file the mcp host keeps its servers in. */
 export const HOST_MCP_FILE = "hostmcp.json";
 
+const HOST_MCP_LAYOUT = flatArtifactLayout(".hostmcp/", {
+  skills: "nested",
+  agent: { ext: ".md" },
+});
+
 /** A flat tool whose only surface is an MCP servers file the framework primes. */
 const mcp = defineAiTool({
   toolId: "hostmcp",
@@ -159,9 +163,9 @@ const mcp = defineAiTool({
   buildContracts: { flat: () => anEmptyContract() },
   capabilities: {
     layout: flatPlacement({
-      artifacts: flatArtifactLayout(".hostmcp/", { skills: "nested", agent: { ext: ".md" } }),
+      artifacts: HOST_MCP_LAYOUT,
       namespacePrefix: "aidd-",
-      globalFiles: { dir: hostMcpGlobalDir, map: flatGlobalFilePath(".hostmcp/") },
+      globalFiles: { dir: hostMcpGlobalDir, map: flatGlobalFilePath(HOST_MCP_LAYOUT) },
     }),
     models: new ModelsSection({
       providers: ["openai", "anthropic", "mistral"],
@@ -175,7 +179,6 @@ const mcp = defineAiTool({
         format: "json",
         mergeStrategy: "framework-prime",
         transformContent: toTypedMcpSection,
-        consumes: [MCP_CONFIG_REF],
       }),
     },
   },

@@ -29,16 +29,13 @@ describe("the sections a profile declares as parameters", () => {
     );
   });
 
-  it("builds a TOML MCP file with the wired codec and the merge named from it", () => {
-    const merge = (existing: string) => existing;
-    const mergeWith = vi.fn(() => merge);
+  it("builds a TOML MCP file with the wired codec", () => {
     const mcp = buildSections(
-      { mcp: { config: { outputPath: ".x/config.toml", format: "toml", mergeWith } } },
+      { mcp: { config: { outputPath: ".x/config.toml", format: "toml" } } },
       at
     ).mcp;
 
     expect(mcp?.config).toBeInstanceOf(McpConfigPart);
-    expect(mergeWith).toHaveBeenCalledWith(toml);
   });
 
   it("builds a JSON MCP file that keeps a person's comments with the wired writer", () => {

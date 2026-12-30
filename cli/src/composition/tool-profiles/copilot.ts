@@ -8,7 +8,6 @@ import type {
   NativeActivationSpec,
   NativeRegistrationSection,
 } from "../../contexts/host-registration/contract/native-registration-spec.js";
-import { MCP_CONFIG_REF } from "../../contexts/tools/contract/config-refs.js";
 import { buildCopilotMarketplaceContract } from "../../contexts/tools/domain/behaviours/copilot/copilot-build.model.js";
 import {
   agentsHandler,
@@ -63,7 +62,10 @@ const OUTPUT_PLUGIN_TREE = {
   marketplaceRelative: ".plugin/marketplace.json",
   agentMarkdown: { frontmatter: AGENT_FRONTMATTER },
   agentExt: EXT_AGENT,
-};
+  /** The manifest names the commands folder: no default path is documented for a legacy plugin. */
+  commands: true,
+  commandsField: true,
+} as const;
 
 const COPILOT_FLAT_LAYOUT: FlatArtifactLayout = flatArtifactLayout(".github/", {
   skills: "single-level",
@@ -152,7 +154,6 @@ const COPILOT_MCP = {
   config: new McpConfigPart({
     outputPath: ".vscode/mcp.json",
     format: "json",
-    consumes: [MCP_CONFIG_REF],
     transformContent: serversKeyed,
   }),
   plugin: PLUGIN_MCP,

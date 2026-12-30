@@ -8,8 +8,16 @@ const GIT = {
 } as const;
 
 const profile = (unattendedGitCatalog?: typeof GIT, hostedVariant?: string) => ({
-  agentModels: () => ({ hostedVariant: () => hostedVariant }),
-  nativeActivation: () => ({ cliShape: () => ({ unattendedGitCatalog }) }),
+  agentModels: () => ({
+    hostedVariant: () => hostedVariant,
+    roleModels: (provider: string) => [
+      { roles: ["reviewer"], model: `${provider}-smart`, effort: "high" },
+    ],
+  }),
+  nativeActivation: () => ({
+    hostBinary: () => "tool",
+    cliShape: () => ({ unattendedGitCatalog }),
+  }),
   distributionPaths: (kind: "manifest" | "marketplace") =>
     kind === "marketplace" ? ["c/catalog.json", "other.json"] : ["c/plugin.json"],
 });
@@ -20,11 +28,16 @@ describe("the catalog a tool hosts", () => {
       file: "c/catalog.json",
       pluginManifestFile: "c/plugin.json",
       format: "plugin-root",
+      binary: "tool",
+      ref: { form: "url-fragment" },
     });
   });
 
-  it("names the provider of its model variant when the tool declares one", () => {
-    expect(hostedCatalogOf(profile(GIT, "anthropic"))?.variant).toEqual({ provider: "anthropic" });
+  it("names the provider of its model variant and the model each agent runs on there", () => {
+    expect(hostedCatalogOf(profile(GIT, "anthropic"))?.variant).toEqual({
+      provider: "anthropic",
+      agentModels: [{ agents: ["reviewer"], model: "anthropic-smart" }],
+    });
     expect(hostedCatalogOf(profile(GIT))?.variant).toBeUndefined();
   });
 

@@ -15,10 +15,10 @@ module.exports = (ctx) => {
   for (const { id, severity } of RULES) {
     const row = rows.find((candidate) => candidate.id === id);
     const limit = LIMITS[id] === undefined ? NONE : `${LIMITS[id]} words`;
-    if (!row) found.push({ line: 1, offending: id, fix: `${id} is in the engine and missing from the table, add its row` });
-    else if (row.severity !== severity) found.push({ line: row.line, offending: id, fix: `${id} is ${severity} in the engine, write ${severity}` });
-    else if (row.limit !== limit) found.push({ line: row.line, offending: id, fix: `${id} has the limit ${limit} in the engine, write it` });
+    if (!row) found.push({ line: 1, offending: id, case: "missing-row", values: { id } });
+    else if (row.severity !== severity) found.push({ line: row.line, offending: id, case: "wrong-severity", values: { id, severity } });
+    else if (row.limit !== limit) found.push({ line: row.line, offending: id, case: "wrong-limit", values: { id, limit } });
   }
-  for (const row of rows) if (!RULES.some(({ id }) => id === row.id)) found.push({ line: row.line, offending: row.id, fix: `${row.id} is not a rule of the engine, delete the row` });
+  for (const row of rows) if (!RULES.some(({ id }) => id === row.id)) found.push({ line: row.line, offending: row.id, case: "unknown-rule", values: { id: row.id } });
   return found;
 };

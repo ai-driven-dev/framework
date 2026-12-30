@@ -19,18 +19,22 @@ const FIXTURE = join(REPOSITORY_ROOT, "cli/tests/fixtures/plugins/claude-format/
 const EVENTS_FILE = ".opencode/hooks/opencode-events.js";
 const USER_CONFIG = '{"model":"user/model","permission":{"bash":"ask"}}';
 
-async function legacyProject() {
+/** A project whose tool was set up before it shipped any runtime file, its config the user's. */
+async function legacyProject(
+  tool: typeof TOOL.opencode | typeof TOOL.kilo = TOOL.opencode,
+  config = "opencode.json"
+) {
   const deps = await buildInstallationDeps({ tools: registeredTools() });
   const manifest = Manifest.create();
-  manifest.addTool(TOOL.opencode, "legacy", [
+  manifest.addTool(tool, "legacy", [
     new InstallationFile({
-      relativePath: "opencode.json",
+      relativePath: config,
       content: USER_CONFIG,
       hash: FileHash.of(USER_CONFIG),
     }),
   ]);
   await deps.manifestRepo.save(manifest);
-  await deps.fs.writeFile(join(ROOT, "opencode.json"), USER_CONFIG);
+  await deps.fs.writeFile(join(ROOT, config), USER_CONFIG);
   await seedFromDirectory(deps.fs, FIXTURE, { useAbsolutePaths: true });
   const add = buildAddPlugin(
     { fs: deps.fs, logger: deps.logger },
@@ -59,7 +63,7 @@ async function legacyProject() {
     add.execute({
       githubMarketplace: false,
       source: { kind: "local", path: FIXTURE },
-      toolIds: [TOOL.opencode],
+      toolIds: [tool],
       projectRoot: ROOT,
       interactive: false,
     });
@@ -77,8 +81,18 @@ describe("plugin runtime files on an existing tool", () => {
     expect(manifest?.getToolFiles(TOOL.opencode).map((file) => file.relativePath)).toEqual([
       "opencode.json",
       EVENTS_FILE,
+      ".opencode/hooks/aidd-bridge.js",
     ]);
     expect(manifest?.getPlugins(TOOL.opencode)[0]?.files.has(EVENTS_FILE)).toBe(false);
+  });
+
+  it("backfills Kilo's bridge runtime during plugin install, so the plugin's new module finds it", async () => {
+    const { deps, addPlugin } = await legacyProject(TOOL.kilo, ".kilo/kilo.jsonc");
+    await addPlugin();
+
+    expect(await deps.fs.readFile(join(ROOT, ".kilo/hooks/aidd-bridge.js"))).toContain(
+      "export function pluginBridge("
+    );
   });
 
   it("backfills during plugin update and retains tool ownership after plugin replacement", async () => {

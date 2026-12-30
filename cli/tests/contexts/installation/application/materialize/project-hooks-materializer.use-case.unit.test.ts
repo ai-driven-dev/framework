@@ -426,7 +426,11 @@ describe("ProjectHooksMaterializer for a flat tool merging into .kiro/hooks/aidd
         tool: registeredTools().aiProfile(TOOL.kiro),
         projectRoot: PROJECT_ROOT,
       })
-    ).rejects.toThrow(/^\.kiro\/hooks\/aidd\.json is not valid JSON/);
+    ).rejects.toMatchObject({
+      code: "json-parse",
+      path: KIRO_HOOKS,
+      reason: expect.stringContaining("not valid JSON"),
+    });
     expect(fs.getFile(KIRO_HOOKS)).toBe("{ not json");
   });
 });

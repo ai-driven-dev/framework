@@ -89,7 +89,7 @@ test("the imports keep a blank line on each side, so nothing hides them", () => 
 test("a file holding one marker without its pair reports instead of skipping silently", () => {
   const result = run({ context: `# P\n\n<aidd_project_memory>\n${CLOSE}\n` });
 
-  assert.deepEqual(result.notSynced, ["CLAUDE.md has an unpaired project memory marker, not synced"]);
+  assert.deepEqual(result.notSynced, [{ case: "unpaired-marker", values: { file: "CLAUDE.md" } }]);
 });
 
 test("a new-marker pair quoted in prose above the block does not hijack the splice", () => {
@@ -236,7 +236,7 @@ test("a target that cannot be written is named, and the others still sync", (t) 
     fs.chmodSync(path.join(root, "CLAUDE.md"), 0o444);
     // Windows refuses a write to a read-only file with EPERM, POSIX with EACCES.
     const code = process.platform === "win32" ? "EPERM" : "EACCES";
-    assert.deepEqual(sync(root), [`CLAUDE.md not written (${code}), skipped`]);
+    assert.deepEqual(sync(root), [{ case: "not-written", values: { file: "CLAUDE.md", error: code } }]);
     assert.match(read(root, "AGENTS.md"), /\[aidd_docs\/memory\/architecture\.md\]\(aidd_docs\/memory\/architecture\.md\)/u);
     assert.equal(read(root, "CLAUDE.md"), EMPTY);
   } finally {
@@ -248,7 +248,7 @@ test("a line the generator would not write in the block leaves the file as it is
   const team = `${OPEN}\n\n@aidd_docs/memory/architecture.md\n@docs/team-glossary.md\n\n${CLOSE}\n`;
   const root = sandbox({ "CLAUDE.md": team });
   try {
-    assert.deepEqual(sync(root), ['CLAUDE.md holds a line the memory block would not write ("@docs/team-glossary.md"), not synced']);
+    assert.deepEqual(sync(root), [{ case: "foreign-line", values: { file: "CLAUDE.md", line: "@docs/team-glossary.md" } }]);
     assert.equal(read(root, "CLAUDE.md"), team);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -269,7 +269,7 @@ test("a team line shaped like a generated one is held and reported, never erased
     try {
       const notSynced = sync(root);
       assert.equal(read(root, "CLAUDE.md"), team, line);
-      assert.match(notSynced.join("\n"), /holds a line the memory block would not write/u, line);
+      assert.deepEqual(notSynced.map((said) => said.case), ["foreign-line"], line);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -330,13 +330,13 @@ test("markers inside a fence, duplicated, malformed or out of order leave the fi
     malformed: "<!--aidd_project_memory:start-->\n<!-- aidd_project_memory:end -->\n",
     "out of order": `${CLOSE}\n${OPEN}\n`,
   };
-  const reasons = { fenced: /inside a code fence/u, duplicated: /duplicated/u, "two starts": /duplicated/u, malformed: /malformed/u, "out of order": /out of order/u };
+  const reasons = { fenced: "markers-in-fence", duplicated: "duplicated-marker", "two starts": "duplicated-marker", malformed: "malformed-marker", "out of order": "markers-out-of-order" };
   for (const [name, content] of Object.entries(cases)) {
     const root = sandbox({ "CLAUDE.md": content });
     try {
       const notSynced = sync(root);
       assert.equal(read(root, "CLAUDE.md"), content, name);
-      assert.match(notSynced.join("\n"), reasons[name], name);
+      assert.deepEqual(notSynced, [{ case: reasons[name], values: { file: "CLAUDE.md" } }], name);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }
@@ -419,7 +419,7 @@ test("a team line inside the old copilot block is held, never erased", () => {
   try {
     const notSynced = sync(root);
     assert.equal(read(root, COPILOT), team);
-    assert.match(notSynced.join("\n"), /copilot-instructions\.md holds a line the memory block would not write/u);
+    assert.deepEqual(notSynced.map(({ case: name, values }) => [name, values.file]), [["foreign-line", COPILOT]]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

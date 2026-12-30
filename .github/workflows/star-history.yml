@@ -22,6 +22,7 @@ jobs:
   star-history:
     name: Render the chart and publish it
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       BRANCH: star-history
       FILE: star-history.svg
