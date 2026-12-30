@@ -97,25 +97,25 @@ One command chains the skills and agents, and stops for your approval at each ke
 | Code to refactor | `/aidd-orchestrator:06-refactor` | the scope, the plan, the outcome |
 | A review to answer | `/aidd-orchestrator:05-answer-review` | the triage, the plan, the outcome |
 | A backlog to refine | `/aidd-orchestrator:02-backlog` | the triage, the changes |
-| Your own process | `/aidd-context:15-flow-generate` | writes your flow, on the same rules |
 
-A feature, from request to draft pull request:
+A feature, with your approvals in yellow:
 
 ```mermaid
 flowchart LR
-  request(["your request"]) --> contract["contract"] --> okContract(["you approve"]) --> plan["plan"] --> okPlan(["you approve"]) --> build["build"] --> assert["checks"] --> review["review and challenge"] --> okOutcome(["you approve"]) --> pr(["draft pull request"])
-  assert -. "red" .-> build
+  contract["contract"] --> plan["plan"] --> build["build"] --> checks["checks"] --> review["review"] --> pr(["draft PR"])
+  checks -. "red" .-> build
   review -. "findings" .-> build
 
   classDef step fill:#e9ddff,stroke:#8250df,color:#3b1d78
   classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
   classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
-  class contract,plan,build,assert,review step
-  class okContract,okPlan,okOutcome you
-  class request,pr plain
+  class build,checks step
+  class contract,plan,review you
+  class pr plain
 ```
 
 - Add `--auto` to the request to skip the approvals.
+- Your own process: `/aidd-context:15-flow-generate` writes a flow on the same rules.
 - Every skill also runs by hand: [guides by goal](docs/GUIDES.md).
 
 ## Plugins
