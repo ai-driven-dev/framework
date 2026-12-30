@@ -189,3 +189,18 @@ test("the guard refuses to run with no command, rather than passing vacuously", 
     assert.match(run.stderr, /command/iu);
   });
 });
+
+test("a temp folder the command leaves behind is gone once the guard returns", () => {
+  withDir((dir) => {
+    const run = spawnSync(
+      process.execPath,
+      [GUARD, "--watch", dir, "--", process.execPath, "-e", 'const fs=require("fs"),os=require("os"),path=require("path");console.log(fs.mkdtempSync(path.join(os.tmpdir(),"left-")))'],
+      { encoding: "utf8" }
+    );
+
+    assert.equal(run.status, 0, run.stderr);
+    const left = run.stdout.trim();
+    assert.ok(left.length > 0);
+    assert.equal(fs.existsSync(left), false, left);
+  });
+});

@@ -6,6 +6,7 @@
 const { spawnSync, execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -135,7 +136,15 @@ function runCli(argv = process.argv.slice(2), logger = console.error) {
 
   const before = watched.map((dir) => [dir, snapshotDirectory(dir)]);
   const [command, ...rest] = parsed.command;
-  const run = spawnSync(command, rest, { stdio: "inherit" });
+  // The command gets its own temp folder, deleted after: a test that forgets its own leaves nothing behind.
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "aidd-tests-"));
+  const env = { ...process.env, TMPDIR: temp, TMP: temp, TEMP: temp };
+  let run;
+  try {
+    run = spawnSync(command, rest, { stdio: "inherit", env });
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
 
   const problems = before.flatMap(([dir, shot]) =>
     describeChanges(shot, snapshotDirectory(dir)).map((change) => `${dir}\n    ${change}`)
