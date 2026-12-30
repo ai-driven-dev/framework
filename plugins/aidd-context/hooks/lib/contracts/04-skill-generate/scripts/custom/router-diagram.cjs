@@ -1,6 +1,6 @@
 "use strict";
-// The router diagram is a flowchart LR whose boxes each read one action file, and draw them all.
-const { flowOf, lineOf, splitArrows, nodeIds, actionBoxes, BOX, ACTION_LABEL } = require("./mermaid.cjs");
+// The router diagram is a flowchart LR whose boxes each read one action file, and draw them all, from one entry.
+const { flowOf, lineOf, splitArrows, nodeIds, edges, actionBoxes, BOX, ACTION_LABEL } = require("./mermaid.cjs");
 
 module.exports = function routerDiagram(ctx) {
   const flow = flowOf(ctx.text);
@@ -18,6 +18,10 @@ module.exports = function routerDiagram(ctx) {
     if (!matched) hits.push({ line: at(box), offending: box, case: "box-not-action" });
     else if (!read) hits.push({ line: at(box), offending: box, case: "box-without-read", values: { action: label } });
   }
+  const links = edges(flow).filter(([from, to]) => from !== to);
+  const reached = new Set(links.flatMap(([from, to, arrow]) => (arrow.startsWith("<") ? [from, to] : [to])));
+  const entries = [...new Set(links.map(([from]) => from))].filter((id) => !reached.has(id));
+  if (entries.length > 1) hits.push({ line: at("```mermaid"), offending: entries.join(", "), case: "several-entries" });
   for (const raw of flow.split("\n")) {
     const line = raw.trim();
     for (const id of splitArrows(line).segments.flatMap(nodeIds)) {

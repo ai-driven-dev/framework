@@ -8,11 +8,11 @@ argument-hint: need | spec and changes
 
 ```mermaid
 flowchart LR
-  source([need]) --> build["read actions/01-build.md"]
+  entry([request]) -->|"a need, no spec yet"| build["read actions/01-build.md"]
   build -->|"no outcome to name"| asked((one question, no write))
   build --> spec((spec.md, its gaps as questions))
   spec -->|"changes"| refine
-  changes([spec and changes]) --> refine["read actions/02-refine.md"]
+  entry -->|"a spec and its changes"| refine["read actions/02-refine.md"]
   refine --> spec
   refine -->|"locked, or nothing to change"| unchanged((no write))
 ```

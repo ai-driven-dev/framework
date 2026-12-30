@@ -10,7 +10,7 @@ The constraints every generated skill satisfies, this generator included. `scaff
 | `description` is one third-person sentence, what then when. | It is the only always-on text. |
 | Write in English unless the user asks for another language. | The tree is maintained in one language. |
 | Emit a frontmatter field beyond those `writer.md` lists only when the plan needs it and the target's official source supports it. | Each host reads a different set. |
-| Draw every path: an entry per case, a back-edge per loop, a terminal per outcome, a stop or confirm branch no transversal rule states. An action may run alone, from its own entry. | A path missing from the diagram is invisible. |
+| Draw every path: one entry with an edge per case, a back-edge per loop, a terminal per outcome, a stop or confirm branch no transversal rule states. An action may run alone, on its own edge from the entry. | A path missing from the diagram is invisible. |
 | Use `## Transversal rules` only for shared constraints not already enforced elsewhere; exclude generator and authoring rules. | The router loads on every call. |
 | Keep action detail in its action, and a judgment or looked-up fact (path, format, per-host value) in a reference. | The router loads on every call. |
 | A step is one imperative sentence doing one action on a named object. A case is a dash sub-item that opens with its condition. Three or more things to present go in sub-items or a template. A loop names the step it returns to. A check ends in validate, fix, repeat until it passes. | A step holding two actions is read as one. |

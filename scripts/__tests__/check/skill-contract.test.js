@@ -131,6 +131,8 @@ describe("skill check", () => {
     ["diagram: an action file the diagram does not draw", "diagram", THIRD, [SECOND, STEP, `${STEP}\n2. Read [third](03-third.md).`]],
     ["diagram: a diagram that is not flowchart LR", "diagram", [SKILL, "flowchart LR", "flowchart TD"]],
     ["diagram: an action box that does not say read", "diagram", [SKILL, 'first["read actions/01-first.md"]', 'first["actions/01-first.md"]']],
+    ["diagram: a case starting from its own entry", "diagram", [SKILL, DONE, `other([other case]) --> second\n  ${DONE}`]],
+    ["diagram: a case leaving the one entry by a labelled edge passes", null, [SKILL, DONE, `entry -->|"other case"| second\n  ${DONE}`]],
     ["diagram: a reference drawn as a box", "diagram", [SKILL, DONE, 'second --> persist["persistence"] --> done((done))']],
     ["diagram: a file path drawn as a bare node", "diagram", [SKILL, DONE, "second --> references/rubric.md --> done((done))"]],
     ["edge: a node leaving by two edges without a condition", "edge", [SKILL, DONE, `${DONE}\n  second --> stopped((stopped))`]],
