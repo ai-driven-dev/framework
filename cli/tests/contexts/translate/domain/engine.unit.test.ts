@@ -49,7 +49,7 @@ describe("the engine translate()", () => {
       "opencode",
       opencode,
       ".opencode/agents/aidd-dev-reviewer.md",
-      { model: "openai/gpt-6-luna#medium" },
+      { model: "openai/gpt-6-luna", variant: "medium" },
     ],
   ] as const)(
     "carries %s's model and Claude's effort, under the host's own key, through ordinary installation",

@@ -4,7 +4,8 @@ import { installed, NAMED_AGENT, UNNAMED_AGENT } from "../../../testing/agent-fi
 
 const NATIVE = `---
 description: 'Plans the work'
-model: 'm#high'
+model: 'm'
+variant: 'high'
 mode: 'subagent'
 ---
 Plan before building.
@@ -12,7 +13,7 @@ Plan before building.
 
 describe("opencode agents", () => {
   describe("name resolution", () => {
-    it("names a plugin agent after its file, so no name, effort as the model's variant", () => {
+    it("names a plugin agent after its file, so no name, effort as its variant", () => {
       expect(installed(opencode, NAMED_AGENT)).toBe(NATIVE);
     });
 
