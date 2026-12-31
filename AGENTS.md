@@ -69,6 +69,8 @@ Before any work, read every file of this list whose content you do not already h
 
 Read one of these when the task needs it.
 
+Internal, decided by the team:
+
 - [CLI Architecture](aidd_docs/memory/internal/cli/architecture.md): CLI structure and its rules
 - [Auth](aidd_docs/memory/internal/cli/auth.md): CLI authentication
 - [CLI Codebase Map](aidd_docs/memory/internal/cli/codebase-map.md): CLI folders

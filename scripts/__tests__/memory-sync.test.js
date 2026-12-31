@@ -144,6 +144,8 @@ test("the block lists the bank only: the other aidd_docs/ folders a former block
         "",
         "Read one of these when the task needs it.",
         "",
+        "Internal, decided by the team:",
+        "",
         "- [x](aidd_docs/memory/internal/d.md)",
         "",
         CLOSE,
@@ -451,36 +453,55 @@ test("CLAUDE.md imports the root files and lists the others by title and descrip
     "",
     "Read one of these when the task needs it.",
     "",
+    "Internal, decided by the team:",
+    "",
     "- [Mutation](aidd_docs/memory/internal/mutation.md): mutation tests",
   ]);
 });
 
-test("external/ is named once, whatever it holds, to read only when asked", () => {
-  const block = blockOf({ "aidd_docs/memory/internal/a.md": "# A\n", "aidd_docs/memory/external/b.md": "# B\n", "aidd_docs/memory/external/c.md": "# C\n" });
-  assert.deepEqual(block.slice(-5), [
+test("internal/ and external/ files are listed apart under one order, at any depth, markdown only", () => {
+  const block = blockOf({
+    "aidd_docs/memory/internal/a.md": "# A\n",
+    "aidd_docs/memory/internal/billing/eu/vat.md": described("VAT", "VAT rules"),
+    "aidd_docs/memory/external/README.md": "# Not listed\n",
+    "aidd_docs/memory/external/stripe/openapi.json": "{}\n",
+    "aidd_docs/memory/external/stripe/refunds.md": described("Stripe refunds", "Stripe refund rules"),
+    "aidd_docs/memory/other/x.md": "# Not listed\n",
+  });
+  assert.deepEqual(block.slice(block.indexOf("Read one of these when the task needs it.")), [
     "Read one of these when the task needs it.",
     "",
-    "- [A](aidd_docs/memory/internal/a.md)",
+    "Internal, decided by the team:",
     "",
-    "Read `aidd_docs/memory/external/` only when asked.",
+    "- [A](aidd_docs/memory/internal/a.md)",
+    "- [VAT](aidd_docs/memory/internal/billing/eu/vat.md): VAT rules",
+    "",
+    "External, decided by others:",
+    "",
+    "- [Stripe refunds](aidd_docs/memory/external/stripe/refunds.md): Stripe refund rules",
   ]);
 });
 
-test("the external files a former block listed give way to the one line, on a session start too", () => {
+test("a former block listing an external file is rewritten under its group, on a session start too", () => {
   const former = `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\n<!-- read on demand, not auto-loaded -->\n- aidd_docs/memory/external/b.md\n\n${CLOSE}\n`;
   const root = sandbox({ "CLAUDE.md": former, "aidd_docs/memory/external/b.md": "# B\n" });
   try {
     assert.deepEqual(sync(root, { onlyMissing: true }), []);
-    assert.equal(read(root, "CLAUDE.md"), `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\nRead \`aidd_docs/memory/external/\` only when asked.\n\n${CLOSE}\n`);
+    assert.equal(
+      read(root, "CLAUDE.md"),
+      `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\nRead one of these when the task needs it.\n\nExternal, decided by others:\n\n- [B](aidd_docs/memory/external/b.md)\n\n${CLOSE}\n`
+    );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("a block held by a team line but naming external/ misses none of its files", () => {
-  const team = `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\nRead \`aidd_docs/memory/external/\` only when asked.\n@docs/team-glossary.md\n\n${CLOSE}\n`;
-  const root = sandbox({ "CLAUDE.md": team, "aidd_docs/memory/external/b.md": "# B\n" });
+test("a block held by a team line is reported at a session start only while it misses an external file", () => {
+  const held = (listed) => `${OPEN}\n\n@aidd_docs/memory/architecture.md\n${listed}\n@docs/team-glossary.md\n\n${CLOSE}\n`;
+  const root = sandbox({ "CLAUDE.md": held(""), "aidd_docs/memory/external/b.md": "# B\n" });
   try {
+    assert.deepEqual(sync(root, { onlyMissing: true }), [{ case: "foreign-line", values: { file: "CLAUDE.md", line: "@docs/team-glossary.md" } }]);
+    fs.writeFileSync(path.join(root, "CLAUDE.md"), held("- [B](aidd_docs/memory/external/b.md)"));
     assert.deepEqual(sync(root, { onlyMissing: true }), []);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -525,10 +546,14 @@ test("a block of the former shape is rewritten, and a team line in one is still 
   }
 });
 
-test("the order above a list goes with the last file of that list", () => {
-  const root = sandbox({ "AGENTS.md": EMPTY, "aidd_docs/memory/external/b.md": "# B\n" });
+test("a group goes with its last file, and the order with the last group", () => {
+  const root = sandbox({ "AGENTS.md": EMPTY, "aidd_docs/memory/internal/a.md": "# A\n", "aidd_docs/memory/external/b.md": "# B\n" });
   try {
     sync(root);
+    fs.rmSync(path.join(root, "aidd_docs/memory/internal/a.md"));
+    assert.deepEqual(sync(root), []);
+    assert.doesNotMatch(read(root, "AGENTS.md"), /Internal,/u);
+    assert.match(read(root, "AGENTS.md"), /External, decided by others:/u);
     fs.rmSync(path.join(root, "aidd_docs/memory/external/b.md"));
     assert.deepEqual(sync(root), []);
     assert.equal(read(root, "AGENTS.md"), `# P\n\n${FILLED_LINK}\n`);

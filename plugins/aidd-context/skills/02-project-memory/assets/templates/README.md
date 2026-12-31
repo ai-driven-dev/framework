@@ -5,8 +5,8 @@
 | Folder | Holds | Loaded |
 | --- | --- | --- |
 | `memory/` | the architecture, conventions and decisions, one file per concern | every session |
-| `memory/internal/` | decision records and workflow notes | when a task needs it |
-| `memory/external/` | outside documentation | when you ask |
+| `memory/internal/` | what the team decides, in detail: decision records, workflow notes | when a task needs it |
+| `memory/external/` | what others decide: the documentation of a service or a partner | when a task needs it |
 | `rules/` | coding standards, published to each AI tool's rules | automatically |
 
 ## What it produces

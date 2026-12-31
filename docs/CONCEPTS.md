@@ -28,15 +28,15 @@
 aidd_docs/
 └── memory/
     ├── <topic>.md      one file per concern
-    ├── internal/       workflow notes
-    └── external/       outside references
+    ├── internal/       what the team decides, in detail
+    └── external/       what others decide: a service, a partner
 ```
 
 | Part | Loaded |
 | --- | --- |
 | `memory/<topic>.md` | Every session |
 | `memory/internal/` | When a task needs it |
-| `memory/external/` | When you ask |
+| `memory/external/` | When a task needs it |
 
 - Every project gets a brief, the architecture, a codebase map, coding assertions, testing, version control and its outside services.
 - Other files appear when found in the project: backlog, deployment, api, cli, package, auth, database, data, messaging, realtime, ui, mobile, desktop.

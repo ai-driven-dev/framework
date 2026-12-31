@@ -8,7 +8,7 @@ What an AI assistant reads at session start, so it does not rediscover the proje
 | --- | --- | --- |
 | root `*.md` | this repository's facts: the framework, the map, the why | every session, through the memory block in `CLAUDE.md` and `AGENTS.md` |
 | `internal/` | detail; everything CLI-specific under `internal/cli/` | on demand, when the task needs it |
-| `external/` | outside references | on demand, when asked |
+| `external/` | what others decide: the documentation of a service or a partner | on demand, when the task needs it |
 
 ## Maintaining
 
