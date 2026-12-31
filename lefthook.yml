@@ -9,7 +9,7 @@ pre-commit:
       # Given no staged file lefthook skips it; CI runs the full check itself.
       run: |
         generated() {
-          git diff --name-only -- README.md docs/CATALOG.md 'plugins/*/CATALOG.md' 'plugins/aidd-ui/skills/*/scripts/aidd-ui/*' 'cli/assets/hooks-runtime/host-*.cjs'
+          git diff --name-only -- README.md docs/CATALOG.md docs/GUIDES.md 'plugins/*/CATALOG.md' 'plugins/aidd-ui/skills/*/scripts/aidd-ui/*' 'cli/assets/hooks-runtime/host-*.cjs'
           git ls-files --others --exclude-standard -- 'plugins/aidd-ui/skills/*/scripts/aidd-ui/*'
         }
         before=$(mktemp)

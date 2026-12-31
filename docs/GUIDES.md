@@ -1,167 +1,569 @@
 # Guides by goal
 
-> [!TIP]
-> Follow the steps in order, or jump to your goal.
-> Dashed boxes are optional.
-
 | Step | Goal |
 | --- | --- |
 | [1. Start](#1-start) | Join a project, start one, or look around |
 | [2. Memory](#2-memory) | Give the AI a memory of the project |
-| [3. Harness engineering](#3-harness-engineering) | Create skills, rules, agents, commands, hooks, flows and scheduled tasks |
-| [4. Flows](#4-flows) | Build, fix, refactor, ship, plan, decide, verify |
-| [5. Learn](#5-learn) | Keep what the work teaches you |
-| [6. Update](#6-update) | Keep the memory and the plugins current |
+| [3. Harness engineering](#3-harness-engineering) | Teach the AI your rules, tasks and checks |
+| [4. Flows](#4-flows) | Hand over a whole journey: feature, bug, refactor, review, backlog |
+| [5. Plan the product](#5-plan-the-product) | Write and read the backlog |
+| [6. Refine and decide](#6-refine-and-decide) | Clear up an idea, a text or an unknown |
+| [7. Build step by step](#7-build-step-by-step) | Run one development step, or several tasks at once |
+| [8. Prove it works](#8-prove-it-works) | Test the code and show the result |
+| [9. Learn](#9-learn) | Keep what the work teaches you |
+| [10. Count tokens](#10-count-tokens) | See what a task cost |
+| [11. Update](#11-update) | Keep the memory and the plugins current |
+
+In the diagrams, blue is a skill, violet an agent, yellow waits for you, green is what you get, and a dashed box is optional.
 
 ## 1. Start
 
-| Goal | Run |
-| --- | --- |
-| Join an existing project | `/aidd-context:00-onboard` |
-| Start a new project | `/aidd-context:01-bootstrap` |
-| Set up the Git repository | `/aidd-vcs:00-repo-init` |
-| See what is installed, or which skill fits | `/aidd-context:11-explore` |
-| Check your access to the project's services | `/aidd-context:13-access-check` |
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  where(["<b>Where are you?</b>"]):::you
+  where -->|"an existing project,<br/>or lost"| onboard["/aidd-context:00-onboard"]:::run
+  where -->|"a new project"| bootstrap["/aidd-context:01-bootstrap"]:::run
+  where -->|"just looking"| explore["/aidd-context:11-explore"]:::run
+  onboard --> scan["Reads the project"]:::step --> next(["Shows the next step,<br/>and runs it if you say yes"]):::you
+  next -.->|"until you stop"| scan
+  bootstrap --> install(["INSTALL.md:<br/>the architecture you chose"]):::out
+  explore --> list(["What is installed,<br/>and which skill fits"]):::out
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+Also: set up the Git repository with `/aidd-vcs:00-repo-init`, check your access to the project's services with `/aidd-context:13-access-check`.
 
 ## 2. Memory
 
-| Goal | Run |
-| --- | --- |
-| Give the AI a memory of the project, or refresh it | `/aidd-context:02-project-memory` |
+`/aidd-context:02-project-memory` creates the memory the first time, and refreshes it after.
 
-| Case | What happens |
-| --- | --- |
-| No bank yet | sets one up: shows its plan, writes once you answer |
-| A bank exists | reviews every line against the code, shows the changes, writes only what you approve |
-| You answer no | nothing is written, no tool is wired |
-| Files every project gets | `project-brief.md`, `architecture.md`, `codebase-map.md`, `coding-assertions.md`, `testing.md`, `vcs.md`, `ecosystem.md` |
-| Other files | one per capability the scan finds, such as `api.md` or `database.md` |
-| `aidd_docs/README.md` | written when absent: what the AI knows and produces |
-| Tools | each tool you tick gets the memory block in its context file; a refresh shows the wired ones ticked, and ticking another wires it |
-| A file in the wrong place | offered a move to the bank root |
-| A file under an older name, such as a separate design or infrastructure file | kept, and reviewed as its capability's file |
-| A file you added yourself | left alone |
-| Questions you leave unanswered | dropped: nothing is left for the team to fill in |
-| Known limit | with a small model, a large bank may not get a full line-by-line review: use a medium model |
-| More | [Concepts](CONCEPTS.md#project-memory) |
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  code["Your code and docs"]:::step --> read["<b>Read</b><br/>finds what is missing or stale"]:::run
+  read --> ask(["<b>One message</b><br/>you pick the changes<br/>and answer the questions"]):::you
+  ask -->|"approved"| write["<b>Write</b>"]:::run
+  ask -->|"no"| nothing["Nothing is written"]:::step
+  subgraph bank ["aidd_docs/memory/"]
+    always(["<b>Every project</b><br/>project-brief · architecture<br/>codebase-map · coding-assertions<br/>testing · vcs · ecosystem"]):::out
+    found(["<b>When the project has it</b><br/>api · database · ..."]):::out
+  end
+  write --> bank
+  bank --> tools(["Loaded by each AI tool you tick,<br/>at every session"]):::out
+  style bank fill:none,stroke:#8c959f
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+Files you added yourself are left alone. More in [Concepts](CONCEPTS.md#project-memory).
 
 ## 3. Harness engineering
 
-| Create | Run |
-| --- | --- |
-| A skill | `/aidd-context:04-skill-generate` |
-| A rule | `/aidd-context:05-rule-generate` |
-| An agent | `/aidd-context:06-agent-generate` |
-| A command | `/aidd-context:07-command-generate` |
-| A hook | `/aidd-context:08-hook-generate` |
-| A flow that chains skills and agents | `/aidd-context:15-flow-generate` |
-| A scheduled task | `/aidd-context:14-schedule-generate` |
-| Something, kind unknown | `/aidd-context:03-context-generate` |
-| Follow a how-to sheet | `/aidd-context:12-cook` |
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart LR
+  need(["<b>What does the AI still miss?</b>"]):::you
+  need -->|"a convention to follow"| rule["<b>Rule</b><br/>/aidd-context:05-rule-generate"]:::run
+  need -->|"a task you repeat"| skill["<b>Skill</b><br/>/aidd-context:04-skill-generate"]:::run
+  need -->|"a one-line shortcut"| command["<b>Command</b><br/>/aidd-context:07-command-generate"]:::run
+  need -->|"a specialist"| agent["<b>Agent</b><br/>/aidd-context:06-agent-generate"]:::run
+  need -->|"a check, every time"| hook["<b>Hook</b><br/>/aidd-context:08-hook-generate"]:::run
+  need -->|"skills and agents to chain"| flow["<b>Flow</b><br/>/aidd-context:15-flow-generate"]:::run
+  need -->|"a job at a set time"| schedule["<b>Scheduled task</b><br/>/aidd-context:14-schedule-generate"]:::run
+  need -->|"not sure"| any["<b>It picks for you</b><br/>/aidd-context:03-context-generate"]:::run
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
 
-Bundled how-to sheets:
-
-- [Connect your services](../plugins/aidd-context/skills/12-cook/assets/recipes/connect-services.md)
-- [Token optimization](../plugins/aidd-context/skills/12-cook/assets/recipes/token-optimization.md)
+`/aidd-context:12-cook` applies a how-to sheet, such as [connect your services](../plugins/aidd-context/skills/12-cook/assets/recipes/connect-services.md) or [token optimization](../plugins/aidd-context/skills/12-cook/assets/recipes/token-optimization.md).
 
 ## 4. Flows
 
-### Change the code
-
-| Goal | Run |
+| I want to | Run |
 | --- | --- |
-| Deliver a request end to end | `/aidd-orchestrator:01-sdlc` |
-| Fix a bug, diagnosis to pull request | `/aidd-orchestrator:03-fix-bug` |
-| Deliver a small, clear change | `/aidd-orchestrator:04-small-change` |
-| Refactor code without changing its behavior | `/aidd-orchestrator:06-refactor` |
-| Answer a pull request's review | `/aidd-orchestrator:05-answer-review` |
-| Go step by step | The skills below, in order |
+| [Deliver a request end to end](#deliver-a-request-end-to-end) | `/aidd-orchestrator:01-sdlc` |
+| [Fix a bug](#fix-a-bug) | `/aidd-orchestrator:03-fix-bug` |
+| [Deliver a small change](#deliver-a-small-change) | `/aidd-orchestrator:04-small-change` |
+| [Refactor](#refactor) | `/aidd-orchestrator:06-refactor` |
+| [Answer a review](#answer-a-review) | `/aidd-orchestrator:05-answer-review` |
+| [Refine the backlog](#refine-the-backlog) | `/aidd-orchestrator:02-backlog` |
 
-> [!NOTE]
-> A flow stops for your approval (yellow). Start the request with `--auto` to skip the stops.
+A flow stops for your approval. Start the request with `--auto` to skip the stops.
+
+### Deliver a request end to end
+
+`/aidd-orchestrator:01-sdlc`: from a request or a ticket to a draft pull request. You approve the contract, the plan and the outcome.
+
+<!--flow:01-sdlc:start-->
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
 flowchart TD
-  subgraph onboard["Onboarding"]
-    direction TB
-    start(["/aidd-context:00-onboard<br/>guides you through every step"])
-    subgraph memory["Memory, once per project"]
-      direction TB
-      projectMemory["/aidd-context:02-project-memory"]
-    end
-    subgraph frame["Frame: write the contract and the plan"]
-      direction TB
-      request(["your request"]) --> ticket["/aidd-pm:01-ticket-info"] --> shadow["/aidd-refine:03-shadow-areas"] --> spec["/aidd-pm:04-spec"] --> approveContract(["approve the contract"]) --> plan["/aidd-dev:01-plan"] --> approvePlan(["approve the plan"])
-    end
-    subgraph deliver["Deliver: build"]
-      direction TB
-      implement["/aidd-dev:02-implement"] --> commit["/aidd-vcs:01-commit"]
-    end
-    subgraph check["Check: assert, then review and challenge together"]
-      direction TB
-      assert["/aidd-dev:03-assert"] --> review["/aidd-dev:05-review"] & challenge["/aidd-refine:02-challenge"] --> approveOutcome(["approve the outcome"]) --> pr["/aidd-vcs:02-pull-request"]
-    end
-    start --> memory --> frame --> deliver --> check
-    check -. "findings" .-> deliver
+  entry(["Request"]):::ends
+  subgraph publish ["6. Publish"]
+    direction LR
+    publish-commit["/aidd-vcs:01-commit"]:::skill
+    publish-pr["/aidd-vcs:02-pull-request"]:::skill
+    publish-commit --> publish-pr
   end
+  subgraph review ["5. Review"]
+    direction LR
+    review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
+    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
+    review-approve(["You approve the outcome"]):::you
+    review-review --> review-approve
+    review-challenge --> review-approve
+  end
+  subgraph assert ["4. Assert"]
+    direction LR
+    assert-assert["<b>validator agent</b><br/>/aidd-dev:03-assert"]:::agent
+  end
+  subgraph deliver ["3. Deliver"]
+    direction LR
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+  end
+  subgraph plan ["2. Plan"]
+    direction LR
+    plan-plan["/aidd-dev:01-plan"]:::skill
+    plan-approve(["You approve the plan"]):::you
+    plan-plan --> plan-approve
+  end
+  subgraph frame ["1. Frame"]
+    direction TB
+    frame-ticket["/aidd-pm:01-ticket-info"]:::skillOpt
+    frame-shadow["/aidd-refine:03-shadow-areas"]:::skill
+    frame-spec["/aidd-pm:04-spec"]:::skill
+    frame-approve(["You approve the contract"]):::you
+    frame-ticket --> frame-shadow
+    frame-shadow --> frame-spec
+    frame-spec --> frame-approve
+  end
+  done(["Draft pull request"]):::ends
+  entry --> frame
+  frame --> plan
+  plan --> deliver
+  deliver --> assert
+  assert --> review
+  assert -. "findings" .-> deliver
+  review --> publish
+  review -. "findings" .-> deliver
+  publish --> done
+  publish -. "hook" .-> deliver
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  style frame fill:none,stroke:#8c959f
+  style plan fill:none,stroke:#8c959f
+  style deliver fill:none,stroke:#8c959f
+  style assert fill:none,stroke:#8c959f
+  style review fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
+```
 
-  classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef opt fill:#fff,stroke:#8250df,stroke-dasharray:4 3,color:#3b1d78
-  classDef you fill:#fff8c5,stroke:#9a6700,color:#633c01
-  classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
-  classDef plain fill:#eaeef2,stroke:#57606a,color:#24292f
-  class projectMemory,shadow,spec,plan,implement,assert,commit,review,challenge,pr skill
-  class ticket opt
-  class approveContract,approvePlan,approveOutcome you
-  class request plain
-  class start entry
-  style onboard fill:none,stroke:#8250df,stroke-width:2px
-  style memory fill:none,stroke:#8c959f
+<!--flow:01-sdlc:end-->
+
+### Fix a bug
+
+`/aidd-orchestrator:03-fix-bug`: the cause is proven before any code changes. You approve the diagnosis, the plan and the outcome.
+
+<!--flow:03-fix-bug:start-->
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  entry(["Bug report"]):::ends
+  subgraph publish ["6. Publish"]
+    direction LR
+    publish-commit["/aidd-vcs:01-commit"]:::skill
+    publish-pr["/aidd-vcs:02-pull-request"]:::skill
+    publish-commit --> publish-pr
+  end
+  subgraph review ["5. Review"]
+    direction LR
+    review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
+    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
+    review-approve(["You approve the outcome"]):::you
+    review-review --> review-approve
+    review-challenge --> review-approve
+  end
+  subgraph assert ["4. Assert"]
+    direction LR
+    assert-assert["<b>validator agent</b><br/>/aidd-dev:03-assert"]:::agent
+  end
+  subgraph deliver ["3. Deliver"]
+    direction LR
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+  end
+  subgraph plan ["2. Plan"]
+    direction LR
+    plan-plan["/aidd-dev:01-plan"]:::skill
+    plan-approve(["You approve the plan"]):::you
+    plan-plan --> plan-approve
+  end
+  subgraph frame ["1. Frame"]
+    direction LR
+    frame-ticket["/aidd-pm:01-ticket-info"]:::skillOpt
+    frame-debug["/aidd-dev:08-debug"]:::skill
+    frame-approve(["You approve the diagnosis"]):::you
+    frame-ticket --> frame-debug
+    frame-debug --> frame-approve
+  end
+  done(["Draft pull request"]):::ends
+  entry --> frame
+  frame --> plan
+  plan --> deliver
+  deliver --> assert
+  assert --> review
+  assert -. "findings" .-> deliver
+  review --> publish
+  review -. "findings" .-> deliver
+  publish --> done
+  publish -. "hook" .-> deliver
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  style frame fill:none,stroke:#8c959f
+  style plan fill:none,stroke:#8c959f
+  style deliver fill:none,stroke:#8c959f
+  style assert fill:none,stroke:#8c959f
+  style review fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
+```
+
+<!--flow:03-fix-bug:end-->
+
+### Deliver a small change
+
+`/aidd-orchestrator:04-small-change`: a clear change that needs no plan. You approve what is understood, then the outcome.
+
+<!--flow:04-small-change:start-->
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  entry(["Change request"]):::ends
+  subgraph publish ["5. Publish"]
+    direction LR
+    publish-commit["/aidd-vcs:01-commit"]:::skill
+    publish-pr["/aidd-vcs:02-pull-request"]:::skill
+    publish-commit --> publish-pr
+  end
+  subgraph review ["4. Review"]
+    direction LR
+    review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
+    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
+    review-approve(["You approve the outcome"]):::you
+    review-review --> review-approve
+    review-challenge --> review-approve
+  end
+  subgraph assert ["3. Assert"]
+    direction LR
+    assert-assert["<b>validator agent</b><br/>/aidd-dev:03-assert"]:::agent
+  end
+  subgraph deliver ["2. Deliver"]
+    direction LR
+    deliver-build["<b>executor agent</b><br/>makes the change of source.md<br/>/aidd-vcs:01-commit"]:::agent
+  end
+  subgraph frame ["1. Frame"]
+    direction LR
+    frame-ticket["/aidd-pm:01-ticket-info"]:::skillOpt
+    frame-approve(["You approve the source"]):::you
+    frame-ticket --> frame-approve
+  end
+  done(["Draft pull request"]):::ends
+  entry --> frame
+  frame --> deliver
+  deliver --> assert
+  assert --> review
+  assert -. "findings" .-> deliver
+  review --> publish
+  review -. "findings" .-> deliver
+  publish --> done
+  publish -. "hook" .-> deliver
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   style frame fill:none,stroke:#8c959f
   style deliver fill:none,stroke:#8c959f
-  style check fill:none,stroke:#8c959f
+  style assert fill:none,stroke:#8c959f
+  style review fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
 ```
 
-### Commit and open a pull request
+<!--flow:04-small-change:end-->
+
+### Refactor
+
+`/aidd-orchestrator:06-refactor`: today's behavior is pinned by tests first, so the refactor cannot change it.
+
+<!--flow:06-refactor:start-->
 
 ```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
 flowchart TD
-  subgraph z0["Ship"]
+  entry(["Refactor request"]):::ends
+  subgraph publish ["7. Publish"]
     direction LR
-    n0["/aidd-vcs:01-commit"] --> n1["/aidd-vcs:02-pull-request<br/><i>opens a draft</i>"] --> n2["/aidd-vcs:03-release-tag<br/><i>to cut a release</i>"]
+    publish-commit["/aidd-vcs:01-commit"]:::skill
+    publish-pr["/aidd-vcs:02-pull-request"]:::skill
+    publish-commit --> publish-pr
   end
-  classDef spec fill:#cff4fc,stroke:#0b7285,color:#0b4a57
-  classDef specOpt fill:#ffffff,stroke:#0b7285,stroke-dasharray:4 3,color:#0b4a57
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef codeOpt fill:#ffffff,stroke:#6f42c1,stroke-dasharray:4 3,color:#3b1d78
-  classDef ship fill:#ffe1d1,stroke:#c2410c,color:#7a2606
-  classDef shipOpt fill:#ffffff,stroke:#c2410c,stroke-dasharray:4 3,color:#7a2606
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  classDef plainOpt fill:#ffffff,stroke:#0969da,stroke-dasharray:4 3,color:#0a3069
-  class n0,n1 ship
-  class n2 shipOpt
-  style z0 fill:none,stroke:#8c959f
+  subgraph review ["6. Review"]
+    direction LR
+    review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
+    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
+    review-approve(["You approve the outcome"]):::you
+    review-review --> review-approve
+    review-challenge --> review-approve
+  end
+  subgraph assert ["5. Assert"]
+    direction LR
+    assert-assert["<b>validator agent</b><br/>/aidd-dev:03-assert"]:::agent
+  end
+  subgraph deliver ["4. Deliver"]
+    direction LR
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+  end
+  subgraph pin ["3. Pin"]
+    direction LR
+    pin-pin["<b>executor agent</b><br/>/aidd-dev:06-test<br/>/aidd-vcs:01-commit"]:::agent
+  end
+  subgraph plan ["2. Plan"]
+    direction LR
+    plan-plan["/aidd-dev:01-plan"]:::skill
+    plan-approve(["You approve the plan"]):::you
+    plan-plan --> plan-approve
+  end
+  subgraph frame ["1. Frame"]
+    direction TB
+    frame-report["Take the audit report as the fix list"]:::step
+    frame-branch["Branch off the base per the project's convention, unless already on this task's branch"]:::step
+    frame-scope["Write the scope, the one axis (cleanup, performance or architecture) and the constraints into scope.md, then any refusal"]:::step
+    frame-approve(["You approve the scope"]):::you
+    frame-report --> frame-branch
+    frame-branch --> frame-scope
+    frame-scope --> frame-approve
+  end
+  done(["Draft pull request"]):::ends
+  entry --> frame
+  frame --> plan
+  plan --> pin
+  pin --> deliver
+  deliver --> assert
+  assert --> review
+  assert -. "findings" .-> deliver
+  review --> publish
+  review -. "findings" .-> deliver
+  publish --> done
+  publish -. "hook" .-> deliver
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  style frame fill:none,stroke:#8c959f
+  style plan fill:none,stroke:#8c959f
+  style pin fill:none,stroke:#8c959f
+  style deliver fill:none,stroke:#8c959f
+  style assert fill:none,stroke:#8c959f
+  style review fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
 ```
 
-| Goal | Run |
-| --- | --- |
-| Create an issue | `/aidd-vcs:04-issue-create` |
-| Resolve a merge or rebase conflict | `/aidd-vcs:05-resolve-conflict` |
+<!--flow:06-refactor:end-->
 
-### Run tasks in parallel
+### Answer a review
+
+`/aidd-orchestrator:05-answer-review`: every comment of a pull request is sorted, fixed or answered, then replied to on its thread.
+
+<!--flow:05-answer-review:start-->
 
 ```mermaid
-flowchart LR
-  request(["Your request"]) --> batch["/aidd-dev:10-batch<br/><i>splits it into independent tasks</i>"]
-  batch --> a["task A"] & b["task B"] & c["task C"]
-  a & b & c --> summary(["One summary:<br/>task, status, result"])
-  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
-  class batch,a,b,c code
-  class request,summary plain
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  entry(["Pull request with review feedback"]):::ends
+  subgraph publish ["6. Publish"]
+    direction LR
+    publish-reply["/aidd-vcs:06-answer-comments"]:::skill
+  end
+  subgraph review ["5. Review"]
+    direction LR
+    review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
+    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
+    review-approve(["You approve the outcome"]):::you
+    review-review --> review-approve
+    review-challenge --> review-approve
+  end
+  subgraph assert ["4. Assert"]
+    direction LR
+    assert-assert["<b>validator agent</b><br/>/aidd-dev:03-assert"]:::agent
+  end
+  subgraph deliver ["3. Deliver"]
+    direction LR
+    deliver-merge["/aidd-vcs:05-resolve-conflict"]:::skillOpt
+    deliver-merged["/aidd-vcs:01-commit"]:::skillOpt
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-merge --> deliver-merged
+    deliver-merged --> deliver-build
+  end
+  subgraph plan ["2. Plan"]
+    direction LR
+    plan-plan["/aidd-dev:01-plan"]:::skill
+    plan-approve(["You approve the plan"]):::you
+    plan-plan --> plan-approve
+  end
+  subgraph collect ["1. Collect"]
+    direction TB
+    collect-branch["Check out the pull request's branch"]:::step
+    collect-read["Read its unresolved review threads, general comments, CI status and conflict with the base"]:::step
+    collect-group["Group the comments on one defect, blockers first, and triage each group as fix, answer, ask or follow-up"]:::step
+    collect-write["Write each group with its triage and evidence"]:::step
+    collect-approve(["You approve the triage"]):::you
+    collect-branch --> collect-read
+    collect-read --> collect-group
+    collect-group --> collect-write
+    collect-write --> collect-approve
+  end
+  done(["Every thread answered"]):::ends
+  entry --> collect
+  collect --> plan
+  collect -. "answers only" .-> publish
+  collect -. "empty" .-> done
+  plan --> deliver
+  deliver --> assert
+  assert --> review
+  assert -. "findings" .-> deliver
+  review --> publish
+  review -. "findings" .-> deliver
+  publish --> done
+  publish -. "hook, ci red" .-> deliver
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  style collect fill:none,stroke:#8c959f
+  style plan fill:none,stroke:#8c959f
+  style deliver fill:none,stroke:#8c959f
+  style assert fill:none,stroke:#8c959f
+  style review fill:none,stroke:#8c959f
+  style publish fill:none,stroke:#8c959f
 ```
 
-### Plan the product
+<!--flow:05-answer-review:end-->
+
+### Refine the backlog
+
+`/aidd-orchestrator:02-backlog`: one session sorts, refines and orders the backlog. Nothing is written until you approve the changes.
+
+<!--flow:02-backlog:start-->
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  entry(["Backlog session request"]):::ends
+  subgraph verify ["6. Verify"]
+    direction LR
+    verify-verify["<b>validator agent</b><br/>compares the backlog with changes.md and applied.md"]:::agent
+  end
+  subgraph apply ["5. Apply"]
+    direction LR
+    apply-apply["<b>executor agent</b><br/>runs each change of changes.md not yet applied"]:::agent
+  end
+  subgraph decide ["4. Decide"]
+    direction LR
+    decide-order["Order the backlog by the method of aidd_docs/memory/backlog.md"]:::step
+    decide-write["Write every change from proposals.md, refinement.md, the order and any refusal of applied.md"]:::step
+    decide-approve(["You approve the change set"]):::you
+    decide-order --> decide-write
+    decide-write --> decide-approve
+  end
+  subgraph refine ["3. Refine"]
+    direction LR
+    refine-product["<b>reviewer agent</b><br/>/aidd-pm:08-three-amigos<br/>as product"]:::agentOpt
+    refine-delivery["<b>reviewer agent</b><br/>/aidd-pm:08-three-amigos<br/>as delivery"]:::agentOpt
+    refine-quality["<b>reviewer agent</b><br/>/aidd-pm:08-three-amigos<br/>as quality"]:::agentOpt
+    refine-reconcile["/aidd-pm:08-three-amigos"]:::skillOpt
+    refine-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agentOpt
+    refine-product --> refine-reconcile
+    refine-delivery --> refine-reconcile
+    refine-quality --> refine-reconcile
+    refine-reconcile --> refine-challenge
+  end
+  subgraph triage ["2. Triage"]
+    direction TB
+    triage-classify["Classify each item added since the last session as an Epic, Story, Task, Spike, Defect or duplicate"]:::step
+    triage-health["Check the backlog for duplicates, dead items, items with no type or parent, and broken relations"]:::step
+    triage-write["Write each proposal, grouped by kind, and the items kept for this sprint"]:::step
+    triage-approve(["You approve the triage"]):::you
+    triage-classify --> triage-health
+    triage-health --> triage-write
+    triage-write --> triage-approve
+  end
+  subgraph collect ["1. Collect"]
+    direction LR
+    collect-read["<b>explorer agent</b><br/>reads the backlog the aidd-pm skills write"]:::agent
+  end
+  proposed(["Changes proposed"]):::ends
+  done(["Backlog updated"]):::ends
+  open(["Backlog updated, findings open"]):::ends
+  entry --> collect
+  collect --> triage
+  triage --> refine
+  refine --> decide
+  decide --> apply
+  decide -. "auto" .-> proposed
+  decide -. "empty" .-> done
+  apply --> verify
+  apply -. "refused" .-> decide
+  verify --> done
+  verify -. "findings" .-> apply
+  verify -. "repeated" .-> open
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  style collect fill:none,stroke:#8c959f
+  style triage fill:none,stroke:#8c959f
+  style refine fill:none,stroke:#8c959f
+  style decide fill:none,stroke:#8c959f
+  style apply fill:none,stroke:#8c959f
+  style verify fill:none,stroke:#8c959f
+```
+
+<!--flow:02-backlog:end-->
+
+## 5. Plan the product
 
 ```mermaid
 flowchart TD
@@ -188,45 +590,146 @@ flowchart TD
   style specify fill:none,stroke:#8c959f
 ```
 
-| Goal | Run |
-| --- | --- |
-| Add a task, a defect or a spike to the backlog | `/aidd-pm:10-task`, `/aidd-pm:09-defect`, `/aidd-pm:05-spike` |
-| Read a ticket | `/aidd-pm:01-ticket-info` |
+### Add to the backlog
 
-### Understand and decide
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart LR
+  need(["<b>What do you want to add?</b>"]):::you
+  need -->|"value for a user"| story["/aidd-pm:02-user-stories"]:::run
+  need -->|"work with no user value of its own"| task["/aidd-pm:10-task"]:::run
+  need -->|"something broken"| defect["/aidd-pm:09-defect"]:::run
+  need -->|"a question that blocks"| spike["/aidd-pm:05-spike"]:::run
+  story & task & defect & spike --> ok(["You approve the item"]):::you --> backlog(["Your backlog"]):::out
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
 
-| Goal | Run |
+### Read a ticket
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart LR
+  id(["A ticket number"]):::step --> info["/aidd-pm:01-ticket-info"]:::run --> shown(["Its fields, from your ticketing tool"]):::out
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+## 6. Refine and decide
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart LR
+  have(["<b>What do you have?</b>"]):::you
+  have -->|"a vague idea"| brainstorm["/aidd-refine:01-brainstorm<br/><i>asks until it is clear</i>"]:::run --> brief(["An approved brief"]):::out
+  have -->|"a written spec or story"| shadow["/aidd-refine:03-shadow-areas<br/><i>looks for what it leaves unsaid</i>"]:::run --> gaps(["Questions, then your<br/>answers written in"]):::out
+  have -->|"finished work"| challenge["/aidd-refine:02-challenge<br/><i>tries to break it</i>"]:::run --> report(["What breaks it"]):::out
+  have -->|"a text with facts"| fact["/aidd-refine:04-fact-check<br/><i>checks each claim</i>"]:::run --> sourced(["The text, with its sources"]):::out
+  have -->|"a technical unknown"| spike["/aidd-pm:05-spike<br/><i>collects evidence</i>"]:::run --> answer(["An answer to decide on"]):::out
+  have -->|"a text to picture"| mermaid["/aidd-context:09-mermaid"]:::run --> picture(["A diagram"]):::out
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+## 7. Build step by step
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  plan["/aidd-dev:01-plan"]:::run --> implement["/aidd-dev:02-implement"]:::run --> assert["/aidd-dev:03-assert"]:::run --> review["/aidd-dev:05-review"]:::run
+  review -.->|"findings"| implement
+  review --> commit["/aidd-vcs:01-commit"]:::run --> pr["/aidd-vcs:02-pull-request"]:::run --> draft(["A draft pull request"]):::out
+  draft -.-> tag["/aidd-vcs:03-release-tag"]:::opt
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+| Also | Run |
 | --- | --- |
-| Investigate a technical unknown | `/aidd-pm:05-spike`, then `/aidd-pm:10-task` or `/aidd-pm:04-spec` |
-| Sharpen a vague idea | `/aidd-refine:01-brainstorm` |
-| Challenge finished work and what it was asked to do | `/aidd-refine:02-challenge` |
-| Find gaps in an idea, stories, a PRD or a spec | `/aidd-refine:03-shadow-areas` |
-| Check the facts in a text | `/aidd-refine:04-fact-check` |
-| Draw a diagram from a text | `/aidd-context:09-mermaid` |
-| Audit a codebase, read-only | `/aidd-dev:04-audit` |
 | Find a bug's cause, without fixing it | `/aidd-dev:08-debug` |
+| Audit a codebase, read-only | `/aidd-dev:04-audit` |
+| Create an issue | `/aidd-vcs:04-issue-create` |
+| Resolve a merge or rebase conflict | `/aidd-vcs:05-resolve-conflict` |
 
-### Prove it works
+### Run tasks in parallel
+
+```mermaid
+flowchart LR
+  request(["Your request"]) --> batch["/aidd-dev:10-batch<br/><i>splits it into independent tasks</i>"]
+  batch --> a["task A"] & b["task B"] & c["task C"]
+  a & b & c --> summary(["One summary:<br/>task, status, result"])
+  classDef code fill:#e9ddff,stroke:#8250df,color:#3b1d78
+  classDef plain fill:#ddf4ff,stroke:#0969da,color:#0a3069
+  class batch,a,b,c code
+  class request,summary plain
+```
+
+## 8. Prove it works
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart LR
+  prove(["<b>What do you want to prove?</b>"]):::you
+  prove -->|"the code behaves"| test["/aidd-dev:06-test<br/><i>finds what is untested, writes the tests</i>"]:::run --> green(["Tests that pass"]):::out
+  prove -->|"a user can do it"| qa["/aidd-qa:01-acceptance-qa<br/><i>plays the acceptance criteria in a browser</i>"]:::run --> video(["Short videos on the pull request"]):::out
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+## 9. Learn
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  source["A task, a diff or a review"]:::step --> learn["<b>/aidd-context:10-learn</b><br/>finds the lessons the project does not hold yet"]:::run
+  learn --> decide(["You keep, change or skip each one"]):::you
+  decide -->|"a fact, a convention, a pitfall"| memory(["<b>Memory or docs</b><br/>added to the file on that subject"]):::out
+  decide -->|"a choice and its alternatives"| record(["<b>Decision record</b><br/>aidd_docs/memory/internal/decisions/"]):::out
+  decide -->|"something to enforce or automate"| harness(["<b>Harness</b><br/>a new rule, skill, agent, command or hook"]):::out
+  memory & record & harness --> commit["<b>/aidd-vcs:01-commit</b><br/>versioned like your code"]:::run
+  commit --> team(["The whole team has it<br/>once merged"]):::out
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+To see where a finished conversation lost time or tokens, run `/aidd-refine:05-review-conversation`.
+
+## 10. Count tokens
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart LR
+  start["/aidd-telemetry:00-init<br/><i>once, opt-in</i>"]:::run --> count["Counts each session,<br/>on your machine"]:::step --> usage["/aidd-telemetry:01-usage"]:::run --> cost(["What each task cost"]):::out
+  classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef out fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+```
+
+## 11. Update
 
 | Goal | Run |
 | --- | --- |
-| Write tests, or find what is untested | `/aidd-dev:06-test` |
-| Check a change in a browser, with video evidence | `/aidd-qa:01-acceptance-qa` |
-| Start counting tokens (opt-in, local) | `/aidd-telemetry:00-init` |
-| See what a task cost in tokens | `/aidd-telemetry:01-usage` |
-
-## 5. Learn
-
-| Goal | Run |
-| --- | --- |
-| Record a decision or a lesson | `/aidd-context:10-learn` |
-| Review a finished conversation | `/aidd-refine:05-review-conversation` |
-
-## 6. Update
-
-| Goal | Run |
-| --- | --- |
-| Refresh the project memory: see [Memory](#2-memory) | `/aidd-context:02-project-memory` |
+| Refresh the [memory](#2-memory) | `/aidd-context:02-project-memory` |
 | Update the plugins | [Install guide](INSTALL.md#update) |
 
 Every skill is described in the [catalog](CATALOG.md).
