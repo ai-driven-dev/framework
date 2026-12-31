@@ -96,8 +96,8 @@ flowchart LR
 | [Fix a bug](#fix-a-bug) | `/aidd-orchestrator:03-fix-bug` |
 | [Deliver a small change](#deliver-a-small-change) | `/aidd-orchestrator:04-small-change` |
 | [Refactor](#refactor) | `/aidd-orchestrator:06-refactor` |
-| [Answer a review](#answer-a-review) | `/aidd-orchestrator:05-answer-review` |
-| [Refine the backlog](#refine-the-backlog) | `/aidd-orchestrator:02-backlog` |
+| [Handle pull request feedback](#handle-pull-request-feedback) | `/aidd-orchestrator:05-pull-request-feedback` |
+| [Put the backlog in order](#put-the-backlog-in-order) | `/aidd-orchestrator:02-backlog` |
 
 A flow stops for your approval. Start the request with `--auto` to skip the stops.
 
@@ -392,11 +392,11 @@ flowchart TD
 
 <!--flow:06-refactor:end-->
 
-### Answer a review
+### Handle pull request feedback
 
-`/aidd-orchestrator:05-answer-review`: every comment of a pull request is sorted, fixed or answered, then replied to on its thread. Only large fixes get a plan.
+`/aidd-orchestrator:05-pull-request-feedback`: every comment of a pull request is sorted, fixed or answered, then replied to on its thread. Only large fixes get a plan.
 
-<!--flow:05-answer-review:start-->
+<!--flow:05-pull-request-feedback:start-->
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
@@ -469,18 +469,18 @@ flowchart TD
   style publish fill:none,stroke:#8c959f
 ```
 
-<!--flow:05-answer-review:end-->
+<!--flow:05-pull-request-feedback:end-->
 
-### Refine the backlog
+### Put the backlog in order
 
-`/aidd-orchestrator:02-backlog`: one session sorts, refines and orders the backlog. Nothing is written until you approve the changes.
+`/aidd-orchestrator:02-backlog`: sorts, cleans and orders the whole backlog, and prepares the next items. Nothing is written until you approve the changes.
 
 <!--flow:02-backlog:start-->
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
 flowchart TD
-  entry(["Backlog session request"]):::ends
+  entry(["Backlog request"]):::ends
   subgraph verify ["6. Verify"]
     direction LR
     verify-verify["<b>validator agent</b><br/>compares the backlog with changes.md and applied.md"]:::agent

@@ -143,7 +143,7 @@ Version-control workflows: repo init, commit, pull/merge request, release tag, i
 | `03-release-tag`  | Cut a semver release with annotated tag and notes                              | `01-release-tag`                        |
 | `04-issue-create` | Create an issue in the configured ticketing tool                               | `01-issue-create`                       |
 | `05-resolve-conflict` | Resolve deterministic conflicts or approved choices | `01-resolve` |
-| `06-answer-comments` | Answer review comments, resolve settled threads, summarize pending decisions, and propose learnings | `01-answer-comments` |
+| `06-answer-comments` | Pull request feedback comments, resolve settled threads, summarize pending decisions, and propose learnings | `01-answer-comments` |
 
 ## 🎼 aidd-orchestrator
 
@@ -151,12 +151,12 @@ Runs feature, bug and small-change delivery flows, and the product backlog.
 
 | Skill            | Role                                                    | Protocols                   |
 | ---------------- | ------------------------------------------------------- | --------------------------- |
-| `01-sdlc`        | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `plan`, `deliver`, `assert`, `review`, `publish` |
-| `02-backlog`     | Route backlog intake, refinement, lifecycle, and repair | `01-inspect` to `08-verify` |
-| `03-fix-bug`     | Diagnose a bug and fix it test first into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
-| `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `assert`, `review`, `repair`, `publish` |
-| `05-answer-review` | Answer a pull request's review: fix what is wrong, reply on each thread | `collect`, `deliver`, `assert`, `review`, `repair`, `publish` |
-| `06-refactor`    | Pin a scope's behavior, refactor it on one axis, open a draft pull request | `frame`, `pin`, `deliver`, `assert`, `review`, `repair`, `publish` |
+| `01-sdlc` | Deliver a request end to end into a draft pull request, supervised or `--auto` | `frame`, `plan`, `deliver`, `assert`, `review`, `publish` |
+| `02-backlog` | Sort, clean, prepare and order the whole backlog, written once approved | `collect`, `triage`, `refine`, `decide`, `apply`, `verify` |
+| `03-fix-bug` | Diagnose a bug and fix it test first into a draft pull request | `frame`, `plan`, `deliver`, `assert`, `review`, `publish` |
+| `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `assert`, `review`, `publish` |
+| `05-pull-request-feedback` | Handle the feedback received on a pull request: fix the code, answer each comment | `collect`, `plan`, `deliver`, `assert`, `review`, `publish` |
+| `06-refactor` | Pin a scope's behavior, refactor it on one axis, open a draft pull request | `frame`, `plan`, `pin`, `deliver`, `assert`, `review`, `publish` |
 
 <!--extras-aidd-orchestrator:start-->
 

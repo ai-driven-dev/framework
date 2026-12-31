@@ -273,7 +273,7 @@ for (const name of SHIPPED) {
 }
 
 // The flows that deliver code: each fix goes back to deliver, then assert, before review reads again.
-const FIXING = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
+const FIXING = ["01-sdlc", "03-fix-bug", "04-small-change", "05-pull-request-feedback", "06-refactor"];
 
 // The flow whose change is large enough for a second reviewer to challenge it.
 const CHALLENGED = ["01-sdlc"];
@@ -364,7 +364,7 @@ for (const name of FIXING) {
 }
 
 // The flows that plan a fix only when it is large.
-for (const [name, first, large] of [["03-fix-bug", "frame", "ready"], ["05-answer-review", "collect", "triaged"]]) {
+for (const [name, first, large] of [["03-fix-bug", "frame", "ready"], ["05-pull-request-feedback", "collect", "triaged"]]) {
   describe(`${name} size`, () => {
     const flow = path.join(FLOWS, name);
     const graphs = graphsOf(flow);
@@ -393,8 +393,8 @@ for (const [name, first, large] of [["03-fix-bug", "frame", "ready"], ["05-answe
   });
 }
 
-describe("05-answer-review publish", () => {
-  const flow = path.join(FLOWS, "05-answer-review");
+describe("05-pull-request-feedback publish", () => {
+  const flow = path.join(FLOWS, "05-pull-request-feedback");
   const graphs = graphsOf(flow);
   const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
   const declared = (phase) => graphs.declaredReports(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"));

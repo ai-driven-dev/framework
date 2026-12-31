@@ -5,7 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { after, before, test } = require("node:test");
 
-const CASE = path.join(__dirname, "..", "..", "..", "evals", "answer-review", "auto");
+const CASE = path.join(__dirname, "..", "..", "..", "evals", "pull-request-feedback", "auto");
 // A git hook exports GIT_DIR and GIT_INDEX_FILE: the fixture's git calls would hit this repository instead of the scratch project.
 const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
 let root;
@@ -19,7 +19,7 @@ const replies = () => {
 };
 
 before(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), "answer-review-"));
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "pull-request-feedback-"));
   project = path.join(root, "project");
   fs.mkdirSync(project);
   execFileSync("bash", [path.join(CASE, "fixture.sh")], { cwd: project, stdio: "pipe", env: CLEAN_ENV });

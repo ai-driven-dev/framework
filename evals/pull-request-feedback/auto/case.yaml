@@ -1,4 +1,4 @@
 schema_version: "1.1"
-name: answer-review/auto
+name: pull-request-feedback/auto
 context:
   scaffold_script: fixture.sh

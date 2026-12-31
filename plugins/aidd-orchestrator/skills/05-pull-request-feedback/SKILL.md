@@ -1,10 +1,10 @@
 ---
-name: 05-answer-review
-description: Answers a pull request's review, fixing what is wrong and replying on each thread; for a new change use the sdlc flow.
+name: 05-pull-request-feedback
+description: Handles the feedback received on a pull request, fixing the code and answering each comment; to review someone's code use aidd-dev.
 argument-hint: "[--auto] pull request URL | number"
 ---
 
-# Answer a review
+# Handle pull request feedback
 
 Before any other step, start the run with `scripts/flow-state.cjs <task-folder> start` from this skill's own folder, not the project's, then follow what it prints: the task folder is the request's own, reused or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, and `--auto` is added only when the request carries it.
 

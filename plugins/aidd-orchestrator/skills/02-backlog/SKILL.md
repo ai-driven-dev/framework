@@ -1,16 +1,16 @@
 ---
 name: 02-backlog
-description: Runs one backlog refinement session that triages, cleans, refines and orders the backlog, then writes it once approved; for one item use aidd-pm.
+description: Puts the whole backlog in order, sorting, cleaning and prioritizing its items, then writes the changes you approve; for one item use aidd-pm.
 argument-hint: "[--auto] item | nothing"
 ---
 
-# Refine the backlog in one session
+# Put the backlog in order
 
 Before any other step, start the run with `scripts/flow-state.cjs <task-folder> start` from this skill's own folder, not the project's, then follow what it prints: the task folder is the request's own, reused or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, and `--auto` is added only when the request carries it.
 
 ```mermaid
 flowchart TD
-  entry(["Backlog session request"])
+  entry(["Backlog request"])
   collect["read actions/01-collect.md"]
   triage["read actions/02-triage.md"]
   refine["read actions/03-refine.md"]

@@ -15,7 +15,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/02-backlog`](#skills02-backlog)
   - [`skills/03-fix-bug`](#skills03-fix-bug)
   - [`skills/04-small-change`](#skills04-small-change)
-  - [`skills/05-answer-review`](#skills05-answer-review)
+  - [`skills/05-pull-request-feedback`](#skills05-pull-request-feedback)
   - [`skills/06-refactor`](#skills06-refactor)
 
 ---
@@ -81,7 +81,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [brief.md](skills/02-backlog/assets/brief.md) | - |
 | `scripts` | [flow-state.cjs](skills/02-backlog/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/02-backlog/scripts/messages.json) | - |
-| `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Runs one backlog refinement session that triages, cleans, refines and orders the backlog, then writes it once approved; for one item use aidd-pm.` |
+| `-` | [SKILL.md](skills/02-backlog/SKILL.md) | `Puts the whole backlog in order, sorting, cleaning and prioritizing its items, then writes the changes you approve; for one item use aidd-pm.` |
 
 #### `skills/03-fix-bug`
 
@@ -112,20 +112,20 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [messages.json](skills/04-small-change/scripts/messages.json) | - |
 | `-` | [SKILL.md](skills/04-small-change/SKILL.md) | `Delivers a small, clearly stated change into a draft pull request; for a larger or unclear request use the sdlc flow.` |
 
-#### `skills/05-answer-review`
+#### `skills/05-pull-request-feedback`
 
 | Group | File | Description |
 |-------|------|---|
-| `actions` | [01-collect.md](skills/05-answer-review/actions/01-collect.md) | - |
-| `actions` | [02-plan.md](skills/05-answer-review/actions/02-plan.md) | - |
-| `actions` | [03-deliver.md](skills/05-answer-review/actions/03-deliver.md) | - |
-| `actions` | [04-assert.md](skills/05-answer-review/actions/04-assert.md) | - |
-| `actions` | [05-review.md](skills/05-answer-review/actions/05-review.md) | - |
-| `actions` | [06-publish.md](skills/05-answer-review/actions/06-publish.md) | - |
-| `assets` | [brief.md](skills/05-answer-review/assets/brief.md) | - |
-| `scripts` | [flow-state.cjs](skills/05-answer-review/scripts/flow-state.cjs) | - |
-| `scripts` | [messages.json](skills/05-answer-review/scripts/messages.json) | - |
-| `-` | [SKILL.md](skills/05-answer-review/SKILL.md) | `Answers a pull request's review, fixing what is wrong and replying on each thread; for a new change use the sdlc flow.` |
+| `actions` | [01-collect.md](skills/05-pull-request-feedback/actions/01-collect.md) | - |
+| `actions` | [02-plan.md](skills/05-pull-request-feedback/actions/02-plan.md) | - |
+| `actions` | [03-deliver.md](skills/05-pull-request-feedback/actions/03-deliver.md) | - |
+| `actions` | [04-assert.md](skills/05-pull-request-feedback/actions/04-assert.md) | - |
+| `actions` | [05-review.md](skills/05-pull-request-feedback/actions/05-review.md) | - |
+| `actions` | [06-publish.md](skills/05-pull-request-feedback/actions/06-publish.md) | - |
+| `assets` | [brief.md](skills/05-pull-request-feedback/assets/brief.md) | - |
+| `scripts` | [flow-state.cjs](skills/05-pull-request-feedback/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/05-pull-request-feedback/scripts/messages.json) | - |
+| `-` | [SKILL.md](skills/05-pull-request-feedback/SKILL.md) | `Handles the feedback received on a pull request, fixing the code and answering each comment; to review someone's code use aidd-dev.` |
 
 #### `skills/06-refactor`
 

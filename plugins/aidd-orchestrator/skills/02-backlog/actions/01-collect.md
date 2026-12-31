@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-  entry(["Backlog session request, and any refusal handed back"])
+  entry(["Backlog request, and any refusal handed back"])
   read[["explorer agent reads the backlog the aidd-pm skills write, or only the named item and its relations, into snapshot.md"]]
   collected(["snapshot.md ready"])
   stopped(["Backlog unreadable"])
