@@ -331,10 +331,8 @@ flowchart TD
   subgraph review ["6. Review"]
     direction LR
     review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
-    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
     review-approve(["You approve the outcome"]):::you
     review-review --> review-approve
-    review-challenge --> review-approve
   end
   subgraph assert ["5. Assert"]
     direction LR

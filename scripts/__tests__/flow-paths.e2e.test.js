@@ -275,8 +275,8 @@ for (const name of SHIPPED) {
 // The flows that deliver code: each fix goes back to deliver, then assert, before review reads again.
 const FIXING = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
 
-// The flows whose change is large enough for a second reviewer to challenge it.
-const CHALLENGED = ["01-sdlc", "06-refactor"];
+// The flow whose change is large enough for a second reviewer to challenge it.
+const CHALLENGED = ["01-sdlc"];
 
 for (const name of FIXING) {
   describe(`${name} fix rounds`, () => {
