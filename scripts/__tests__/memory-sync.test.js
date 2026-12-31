@@ -125,14 +125,15 @@ test("a nested fence does not close the example that documents the old shape", (
   assert.match(content, /@aidd_docs\/memory\/architecture\.md/u);
 });
 
-test("the block lists every aidd_docs/ folder other than the bank, read on demand, after the bank's own files", () => {
+test("the block lists the bank only: the other aidd_docs/ folders a former block held are gone", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "memory-sync-"));
   try {
     for (const dir of ["memory/internal", "ui", "pm", "tasks"]) fs.mkdirSync(path.join(root, "aidd_docs", dir), { recursive: true });
     fs.writeFileSync(path.join(root, "aidd_docs/memory/architecture.md"), "# x\n");
     fs.writeFileSync(path.join(root, "aidd_docs/memory/internal/d.md"), "# x\n");
     fs.writeFileSync(path.join(root, "aidd_docs/notes.md"), "# a file, not a folder\n");
-    fs.writeFileSync(path.join(root, "CLAUDE.md"), `${OPEN}\n${CLOSE}\n`);
+    const former = ["", "@aidd_docs/memory/architecture.md", "", "<!-- read on demand, not auto-loaded -->", "- aidd_docs/memory/internal/d.md", "", "<!-- folders other plugins own, read on demand -->", "- aidd_docs/pm/", "- aidd_docs/tasks/", "- aidd_docs/ui/", ""];
+    fs.writeFileSync(path.join(root, "CLAUDE.md"), [OPEN, ...former, CLOSE, ""].join("\n"));
     assert.deepEqual(sync(root), []);
     assert.equal(
       fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"),
@@ -141,14 +142,9 @@ test("the block lists every aidd_docs/ folder other than the bank, read on deman
         "",
         "@aidd_docs/memory/architecture.md",
         "",
-        "Read one of these when your task matches it.",
+        "Read one of these when the task needs it.",
         "",
         "- [x](aidd_docs/memory/internal/d.md)",
-        "",
-        "<!-- folders other plugins own, read on demand -->",
-        "- aidd_docs/pm/",
-        "- aidd_docs/tasks/",
-        "- aidd_docs/ui/",
         "",
         CLOSE,
         "",
@@ -453,7 +449,7 @@ test("CLAUDE.md imports the root files and lists the others by title and descrip
   assert.deepEqual(blockOf({ "aidd_docs/memory/internal/mutation.md": described("Mutation", "mutation tests") }, "CLAUDE.md"), [
     "@aidd_docs/memory/architecture.md",
     "",
-    "Read one of these when your task matches it.",
+    "Read one of these when the task needs it.",
     "",
     "- [Mutation](aidd_docs/memory/internal/mutation.md): mutation tests",
   ]);
@@ -462,7 +458,7 @@ test("CLAUDE.md imports the root files and lists the others by title and descrip
 test("a file kept in external/ is listed apart, to read only when asked", () => {
   const block = blockOf({ "aidd_docs/memory/internal/a.md": "# A\n", "aidd_docs/memory/external/b.md": "# B\n" });
   assert.deepEqual(block.slice(-7), [
-    "Read one of these when your task matches it.",
+    "Read one of these when the task needs it.",
     "",
     "- [A](aidd_docs/memory/internal/a.md)",
     "",

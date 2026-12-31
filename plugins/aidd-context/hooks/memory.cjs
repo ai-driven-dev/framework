@@ -136,13 +136,11 @@ const BLOCK_CLOSE = "<!-- aidd_project_memory:end -->";
 const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
 const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
 const READ_ALL = "Before any work, read every file of this list whose content you do not already have.";
-const READ_MATCHING = "Read one of these when your task matches it.";
+const READ_NEEDED = "Read one of these when the task needs it.";
 const READ_ASKED = "Read one of these only when asked.";
-const ORDERS = new Set([READ_ALL, READ_MATCHING, READ_ASKED]);
-// The note above the on-demand files in a block of the former shape.
-const FORMER_NOTE = "<!-- read on demand, not auto-loaded -->";
-const OWNED_NOTE = "<!-- folders other plugins own, read on demand -->";
-
+const ORDERS = new Set([READ_ALL, READ_NEEDED, READ_ASKED]);
+// The notes above the on-demand files and the other docs folders in a block of the former shape.
+const FORMER_NOTES = ["<!-- read on demand, not auto-loaded -->", "<!-- folders other plugins own, read on demand -->"];
 
 // Only Claude Code resolves `@` imports; AGENTS.md takes a markdown link.
 const TARGET_FILES = [
@@ -162,12 +160,11 @@ function onDemandFiles(root) {
   });
 }
 
-/** Docs folders other than the bank, listed whichever plugin wrote them. */
-function ownedFolders(root) {
+/** Docs folders other than the bank: a block of the former shape listed them. */
+function otherFolders(root) {
   return entriesOf(path.join(root, DOCS_DIR))
     .filter((entry) => entry.isDirectory() && entry.name !== MEMORY_SUBDIR)
-    .map((entry) => `${DOCS_DIR}/${entry.name}/`)
-    .sort();
+    .map((entry) => `${DOCS_DIR}/${entry.name}/`);
 }
 
 /** A bank file as an index line: its first heading, else its name, then its description when it has one. */
@@ -180,7 +177,7 @@ function indexLine(root, file, prefix) {
 }
 
 /** Blank lines around the imports, so no loader swallows them as an HTML block. */
-function buildBlockLines(root, { rooted, onDemand, owned }, syntax, prefix = "") {
+function buildBlockLines(root, { rooted, onDemand }, syntax, prefix = "") {
   const lines = [];
   const list = (order, files) => {
     if (files.length > 0) lines.push("", order, "", ...files.map((file) => indexLine(root, file, prefix)));
@@ -188,16 +185,15 @@ function buildBlockLines(root, { rooted, onDemand, owned }, syntax, prefix = "")
   if (syntax === "at") lines.push(...rooted.map((file) => `@${file}`));
   else list(READ_ALL, rooted);
   const asked = (file) => partsOf(file)[0] === "external";
-  list(READ_MATCHING, onDemand.filter((file) => !asked(file)));
+  list(READ_NEEDED, onDemand.filter((file) => !asked(file)));
   list(READ_ASKED, onDemand.filter(asked));
-  if (owned.length > 0) lines.push("", OWNED_NOTE, ...owned.map((folder) => `- ${folder}`));
   if (lines[0] === "") lines.shift();
   return lines.length === 0 ? [] : ["", ...lines, ""];
 }
 
 /** What a block of the former shape held for the same files: the generator's own lines, so rewritten. */
-function formerLines({ rooted, onDemand }, syntax, prefix = "") {
-  return [FORMER_NOTE, ...rooted.map((file) => (syntax === "link" ? `[${file}](${prefix}${file})` : `@${file}`)), ...onDemand.map((file) => `- ${file}`)];
+function formerLines({ rooted, onDemand, others }, syntax, prefix = "") {
+  return [...FORMER_NOTES, ...rooted.map((file) => (syntax === "link" ? `[${file}](${prefix}${file})` : `@${file}`)), ...[...onDemand, ...others].map((entry) => `- ${entry}`)];
 }
 
 // An index line is the generator's whatever its title and description say: both are edited in the file it names.
@@ -211,7 +207,7 @@ const BARE_PATHS = [
 ];
 
 function isGeneratedLine(line, written, root) {
-  if (line === "" || ORDERS.has(line) || line === OWNED_NOTE || written.has(line) || INDEX_LINE.test(line)) return true;
+  if (line === "" || ORDERS.has(line) || written.has(line) || INDEX_LINE.test(line)) return true;
   for (const shape of BARE_PATHS) {
     const match = shape.exec(line);
     if (match) return !fs.existsSync(path.join(root, match[1]));
@@ -374,7 +370,7 @@ function sync(root, { onlyMissing = false } = {}) {
   const absolute = realish(path.resolve(root));
   const notSynced = [];
   if (!fs.existsSync(path.join(absolute, DOCS_DIR))) return notSynced;
-  const lists = { rooted: rootFiles(absolute), onDemand: onDemandFiles(absolute), owned: ownedFolders(absolute) };
+  const lists = { rooted: rootFiles(absolute), onDemand: onDemandFiles(absolute), others: otherFolders(absolute) };
   const wanted = [...lists.rooted, ...lists.onDemand];
   const settle = (shown, original, { text, problem, held }, file) => {
     const misses = !onlyMissing || wanted.some((bankFile) => !original.includes(bankFile));

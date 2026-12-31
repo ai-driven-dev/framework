@@ -63,7 +63,7 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 @aidd_docs/memory/testing.md
 @aidd_docs/memory/vcs.md
 
-Read one of these when your task matches it.
+Read one of these when the task needs it.
 
 - [CLI Architecture](aidd_docs/memory/internal/cli/architecture.md): CLI structure and its rules
 - [Auth](aidd_docs/memory/internal/cli/auth.md): CLI authentication
@@ -82,15 +82,6 @@ Read one of these when your task matches it.
 - [CLI Testing](aidd_docs/memory/internal/cli/testing.md): CLI tests
 - [A price table is the destination's; the framework records no amount](aidd_docs/memory/internal/decisions/a-price-table-is-the-destination-s.md): decision on prices in telemetry
 - [Measurement may reach a hosted destination, and the destination is never ours to fix](aidd_docs/memory/internal/decisions/measurement-may-reach-a-hosted-destination.md): decision on sending telemetry outside
-
-<!-- folders other plugins own, read on demand -->
-- aidd_docs/brainstorm/
-- aidd_docs/product/
-- aidd_docs/recipes/
-- aidd_docs/release-video/
-- aidd_docs/rules/
-- aidd_docs/specs/
-- aidd_docs/tasks/
 
 <!-- aidd_project_memory:end -->
 
