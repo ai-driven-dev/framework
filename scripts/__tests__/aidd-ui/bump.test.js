@@ -71,6 +71,17 @@ describe("aidd-ui bump", () => {
         assert.equal(read(SECOND).includes(PENDING), false);
       });
 
+      it("leaves R13 to the newest review naming the screen, not to the older ones", () => {
+        addSecond("after");
+        change("color.action.default");
+        const r13 = (review) => validate(tmp).out.filter((line) => line.startsWith(`${UI}/reviews/${review}.md R13`) && line.includes("at version 2"));
+        assert.deepEqual(r13("first-pass"), []);
+        assert.deepEqual(r13("second-pass"), []);
+        edit(tmp, SECOND, "| home | default | 2 | pending | |\n", "");
+        assert.equal(r13("first-pass").length, 0);
+        assert.equal(r13("second-pass").length, 1);
+      });
+
       it("still reaches an older review for a screen the newest does not name", () => {
         addSecond("after");
         edit(tmp, SECOND, "screens: [home]", "screens: [about]");

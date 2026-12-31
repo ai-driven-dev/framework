@@ -290,9 +290,9 @@ describe("aidd-ui pilot step files", () => {
   const after = (...written) => hashes(written.map(ui));
 
   it("names a step and the path it wrote outside its set", () => {
-    assert.deepEqual(stepBreaks("02-brand", {}, after("brand.md", "system.md")), ["02-brand wrote aidd_docs/ui/system.md"]);
-    assert.deepEqual(stepBreaks("02-brand", {}, { ...after("brand.md"), "src/app.js": "x" }), ["02-brand wrote src/app.js"]);
-    assert.deepEqual(stepBreaks("04-components", {}, after("components/a.md", "assets/b.md", "journeys/c.md")), ["04-components wrote aidd_docs/ui/journeys/c.md"]);
+    assert.deepEqual(stepBreaks("01-brand", {}, after("brand.md", "system.md")), ["01-brand wrote aidd_docs/ui/system.md"]);
+    assert.deepEqual(stepBreaks("01-brand", {}, { ...after("brand.md"), "src/app.js": "x" }), ["01-brand wrote src/app.js"]);
+    assert.deepEqual(stepBreaks("03-components", {}, after("components/a.md", "assets/b.md", "journeys/c.md")), ["03-components wrote aidd_docs/ui/journeys/c.md"]);
   });
 
   const fileOf = (entry) => (entry.endsWith("/") ? `${entry}x.md` : entry);
@@ -314,39 +314,39 @@ describe("aidd-ui pilot step files", () => {
     assert.deepEqual(stepBreaks("06-review", {}, after("reviews/x.md", "wireframes/a.md", "components/b.md", "screens/c.md", "assets/d.md", "brand.md", "system.md", "journeys/a.md")), []);
     assert.deepEqual(stepBreaks("06-review", {}, after("reviews/x.md", "tokens.json")), ["06-review wrote aidd_docs/ui/tokens.json"]);
     assert.deepEqual(stepBreaks("05-screens", {}, after("screens/x.md", "wireframes/a.md")), ["05-screens wrote aidd_docs/ui/wireframes/a.md"]);
-    assert.deepEqual(stepBreaks("01-journeys", {}, after("journeys/x.md", "screens/a.md")), ["01-journeys wrote aidd_docs/ui/screens/a.md"]);
+    assert.deepEqual(stepBreaks("04-journeys", {}, after("journeys/x.md", "screens/a.md")), ["04-journeys wrote aidd_docs/ui/screens/a.md"]);
   });
 
   it("lets each skill's step drive only these engine files", () => {
     assert.deepEqual(ENGINE_FILES, {
-      "01-journeys": ["history.md", "showcase/"],
-      "02-brand": ["history.md", "choices.md", "drafts/.gitignore", "showcase/"],
-      "03-foundations": ["history.md", "choices.md", "code-debt.json", "tokens.css", "tokens.resolver.json", "showcase/"],
-      "04-components": ["history.md", "choices.md", "tokens.css", "tokens.resolver.json", "showcase/"],
+      "04-journeys": ["history.md", "showcase/"],
+      "01-brand": ["history.md", "choices.md", "drafts/.gitignore", "showcase/"],
+      "02-foundations": ["history.md", "choices.md", "code-debt.json", "tokens.css", "tokens.resolver.json", "showcase/"],
+      "03-components": ["history.md", "choices.md", "tokens.css", "tokens.resolver.json", "showcase/"],
       "05-screens": ["history.md", "choices.md", "drafts/.gitignore", "showcase/"],
       "06-review": ["history.md", "brand.md", "system.md", "journeys/", "components/", "screens/", "wireframes/", "assets/", "showcase/"],
     });
   });
 
   it("names a draft a step left behind", () => {
-    assert.deepEqual(stepBreaks("02-brand", {}, after("brand.md", "drafts/.gitignore", "drafts/brand/calm/brand.md")), ["02-brand wrote aidd_docs/ui/drafts/brand/calm/brand.md"]);
+    assert.deepEqual(stepBreaks("01-brand", {}, after("brand.md", "drafts/.gitignore", "drafts/brand/calm/brand.md")), ["01-brand wrote aidd_docs/ui/drafts/brand/calm/brand.md"]);
   });
 
   it("names a step that wrote an engine file it does not drive", () => {
-    const own = { "01-journeys": "journeys/x.md", "02-brand": "brand.md", "03-foundations": "system.md", "04-components": "components/x.md", "05-screens": "screens/x.md", "06-review": "reviews/x.md" };
+    const own = { "04-journeys": "journeys/x.md", "01-brand": "brand.md", "02-foundations": "system.md", "03-components": "components/x.md", "05-screens": "screens/x.md", "06-review": "reviews/x.md" };
     for (const [skill, engineFiles] of Object.entries(ENGINE_FILES)) {
       for (const file of ["history.md", "code-debt.json", "tokens.css", "tokens.resolver.json"].filter((each) => !engineFiles.includes(each))) assert.deepEqual(stepBreaks(skill, {}, after(own[skill], file)), [`${skill} wrote ${ui(file)}`], `${skill} ${file}`);
     }
   });
 
   it("names a step that wrote none of its files, the engine's files aside", () => {
-    assert.deepEqual(stepBreaks("03-foundations", {}, after(...ENGINE_FILES["03-foundations"])), ["03-foundations wrote none of its files"]);
-    assert.deepEqual(stepBreaks("03-foundations", {}, {}), ["03-foundations wrote none of its files"]);
+    assert.deepEqual(stepBreaks("02-foundations", {}, after(...ENGINE_FILES["02-foundations"])), ["02-foundations wrote none of its files"]);
+    assert.deepEqual(stepBreaks("02-foundations", {}, {}), ["02-foundations wrote none of its files"]);
   });
 
   it("counts a file a step changed or deleted, not one it left as it was", () => {
-    assert.deepEqual(stepBreaks("02-brand", { [ui("brand.md")]: "a", [ui("system.md")]: "s" }, { [ui("brand.md")]: "b", [ui("system.md")]: "s" }), []);
-    assert.deepEqual(stepBreaks("02-brand", { [ui("brand.md")]: "a", [ui("system.md")]: "s" }, { [ui("brand.md")]: "a" }), ["02-brand wrote aidd_docs/ui/system.md", "02-brand wrote none of its files"]);
+    assert.deepEqual(stepBreaks("01-brand", { [ui("brand.md")]: "a", [ui("system.md")]: "s" }, { [ui("brand.md")]: "b", [ui("system.md")]: "s" }), []);
+    assert.deepEqual(stepBreaks("01-brand", { [ui("brand.md")]: "a", [ui("system.md")]: "s" }, { [ui("brand.md")]: "a" }), ["01-brand wrote aidd_docs/ui/system.md", "01-brand wrote none of its files"]);
   });
 });
 
@@ -421,29 +421,29 @@ describe("aidd-ui pilot chain run", () => {
     assert.deepEqual([code, logs.at(-1).includes("steps ok")], [0, true], logs.join("|"));
   });
 
-  it("exits 1 when a step before the review rewrote a record of a later skill", () => {
-    const { code, logs } = run({ "04-components": (cwd, laid) => { laid(cwd); fs.appendFileSync(path.join(cwd, UI, "wireframes/search-flow.md"), "edited\n"); } });
+  it("exits 1 when a step before the review rewrote a record of another skill", () => {
+    const { code, logs } = run({ "05-screens": (cwd, laid) => { laid(cwd); fs.appendFileSync(path.join(cwd, UI, "wireframes/search-flow.md"), "edited\n"); } });
     assert.equal(code, 1);
-    assert.ok(logs.includes("04-components wrote aidd_docs/ui/wireframes/search-flow.md"), logs.join("|"));
+    assert.ok(logs.includes("05-screens wrote aidd_docs/ui/wireframes/search-flow.md"), logs.join("|"));
   });
 
   it("exits 1, naming the step and the path, when a step wrote outside its set", () => {
-    const { code, logs } = run({ "02-brand": (cwd, laid) => { laid(cwd); copyFromFull(cwd, `${UI}/system.md`); } });
+    const { code, logs } = run({ "01-brand": (cwd, laid) => { laid(cwd); copyFromFull(cwd, `${UI}/system.md`); } });
     assert.equal(code, 1);
     assert.ok(logs.some((line) => line.includes("steps broken 1 ")), logs.join("|"));
-    assert.ok(logs.includes("02-brand wrote aidd_docs/ui/system.md"), logs.join("|"));
+    assert.ok(logs.includes("01-brand wrote aidd_docs/ui/system.md"), logs.join("|"));
   });
 
   it("exits 1, naming the step, when a step changed none of its files", () => {
-    const { code, logs } = run({ "04-components": (cwd) => copyFromFull(cwd, `${UI}/history.md`) });
+    const { code, logs } = run({ "03-components": (cwd) => copyFromFull(cwd, `${UI}/history.md`) });
     assert.equal(code, 1);
-    assert.ok(logs.includes("04-components wrote none of its files"), logs.join("|"));
+    assert.ok(logs.includes("03-components wrote none of its files"), logs.join("|"));
   });
 
   it("exits 1 and says no journey when the chain leaves no journey step, nothing else wrong", () => {
     const history = path.join(full, UI, "history.md");
     fs.writeFileSync(history, fs.readFileSync(history, "utf8").split("\n").filter((line) => !line.startsWith("| onboarding |")).join("\n"));
-    const { code, logs } = run({ "01-journeys": (cwd) => [".md", ".html"].forEach((extension) => copyFromFull(cwd, `${UI}/wireframes/search-flow${extension}`)) });
+    const { code, logs } = run({ "04-journeys": (cwd) => [".md", ".html"].forEach((extension) => copyFromFull(cwd, `${UI}/wireframes/search-flow${extension}`)) });
     assert.equal(code, 1);
     assert.ok(logs.some((line) => line.includes("wireframes no journey")), logs.join("|"));
   });
@@ -451,8 +451,8 @@ describe("aidd-ui pilot chain run", () => {
 
 describe("aidd-ui pilot chain", () => {
   it("sends one request per skill, in the order of the path", () => {
-    assert.deepEqual(CHAIN.map(([skill]) => skill), ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review"]);
-    assert.deepEqual(CHAIN.map(([, part]) => part), ["journeys", "brand", "foundations", "components", "screens", "review"]);
+    assert.deepEqual(CHAIN.map(([skill]) => skill), ["01-brand", "02-foundations", "03-components", "04-journeys", "05-screens", "06-review"]);
+    assert.deepEqual(CHAIN.map(([, part]) => part), ["brand", "foundations", "components", "journeys", "screens", "review"]);
   });
 
   it("points each request at the task folder of its own part", () => {
@@ -552,7 +552,7 @@ describe("aidd-ui pilot run", () => {
 
 describe("aidd-ui pilot request suffix", () => {
   it("has the model state its choices in the final reply, and write no file the skill does not name", () => {
-    const request = requestOf("blank", "02-brand", "brand");
+    const request = requestOf("blank", "01-brand", "brand");
     assert.ok(request.includes("state each choice in your final reply"));
     assert.ok(request.includes("write no file the skill does not name"));
   });
@@ -610,10 +610,10 @@ describe("aidd-ui pilot step run", () => {
     const stub = path.join(tmp, "claude.js");
     fs.writeFileSync(stub, `process.stdout.write(${JSON.stringify(`${events}\n`)});\n`);
     try {
-      const out = path.join(tmp, "p.01-journeys.out");
+      const out = path.join(tmp, "p.04-journeys.out");
       assert.equal(runStep(tmp, "request", out, [process.execPath, stub]), true);
       assert.match(fs.readFileSync(out, "utf8"), /^the reply\n?exit 0/);
-      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(tmp, "p.01-journeys.trace.jsonl"), "utf8")), { kind: "call", tool: "Bash", input: { command: "ls" } });
+      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(tmp, "p.04-journeys.trace.jsonl"), "utf8")), { kind: "call", tool: "Bash", input: { command: "ls" } });
     } finally {
       removeTmp(tmp);
     }

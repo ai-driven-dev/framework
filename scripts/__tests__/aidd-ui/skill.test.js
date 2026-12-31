@@ -7,10 +7,10 @@ const { UI, makeTmp, removeTmp, engine, validate, writeProject, edit, editTokens
 // A placeholder the table does not know fails: a template cannot grow a slot nothing fills.
 const PLUGIN = path.resolve(__dirname, "../../../plugins/aidd-ui");
 const SKILLS = path.join(PLUGIN, "skills");
-const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review"];
+const FOLDERS = ["01-brand", "02-foundations", "03-components", "04-journeys", "05-screens", "06-review", "07-handoff", "08-audit"];
 const SKILL = (name) => path.join(SKILLS, name);
-const JOURNEYS = SKILL("01-journeys");
-const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens", review: "06-review" };
+const JOURNEYS = SKILL("04-journeys");
+const OWNER = { system: "02-foundations", brand: "01-brand", component: "03-components", asset: "03-components", render: "03-components", screen: "05-screens", "screen-render": "05-screens" };
 
 const PLACEHOLDER = /\{\{([^}]+)\}\}/g;
 const COMMENT = /<!--[\s\S]*?-->\n?/g;
@@ -41,7 +41,7 @@ const FILLS = {
     "Component name": "Badge",
     "atom, molecule or organism": "atom",
     "ids it uses": "",
-    "semantic tokens": "space.md, color.text.default",
+    "semantic tokens": "space.md, color.text.default, font.body, text.size, text.leading",
     "variants": "default",
     "states": "default, focus",
     "accessible role": "status",
@@ -59,6 +59,9 @@ const FILLS = {
     "BCP 47 language": "en",
     "ltr or rtl": "ltr",
     "component id": "badge",
+    "font family token CSS name": "font-body",
+    "text size token CSS name": "text-size",
+    "line height token CSS name": "text-leading",
     "spacing token CSS name": "space-md",
     "text token CSS name": "color-text-default",
     variant: "default",
@@ -69,29 +72,25 @@ const FILLS = {
     "screen id": "search",
     "wireframe id": "search-flow",
     "components it shows": "search-field",
-    "semantic tokens": "space.md, color.text.default, color.surface.default, color.action.default, size.control",
+    "semantic tokens": "space.md, color.text.default, color.surface.default, color.action.default, size.control, font.body, text.size, text.leading",
     states: "default, empty",
     breakpoints: "mobile",
     route: "/search",
     "the route's file, as path#Export@version": "src/ui/SearchPage.tsx#SearchPage@1",
     "Screen name": "Search",
     "what the screen shows, and its main action": "The query field and the results; the main action searches.",
-  },
-  review: {
-    "review id": "first-round",
-    "ids of the records reviewed": "search-flow",
-    "Review name": "First round",
-    "record id": "search-flow",
-    state: "default",
-    version: "1",
-    "ok or revise": "ok",
-    comment: "",
+    "first state": "default",
+    "next state": "empty",
+    "what loads it": "open /search",
   },
   "screen-render": {
     "BCP 47 language": "en",
     "ltr or rtl": "ltr",
     "screen id": "search",
     "surface token CSS name": "color-surface-default",
+    "font family token CSS name": "font-body",
+    "text size token CSS name": "text-size",
+    "line height token CSS name": "text-leading",
     "spacing token CSS name": "space-md",
     "text token CSS name": "color-text-default",
     "control size token CSS name": "size-control",
@@ -113,7 +112,6 @@ const TEMPLATES = {
   render: "render-template.html",
   screen: "screen-template.md",
   "screen-render": "render-template.html",
-  review: "review-template.md",
 };
 
 const template = (name) => fs.readFileSync(path.join(SKILL(OWNER[name]), "assets", TEMPLATES[name]), "utf8");
@@ -129,9 +127,18 @@ function filled(name) {
 
 let tmp;
 
+// The render templates set their text from tokens a project holds.
+const withText = () => {
+  editTokens(tmp, (tree) => {
+    tree.text = { size: { $type: "dimension", $value: { value: 1, unit: "rem" } }, leading: { $type: "number", $value: 1.5 } };
+  });
+  assert.equal(engine("tokens", tmp).status, 0);
+};
+
 beforeEach(() => {
   tmp = makeTmp("aidd-ui-skill-");
   writeProject(tmp);
+  withText();
 });
 
 afterEach(() => removeTmp(tmp));
@@ -154,6 +161,13 @@ describe("aidd-ui design system templates", () => {
     put(tmp, `${UI}/assets/logo.svg`, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/></svg>\n');
     assert.equal(engine("bump", "--task", TASK, "--created", "badge", "logo", "--root", tmp).status, 0);
     assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
+  });
+
+  it("set a render's text on its body, from tokens", () => {
+    for (const name of ["render", "screen-render"]) {
+      const [, body] = filled(name).match(/^body \{([^}]*)\}/mu) ?? [];
+      for (const declaration of ["font-family: var(--font-body);", "font-size: var(--text-size);", "line-height: var(--text-leading);"]) assert.ok(body?.includes(declaration), `${name}: ${declaration}`);
+    }
   });
 
   it("hold no history section: history.md is the engine's", () => {
@@ -190,6 +204,21 @@ describe("aidd-ui screens skill", () => {
     assert.deepEqual(JSON.parse(engine("keep", "search", "dense", "--root", tmp).stdout).written, [`${UI}/screens/search.html`, `${UI}/screens/search.md`]);
     assert.equal(engine("bump", "--task", TASK, "--created", "search", "--root", tmp).status, 0);
     assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
+  });
+
+  it("hands off a screen the app does not show yet with every state's Load cell filled", () => {
+    withTokens();
+    fs.rmSync(path.join(tmp, "src/ui/SearchPage.tsx"));
+    put(tmp, `${UI}/screens/search.md`, filled("screen").replace(/^code: .*\n/m, ""));
+    put(tmp, `${UI}/screens/search.html`, filled("screen-render"));
+    assert.equal(engine("bump", "--task", TASK, "--created", "search", "--root", tmp).status, 0);
+    assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
+    edit(tmp, `${UI}/screens/search.md`, "status: proposed", "status: validated");
+    const run = engine("handoff", TASK, "search", "--root", tmp);
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    const rows = fs.readFileSync(path.join(tmp, TASK, "ui.md"), "utf8").split("\n").filter((line) => /^\| search \| (default|empty) \|/.test(line));
+    assert.equal(rows.length, 2);
+    for (const row of rows) assert.match(row, /\| open \/search \|$/);
   });
 
   it("is held to its floor: a control below it fails V12 the template's size would pass", () => {
@@ -257,23 +286,6 @@ describe("aidd-ui change flow", () => {
   });
 });
 
-describe("aidd-ui review skill", () => {
-  it("validates once filled, with a row for each state, and holds no pending row", () => {
-    const template = filled("review");
-    assert.equal(/\| pending \|/.test(template), false);
-    assert.match(template, /\nstatus: validated\nversion: 1\n/);
-    put(tmp, `${UI}/reviews/first-round.md`, template.replace(/(\| search-flow \| default \| 1 \| ok \| *\|)/, "$1\n| search-flow | empty | 1 | revise | the empty state hides the query |"));
-    assert.equal(engine("bump", "--task", TASK, "--created", "first-round", "--root", tmp).status, 0);
-    assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
-  });
-
-  it("leaves a state without a row to R13", () => {
-    put(tmp, `${UI}/reviews/first-round.md`, filled("review"));
-    assert.equal(engine("bump", "--task", TASK, "--created", "first-round", "--root", tmp).status, 0);
-    assert.deepEqual(validate(tmp).out.slice(1), [`${UI}/reviews/first-round.md R13 => add a row for search-flow / empty at version 1 to "## Verdicts"`]);
-  });
-});
-
 describe("aidd-ui skills", () => {
   it("have one author for each kind of record", () => {
     const authors = new Map();
@@ -286,7 +298,7 @@ describe("aidd-ui skills", () => {
       }
     }
     assert.deepEqual([...authors.entries()].filter(([, holders]) => holders.length !== 1), []);
-    assert.deepEqual([...authors.keys()].sort(), ["asset", "atom", "brand", "journey", "molecule", "organism", "review", "screen", "system", "wireframe"]);
+    assert.deepEqual([...authors.keys()].sort(), ["asset", "atom", "brand", "journey", "molecule", "organism", "screen", "system", "ui-audit", "wireframe"]);
   });
 });
 const JOURNEY_FILLS = {

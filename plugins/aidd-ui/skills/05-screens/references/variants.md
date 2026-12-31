@@ -15,4 +15,3 @@ An axis is one choice in how the screen is built.
 
 - Take it from the wireframe: zone order, density, emphasis, navigation.
 - Keep the same zones and states in every variant, so they compare.
-- Use tokens only, never a literal.

@@ -246,7 +246,6 @@ describe("aidd-ui publish", () => {
 
   describe("a screen", () => {
     const HOME = `${UI}/screens/home.md`;
-    const CODE_LINE = "code: src/ui/HomePage.tsx#HomePage@1";
     beforeEach(() => {
       fs.writeFileSync(path.join(tmp, HISTORY), read(HISTORY).replace(/^(\| home \| 1 \|.*) [0-9a-f]{12} \|$/m, "$1  |"));
       // The fixture's review revises home, which blocks publication: these cases start without it.
@@ -260,8 +259,7 @@ describe("aidd-ui publish", () => {
       assert.deepEqual(snapshot(), before);
     };
 
-    it("is published with no capture when no code is linked to it", () => {
-      edit(tmp, HOME, `${CODE_LINE}\n`, "");
+    it("is published with no capture, its code at its version or not", () => {
       reviewed(tmp, "home");
       const { code, report } = publish("home");
       assert.equal(code, 0);
@@ -269,36 +267,14 @@ describe("aidd-ui publish", () => {
       assert.ok(read(HOME).includes("\nstatus: validated\n"));
     });
 
-    it("is published with each state's capture when its code is at its version, and the capture stays out of its fingerprint", () => {
+    it("keeps a capture out of its fingerprint", () => {
       reviewed(tmp, "home");
+      publish("home");
       captured(tmp, "home", HOME_STATES);
-      const { code, report } = publish("home");
-      assert.equal(code, 0);
-      assert.match(report.validated[0].fingerprint, /^[0-9a-f]{12}$/);
-      fs.writeFileSync(path.join(tmp, `${UI}/screens/home.default@1.png`), Buffer.concat([PNG, Buffer.from("again")]));
       assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
     });
 
-    it("is refused when its code is at its version and a state has no capture, naming the path to write", () => {
-      reviewed(tmp, "home");
-      refused("home: default has no capture at screens/home.default@1.png");
-      captured(tmp, "home", ["default", "empty"]);
-      refused("home: loading has no capture at screens/home.loading@1.png");
-    });
-
-    it("is refused when only the capture of an earlier version exists", () => {
-      reviewed(tmp, "home");
-      captured(tmp, "home", HOME_STATES, "0");
-      refused("home: default has no capture at screens/home.default@1.png");
-    });
-
-    it("is published with no capture when its code is at an earlier version", () => {
-      edit(tmp, HOME, CODE_LINE, "code: src/ui/HomePage.tsx#HomePage@0");
-      reviewed(tmp, "home");
-      assert.equal(publish("home").code, 0);
-    });
-
-    it("is refused when a state holds a revise verdict, capture or not", () => {
+    it("is refused when a state holds a revise verdict", () => {
       reviewed(tmp, "home");
       captured(tmp, "home", HOME_STATES);
       edit(tmp, GATE, "| home | loading | 1 | ok | |", "| home | loading | 1 | revise | spinner too small |");

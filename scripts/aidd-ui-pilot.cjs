@@ -57,19 +57,19 @@ const changedOutsideUi = (before, after) => changedBetween(before, after).filter
 
 // What each skill writes, as its SKILL.md "Write only" line says; a folder ends with `/`.
 const OWNED = {
-  "01-journeys": ["journeys/", "wireframes/"],
-  "02-brand": ["brand.md"],
-  "03-foundations": ["system.md", "tokens.json", "themes/", "platforms/", "breakpoints/"],
-  "04-components": ["components/", "assets/"],
+  "04-journeys": ["journeys/", "wireframes/"],
+  "01-brand": ["brand.md"],
+  "02-foundations": ["system.md", "tokens.json", "themes/", "platforms/", "breakpoints/"],
+  "03-components": ["components/", "assets/"],
   "05-screens": ["screens/"],
   "06-review": ["reviews/"],
 };
 // Engine writes per step (a folder ends with `/`); a snapshot cannot tell hand-written history.
 const ENGINE_FILES = {
-  "01-journeys": ["history.md", "showcase/"],
-  "02-brand": ["history.md", "choices.md", "drafts/.gitignore", "showcase/"],
-  "03-foundations": ["history.md", "choices.md", "code-debt.json", "tokens.css", "tokens.resolver.json", "showcase/"],
-  "04-components": ["history.md", "choices.md", "tokens.css", "tokens.resolver.json", "showcase/"],
+  "04-journeys": ["history.md", "showcase/"],
+  "01-brand": ["history.md", "choices.md", "drafts/.gitignore", "showcase/"],
+  "02-foundations": ["history.md", "choices.md", "code-debt.json", "tokens.css", "tokens.resolver.json", "showcase/"],
+  "03-components": ["history.md", "choices.md", "tokens.css", "tokens.resolver.json", "showcase/"],
   "05-screens": ["history.md", "choices.md", "drafts/.gitignore", "showcase/"],
   "06-review": ["history.md", "brand.md", "system.md", "journeys/", "components/", "screens/", "wireframes/", "assets/", "showcase/"],
 };
@@ -207,7 +207,7 @@ function reportLine(pilot, { errors, warnings, missing, unscreened, changed, bro
 const NON_INTERACTIVE = (part) =>
   `You run non-interactively: whenever the skill would ask the user, take the answer given, or the most reasonable one, state each choice in your final reply, and go on; write no file the skill does not name; the user agrees with what you propose. Never install anything, never run the project's own scripts or package manager; read its files only, and run only node with the aidd-ui engine. Task folder: aidd_docs/tasks/${part}.`;
 
-// The pilot cannot answer the person's paste; a coded screen without a capture is refused.
+// The pilot cannot answer the person's paste.
 const REVIEW = "Review the proposed records. My verdicts, pasted from the home page: All OK for every record listed, no comment, no capture. Language: the one in memory, else en.";
 
 const REQUESTS = {
@@ -215,9 +215,9 @@ const REQUESTS = {
     journeys:
       "A breathing-exercise app, web and mobile, built from nothing: no code, no design system yet. Persona: Lea, 34, an office worker new to breathwork, who wants to calm down in two minutes between meetings. Journeys: her first guided session, from opening the app to finishing it; and setting a daily reminder.",
     brand:
-      'Lay the design system of this breathing-exercise app from scratch: no UI code exists. Its journeys and wireframes are already in aidd_docs/ui/. Propose three directions for it, compare them and keep the one that fits. Brand: "Breath", calm, soft, reassuring; for Lea, 34, an office worker new to breathwork who wants to calm down in two minutes between meetings; light theme only; English.',
+      'Lay the design system of this breathing-exercise app from scratch: no UI code exists. Propose three directions for it, compare them and keep the one that fits. Brand: "Breath", calm, soft, reassuring; for Lea, 34, an office worker new to breathwork who wants to calm down in two minutes between meetings; light theme only; English.',
     foundations: "Write the tokens, for web and mobile.",
-    components: "Write the components the wireframes expect.",
+    components: "Write the components a guided session and a reminder setting need.",
     screens: "Write a screen for each wireframe, with at least two variants of each.",
     review: REVIEW,
   },
@@ -226,7 +226,7 @@ const REQUESTS = {
       "Map two journeys of this existing app from its real screens, for its main user, with a wireframe per step. Persona: take one a brief under aidd_docs describes, else the app's main user as its README describes.",
     brand: "Lay the design system of this existing app from its code. Write its brand from its README, package manifest and visible copy.",
     foundations: "Write its tokens from its code.",
-    components: "Write the components its screens use, and every one the wireframes expect.",
+    components: "Write the components its screens use.",
     screens: "Write a screen for each wireframe, with at least two variants of each.",
     review: REVIEW,
   },
@@ -234,10 +234,10 @@ const REQUESTS = {
 
 /** The chain: each step a skill and the part it receives, in order. */
 const CHAIN = [
-  ["01-journeys", "journeys"],
-  ["02-brand", "brand"],
-  ["03-foundations", "foundations"],
-  ["04-components", "components"],
+  ["01-brand", "brand"],
+  ["02-foundations", "foundations"],
+  ["03-components", "components"],
+  ["04-journeys", "journeys"],
   ["05-screens", "screens"],
   ["06-review", "review"],
 ];

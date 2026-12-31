@@ -11,7 +11,8 @@
 | `breakpoints` | each one `system.md` declares that the screen adapts to |
 | `route` | the path it answers |
 | `code` | the route's file, as `path#Export@version`. Only when the app shows it today |
-| new or redesigned screen | no `code`: the app does not show it yet |
+| `## Capture` | one bullet per state: the route, data or click that puts the app in it |
+| deprecating | `status: deprecated` and `replaced-by: <id>`, or `none` with a `## Deprecation` section saying why |
 | route file | file router: search it, the route mirrors the path. Else ask |
 | folder in parentheses | a group: the route leaves it out |
 | re-export | `export { default } from …` counts: link `path#default@version` |
@@ -25,4 +26,3 @@
 | control size | give each button, link, field and select a `min-height` from a token |
 | touch target | at least 24px, and the platform's floor when `system.md` raises it |
 | component look | each component in `uses` drawn as its render in `components/` draws it: same markup, same style. Never a look of the screen's own |
-| missing component | stop and name it. Never create it |

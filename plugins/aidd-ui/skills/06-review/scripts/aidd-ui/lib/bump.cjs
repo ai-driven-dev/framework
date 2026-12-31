@@ -1,11 +1,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { list, cells, frontMatterEnd, LINE_BREAK } = require("./markdown.cjs");
-const { placed, byId, isSystem, fm, verdictRows, stateVerdict, REVIEW_KIND, VERDICTS_SECTION, SYSTEM_ID, INTEGER_VERSION, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, SEMVER, reviewStatesOf } = require("./model.cjs");
+const { placed, byId, isSystem, fm, newestOf, verdictRows, stateVerdict, REVIEW_KIND, VERDICTS_SECTION, SYSTEM_ID, INTEGER_VERSION, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, SEMVER, reviewStatesOf } = require("./model.cjs");
 const { Refusal, required, withoutTrailingSeparators, HISTORY_FILE, CODE_DEBT_FILE } = require("./project.cjs");
 const { usages } = require("./graph.cjs");
 const { citations, tokenNameOf } = require("./tokens.cjs");
-const { colourDebt, parseLink } = require("./code.cjs");
+const { colourDebt } = require("./code.cjs");
 const { jsonText } = require("./resolver.cjs");
 const { isReviewed, fingerprint, currentRow, TASKS_DIR, REMOVED, VALIDATED, byVersion, rowsOf, taskList, brokenTasks } = require("./history.cjs");
 
@@ -19,7 +19,8 @@ const CREATED = "created";
 const PUBLISHED = "published";
 const VERDICTS_HEADING = `## ${VERDICTS_SECTION}`;
 const OK = "ok";
-const SCREEN = "screen";
+const REVISE = "revise";
+const VERDICTS = [OK, REVISE];
 const ALREADY_RAISED = "already raised for this task";
 const CARRIAGE_RETURN = "\r";
 const CELL_BREAKERS = /[|\r\n]/;
@@ -140,7 +141,7 @@ function bump(root, { task, change, breaking, created, removed, refs }) {
   const historyOf = () => historyIn(files);
   const verdicts = verdictRows(records);
   // A judged version is never edited in place: its verdicts would be read on the rework.
-  const judged = (record) => ["ok", "revise"].includes(stateVerdict(verdicts, record)?.Verdict);
+  const judged = (record) => VERDICTS.includes(stateVerdict(verdicts, record)?.Verdict);
   for (const record of records.filter((each) => reached.has(fm(each).id))) {
     const { id } = fm(record);
     const held = fm(record).status === STATUS_DEPRECATED;
@@ -180,12 +181,6 @@ function bump(root, { task, change, breaking, created, removed, refs }) {
   return { changed: files.save(), left: left.sort((a, b) => (a.id < b.id ? -1 : 1)) };
 }
 
-/** A review with no row is older than any with one; of two equal, the one loaded later. */
-function newestOf(project, reviews) {
-  const rank = (review) => project.history.findLastIndex((row) => row.Id === fm(review).id);
-  return reviews.reduce((best, review) => (best === undefined || rank(review) >= rank(best) ? review : best), undefined);
-}
-
 /** Raises the major when a task broke an element or `breaking` says so, else the minor. */
 function publish(root, { breaking }) {
   const project = required(root);
@@ -216,14 +211,6 @@ function unreviewedState(project, record) {
   return blocked.length ? { state: blocked[0], verdict: decided(blocked[0]) } : null;
 }
 
-/** First screen state whose code is at its version and has no capture: `{state, file}`, or null. */
-function uncapturedState(project, record) {
-  const { kind, id, version, states, code } = fm(record);
-  if (kind !== SCREEN || !list(code).some((link) => parseLink(link)?.version === version)) return null;
-  const missing = list(states).find((state) => !fs.existsSync(path.join(project.root, path.dirname(record.file), `${id}.${state}@${version}.png`)));
-  return missing === undefined ? null : { state: missing, file: `${record.folder}/${id}.${missing}@${version}.png` };
-}
-
 /** A journey is agreed in the conversation: no review judges it, so no verdict blocks it. */
 const isAgreed = (record) => fm(record).kind === "journey";
 
@@ -242,10 +229,8 @@ function validate(root, ids) {
     const unreviewed = isAgreed(record) ? null : unreviewedState(project, record);
     if (unreviewed !== null) {
       const where = `${unreviewed.state ? ` for state ${unreviewed.state}` : ""} at version ${fm(record).version}`;
-      throw new Refusal(unreviewed.verdict === "revise" ? `"${id}" has a revise verdict${where}, change it first` : `"${id}" has no ok verdict${where}, review it first`);
+      throw new Refusal(unreviewed.verdict === REVISE ? `"${id}" has a revise verdict${where}, change it first` : `"${id}" has no ok verdict${where}, review it first`);
     }
-    const capture = uncapturedState(project, record);
-    if (capture !== null) throw new Refusal(`${id}: ${capture.state} has no capture at ${capture.file}`);
     return record;
   });
   const files = editing(root);
@@ -264,4 +249,4 @@ function validate(root, ids) {
   return { validated };
 }
 
-module.exports = { bump, publish, validate };
+module.exports = { bump, publish, validate, rowOf, headerOf, CELL_BREAKERS, VERDICTS, REVISE };

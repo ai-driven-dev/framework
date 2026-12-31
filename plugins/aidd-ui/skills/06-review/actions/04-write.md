@@ -1,18 +1,19 @@
 # 04 - Write
 
-Write the review once, from the pastes.
+Let the engine write the review, once, from the copy.
 
 ## Input
 
-The verdicts of each record.
+The copy of each record's verdicts.
 
 ## Process
 
-1. Write one review, per [review](../references/review.md).
-   - Use the [review](../assets/review-template.md) template.
-2. Record the review in the history per [engine](../references/engine.md).
-3. Read [conclude](05-conclude.md).
+1. Name the review per [review](../references/review.md).
+2. Write it per [engine](../references/engine.md).
+   - It refuses what the person did not decide: ask them, never fill it in.
+3. Take from its output the records ok and the records to revise.
+4. Read [conclude](05-conclude.md).
 
 ## Output
 
-The review written.
+The review written, with the records ok and those sent back.

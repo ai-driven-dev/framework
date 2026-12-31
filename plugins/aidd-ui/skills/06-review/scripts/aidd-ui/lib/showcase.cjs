@@ -1302,7 +1302,7 @@ const reviewable = (project, record) => hasRender(project, record) || (["brand",
 /** One the drawer cannot review (asset, journey) is validated elsewhere: its step is not done. */
 const unvalidated = (record) => fm(record).status === "proposed";
 
-/** Whether a screen's code is at its version: its states then each need a capture. */
+/** Whether a screen's code is at its version: its captures then show what the design asks. */
 const isCoded = (record) => fm(record).kind === "screen" && list(fm(record).code).some((link) => parseLink(link)?.version === fm(record).version);
 
 const pageNameOf = (record) => pageName(fm(record).kind, fm(record).id);
@@ -1963,4 +1963,4 @@ function showcaseOf({ project, tokens, captures, lang, sets: found = [] }) {
   return pages;
 }
 
-module.exports = { THEME, showcaseOf, stateDocument, copiedOf, decisionsOf, keptOf, WIDTH, entriesOf, blockedOf, remainingOf, pickedOf, nextToReviewOf, nextOpenOf, languageOf, LABELS };
+module.exports = { THEME, showcaseOf, stateDocument, isCoded, copiedOf, decisionsOf, keptOf, WIDTH, entriesOf, blockedOf, remainingOf, pickedOf, nextToReviewOf, nextOpenOf, languageOf, LABELS };

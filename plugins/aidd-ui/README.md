@@ -2,23 +2,32 @@
 
 # aidd-ui
 
-Design the screens of your app, review them in a showcase, publish what you approve.
+Design the screens of your app, review them in a showcase, publish what you approve, hand it to the code.
 
 | | |
 | --- | --- |
 | Status | beta, off the recommended path |
 | Install | [Add the Claude Code marketplace](../../docs/INSTALL.md#marketplace), then run `/plugin install aidd-ui@aidd-framework` |
-| Start with | `/aidd-ui:01-journeys` |
+| Start with | `/aidd-ui:01-brand` |
 | Skills, agents, hooks | [Catalog](../../docs/CATALOG.md#-aidd-ui) |
-| Limits | [UI limits](../../aidd_docs/product/ui-limits.md) |
+| Limits | [Yours](#limits), [the engine's](../../aidd_docs/product/ui-limits.md) |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  J["01 journeys"] --> B["02 brand"] --> F["03 foundations"] --> C["04 components"] --> S["05 screens"] --> R["06 review"]
-  R -->|"you mark OK or Revise"| V[("showcase")]
-  V -->|"paste back"| R
+  subgraph system["Design system, once per project"]
+    B["01 brand"] --> F["02 foundations"] --> C["03 components"]
+  end
+  subgraph feature["Each feature"]
+    J["04 journeys"] --> S["05 screens"] --> R["06 review"] --> H["07 handoff"]
+  end
+  subgraph code["Your code, by any implementer"]
+    I["plan and build"] --> A["08 audit"]
+  end
+  system --> feature
+  H -->|"ui.md"| I
+  A -->|"gaps to fix"| I
 ```
 
 Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/index.html`, a file to open in any browser.
@@ -26,12 +35,21 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 ## Start
 
 1. Install; its hook needs `node` on `PATH`.
-2. Run the six skills in order. Each stops if the one before is missing.
+2. Lay the design system with the first three, then run the next four for each feature. A skill stops when what it builds on is missing.
 3. Open the showcase, mark each record OK or Revise, paste the copy back into `/aidd-ui:06-review`.
 
 ## Scope
 
-- Designs and validates screens. It never writes your app's code.
-- Proven with Claude Code.
-- Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components.
+- Designs and validates screens. It never writes your app's code: `07-handoff` writes the task's `ui.md`, which any implementer reads.
+- `06-review` judges the design, before the code: you decide. `08-audit` judges the coded app against it, captures included, with no one needed: it lists the gaps, and fixes none.
+
+## Limits
+
+- Proven with Claude Code. On Codex a change is often written before you agree: it stays proposed, but a token change may reach your code and a retired component is deleted.
+- Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components, and it waits for you less.
 - Codex runs the hook only once you trust the project.
+- Your verdicts stay in the browser until you paste them back, under the showcase folder's path: a moved or renamed project starts its review empty.
+- A token change stops at `aidd_docs/ui/`. `validate` names what your code still holds until it follows.
+- `ui.md` asks for a capture of the real app per state: when your tests cannot take one, you save it. The audit names a state with none, and does not judge it.
+- A page is checked in its base theme, at a phone and a desktop width. Another theme, or what lies below the fold, is not looked at.
+- A session not allowed to delete leaves its working file in the project, and names it.

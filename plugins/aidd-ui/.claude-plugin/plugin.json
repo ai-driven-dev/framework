@@ -8,12 +8,14 @@
     "url": "https://github.com/ai-driven-dev"
   },
   "skills": [
-    "./skills/01-journeys",
-    "./skills/02-brand",
-    "./skills/03-foundations",
-    "./skills/04-components",
+    "./skills/01-brand",
+    "./skills/02-foundations",
+    "./skills/03-components",
+    "./skills/04-journeys",
     "./skills/05-screens",
-    "./skills/06-review"
+    "./skills/06-review",
+    "./skills/07-handoff",
+    "./skills/08-audit"
   ],
   "keywords": [
     "ui",
