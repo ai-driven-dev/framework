@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it } = require("node:test");
-const { validate } = require("./helpers.js");
+const { stripComments, validate } = require("./helpers.js");
 
 const SKILL = path.resolve(__dirname, "../../../plugins/aidd-ui/skills/08-audit");
 const SCRIPT = path.join(SKILL, "scripts/validate-ui-audit.cjs");
@@ -10,7 +10,7 @@ const TEMPLATE = fs.readFileSync(path.join(SKILL, "assets/report-template.md"), 
 const NAME = "run_ui-audit/report.md";
 
 const ROW = "| major | judgment | src/ui/Home.tsx:12 | an icon button has no label | name it |";
-const FILLED = TEMPLATE.replace(/<!--[\s\S]*?-->\n?/gu, "")
+const FILLED = stripComments(TEMPLATE)
   .replace(/^\| \{\{.*\|$/mu, ROW)
   .replace(/\{\{[^}\n]*\}\}/gu, "x");
 const withRow = (row) => FILLED.replace(ROW, row);
