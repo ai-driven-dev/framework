@@ -64,7 +64,7 @@
     {
       "name": "aidd-ui",
       "source": "./plugins/aidd-ui",
-      "description": "UI and UX design (beta): everything about how the product looks and is used.",
+      "description": "UI and UX design: everything about how the product looks and is used.",
       "strict": true,
       "metadata": {
         "recommended": false

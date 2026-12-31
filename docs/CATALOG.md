@@ -8,7 +8,7 @@ The exhaustive list of AIDD plugins, skills, and actions. Skills are invoked thr
 - [aidd-refine](#-aidd-refine) - meta-cognition
 - [aidd-vcs](#-aidd-vcs) - version control workflows
 - [aidd-orchestrator](#-aidd-orchestrator) - feature flow, async automation and backlog
-- [aidd-ui](#-aidd-ui) - UI / UX (🧪 beta, off the curated path)
+- [aidd-ui](#-aidd-ui) - UI / UX (off the curated path)
 - [aidd-telemetry](#-aidd-telemetry) - token measurement for Claude Code and Codex (🧪 beta, off the curated path)
 - [aidd-qa](#-aidd-qa) - acceptance QA (🔭 preview, off the curated path)
 
@@ -170,16 +170,17 @@ Runs synchronous feature delivery, optional async issue automation, and the prod
 
 ## 🎨 aidd-ui
 
-🧪 **Beta.** UI / UX: maps journeys and wireframes, lays the brand, tokens and components, dresses screens, then reviews them in a showcase and publishes what you approve.
+UI / UX: lays the brand, tokens and components, maps journeys and wireframes, dresses screens, then reviews them in a showcase and publishes what you approve.
 
 | Skill      | Role                                      | Actions    |
 | ---------- | ----------------------------------------- | ---------- |
-| `04-journeys` | Write a persona's journeys and the wireframe of each screen they cross | `01-prepare`, `02-write`, `03-conclude` |
 | `01-brand` | Write a project's brand, from its code or from scratch, or evolve it, by comparing directions | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
 | `02-foundations` | Lay the system and tokens, from nothing or from the code, and carry a token change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
 | `03-components` | Write components and assets, from nothing or from the code, and carry a component change through its impact and versions | `01-prepare`, `02-write`, `03-conclude` |
+| `04-journeys` | Write a persona's journeys and the wireframe of each screen they cross | `01-prepare`, `02-write`, `03-conclude` |
 | `05-screens` | Write a screen per wireframe by comparing variants | `01-prepare`, `02-propose`, `03-choose`, `04-conclude` |
 | `06-review` | Review wireframes, screens and components in the showcase, then publish the OK ones | `01-prepare`, `02-propose`, `03-choose`, `04-write`, `05-conclude` |
+| `07-handoff` | Write a task's `ui.md` from its validated screens: what the code must build and capture | `01-prepare`, `02-propose`, `03-conclude` |
 | `08-audit` | List the gaps between a project's design and its UI code in a report, and fix none | `01-scan`, `02-report` |
 
 <!--extras-aidd-ui:start-->

@@ -124,7 +124,7 @@ flowchart TD
 
 ## Plugins
 
-- Stable: the recommended path.
+- Stable: the recommended path, plus `aidd-ui` when you design screens.
 - Beta, alpha and preview: off it.
 
 <!--plugins:start-->
