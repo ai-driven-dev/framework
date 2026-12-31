@@ -816,6 +816,33 @@ test.describe("where the project is", () => {
 
     for (const rel of [REVIEW, OTHER_REVIEW]) assert.ok(judged(found, rel), `${rel} in ${found}`);
   });
+
+  test("a plan checked from inside its task folder finds its modules in the project", () => {
+    const phase = GOOD_PHASE.replace("src/ ✅", "src/ ✏️");
+    const s = session("aidd-dev", "claude", { "src/a.js": "", [PLAN]: GOOD_PLAN, [PHASE]: phase });
+    const cwd = path.join(s.root, path.dirname(PHASE));
+    s.start();
+    s.wrote(PHASE);
+    const known = run("aidd-dev", "claude", "check", stopPayload("claude", cwd), { tmp: s.tmp, cwd });
+    s.put(PHASE, phase.replace("src/ ✏️", "ghost/ ✏️"));
+    s.wrote(PHASE);
+    const unknown = run("aidd-dev", "claude", "check", stopPayload("claude", cwd), { tmp: s.tmp, cwd });
+
+    assert.equal(lines(known.stdout), null);
+    assert.ok(judgedAlone(lines(unknown.stdout), PHASE), unknown.stdout);
+  });
+
+  test("a missing module the committed plan already named stays unanswered from a folder holding one of its name", () => {
+    const phase = GOOD_PHASE.replace("src/ ✅", "ghost/ ✏️");
+    const s = committedSession("aidd-dev", { files: { [PLAN]: GOOD_PLAN, [PHASE]: phase, [`${path.posix.dirname(PHASE)}/ghost/a.md`]: "" } });
+    const cwd = path.join(s.root, path.dirname(PHASE));
+    s.put(PHASE, `${phase}\n`);
+    s.wrote(PHASE);
+
+    const { stdout } = run("aidd-dev", "claude", "check", stopPayload("claude", cwd), { tmp: s.tmp, cwd });
+
+    assert.equal(lines(stdout), null);
+  });
 });
 
 /**
