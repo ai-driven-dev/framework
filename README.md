@@ -82,6 +82,7 @@ Build your harness, pick a flow for each need, and feed back what you learn:
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 340, "rankSpacing": 32, "nodeSpacing": 18}}}%%
 flowchart TB
+  onboard(["<b>🧭 Lost? Start here, any time</b><br/>/aidd-context:00-onboard"])
   subgraph harness["<b>1. Build your harness</b>"]
     direction TB
     memory["<b>🧠 Initialize your context engineering</b><br/>/aidd-context:02-project-memory"]
@@ -110,6 +111,7 @@ flowchart TB
   end
   approve(["<b>🚀 3. Develop</b><br/>you approve the key steps"])
   learn["<b>🌱 4. Keep it alive</b><br/>/aidd-context:10-learn<br/>what you learned goes back into your harness"]
+  onboard -.->|"shows your next step"| harness
   harness --> flows --> approve --> learn
 
   classDef context fill:#8250df,stroke:#6639ba,color:#fff
@@ -118,7 +120,7 @@ flowchart TB
   classDef ship fill:#1a7f37,stroke:#116329,color:#fff
   classDef grow fill:#bf3989,stroke:#99286e,color:#fff
   class memory,rule,skill,hook,agent,own context
-  class missing ask
+  class missing,onboard ask
   class sdlc,bug,more flow
   class approve ship
   class learn grow
@@ -126,12 +128,10 @@ flowchart TB
   style generate fill:#e4d4ff,stroke:#8250df,color:#3b1d78
   style flows fill:#ddf4ff,stroke:#0969da,color:#0a3069
   linkStyle 0,1,2,3,4,5 stroke:#8250df,stroke-width:2px
-  linkStyle 8,9,10 stroke:#8c959f,stroke-width:2px
+  linkStyle 8,9,10,11 stroke:#8c959f,stroke-width:2px
 ```
 
-- **Not sure where you are?** `/aidd-context:00-onboard` reads your project and points to the next step.
-- A flow stops for your approval; `--auto` skips the stops.
-- All the flows: [guides](docs/GUIDES.md#4-flows). Every other command is there too, by goal.
+All the flows, and every other command by goal: [guides](docs/GUIDES.md#4-flows).
 
 ## Plugins
 

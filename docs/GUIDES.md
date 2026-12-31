@@ -8,7 +8,7 @@
 | --- | --- |
 | [1. Start](#1-start) | Join a project, start one, or look around |
 | [2. Memory](#2-memory) | Give the AI a memory of the project |
-| [3. Harness engineering](#3-harness-engineering) | Create skills, rules, agents, commands, hooks, scheduled tasks and flows |
+| [3. Harness engineering](#3-harness-engineering) | Create skills, rules, agents, commands, hooks, flows and scheduled tasks |
 | [4. Flows](#4-flows) | Build, fix, refactor, ship, plan, decide, verify |
 | [5. Learn](#5-learn) | Keep what the work teaches you |
 | [6. Update](#6-update) | Keep the memory and the plugins current |
@@ -19,7 +19,9 @@
 | --- | --- |
 | Join an existing project | `/aidd-context:00-onboard` |
 | Start a new project | `/aidd-context:01-bootstrap` |
+| Set up the Git repository | `/aidd-vcs:00-repo-init` |
 | See what is installed, or which skill fits | `/aidd-context:11-explore` |
+| Check your access to the project's services | `/aidd-context:13-access-check` |
 
 ## 2. Memory
 
@@ -52,8 +54,8 @@
 | An agent | `/aidd-context:06-agent-generate` |
 | A command | `/aidd-context:07-command-generate` |
 | A hook | `/aidd-context:08-hook-generate` |
-| A scheduled task | `/aidd-context:14-schedule-generate` |
 | A flow that chains skills and agents | `/aidd-context:15-flow-generate` |
+| A scheduled task | `/aidd-context:14-schedule-generate` |
 | Something, kind unknown | `/aidd-context:03-context-generate` |
 | Follow a how-to sheet | `/aidd-context:12-cook` |
 
@@ -141,6 +143,11 @@ flowchart TD
   style z0 fill:none,stroke:#8c959f
 ```
 
+| Goal | Run |
+| --- | --- |
+| Create an issue | `/aidd-vcs:04-issue-create` |
+| Resolve a merge or rebase conflict | `/aidd-vcs:05-resolve-conflict` |
+
 ### Run tasks in parallel
 
 ```mermaid
@@ -195,6 +202,7 @@ flowchart TD
 | Challenge finished work and what it was asked to do | `/aidd-refine:02-challenge` |
 | Find gaps in an idea, stories, a PRD or a spec | `/aidd-refine:03-shadow-areas` |
 | Check the facts in a text | `/aidd-refine:04-fact-check` |
+| Draw a diagram from a text | `/aidd-context:09-mermaid` |
 | Audit a codebase, read-only | `/aidd-dev:04-audit` |
 | Find a bug's cause, without fixing it | `/aidd-dev:08-debug` |
 
@@ -202,6 +210,7 @@ flowchart TD
 
 | Goal | Run |
 | --- | --- |
+| Write tests, or find what is untested | `/aidd-dev:06-test` |
 | Check a change in a browser, with video evidence | `/aidd-qa:01-acceptance-qa` |
 | Start counting tokens (opt-in, local) | `/aidd-telemetry:00-init` |
 | See what a task cost in tokens | `/aidd-telemetry:01-usage` |
