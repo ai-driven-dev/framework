@@ -10,7 +10,7 @@ Design the screens of your app, review them in a showcase, publish what you appr
 | Install | [Add the Claude Code marketplace](../../docs/INSTALL.md#marketplace), then run `/plugin install aidd-ui@aidd-framework` |
 | Start with | `/aidd-ui:01-journeys` |
 | Skills, agents, hooks | [Catalog](../../docs/CATALOG.md#-aidd-ui) |
-| Limits | [UI limits](../../aidd_docs/product/ui-limits.md) |
+| Limits | [Yours](#limits), [the engine's](../../aidd_docs/product/ui-limits.md) |
 
 ## How it works
 
@@ -33,6 +33,14 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 
 - Designs and validates screens. It never writes your app's code: `07-handoff` writes the task's `ui.md`, which any implementer reads.
 - `08-audit` lists the gaps between the design and the code in a report, and fixes none.
-- Proven with Claude Code.
-- Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components.
+
+## Limits
+
+- Proven with Claude Code. On Codex a change is often written before you agree: it stays proposed, but a token change may reach your code and a retired component is deleted.
+- Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components, and it waits for you less.
 - Codex runs the hook only once you trust the project.
+- Your verdicts stay in the browser until you paste them back, under the showcase folder's path: a moved or renamed project starts its review empty.
+- A token change stops at `aidd_docs/ui/`. `validate` names what your code still holds until it follows.
+- `ui.md` asks for captures of the real app that your tests cannot take: you save them.
+- A page is checked in its base theme, at a phone and a desktop width. Another theme, or what lies below the fold, is not looked at.
+- A session not allowed to delete leaves its working file in the project, and names it.
