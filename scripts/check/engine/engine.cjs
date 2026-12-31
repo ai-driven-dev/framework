@@ -154,8 +154,8 @@ function messageOf(id, rule, hit) {
   return rule.fix[hit.case];
 }
 
-/** Findings of every rule on one artifact (a folder or a file). A hit may name its own `file`, relative to the artifact's folder (a file's directory). */
-function check(contract, target) {
+/** Findings of every rule on one artifact (a folder or a file). A hit may name its own `file`, relative to the artifact's folder (a file's directory). `project` is the folder an artifact names its paths from. */
+function check(contract, target, project = process.cwd()) {
   const { root, files } = unitFiles(contract, target);
   const findings = [];
   const views = new Map();
@@ -165,7 +165,7 @@ function check(contract, target) {
       const text = readText(abs);
       const fm = frontmatter(text);
       const prose = proseLines(text).map((line, index) => (index < fm.span ? "" : line));
-      views.set(file, { file, abs, root, text, lines: text.split("\n"), prose, fm, files, view, contractDir: contract.dir, customDir: path.join(contract.dir, "custom") });
+      views.set(file, { file, abs, root, project, text, lines: text.split("\n"), prose, fm, files, view, contractDir: contract.dir, customDir: path.join(contract.dir, "custom") });
     }
     return views.get(file);
   };

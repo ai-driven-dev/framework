@@ -356,7 +356,7 @@ function baseFindings(entry, project, base, rel, roots) {
       fs.writeFileSync(file, out.subarray(eol + 1, eol + 1 + size));
       at = eol + 1 + size + 1;
     }
-    for (const found of entry.engine.check(entry.contract, path.join(tmp, rel))) {
+    for (const found of entry.engine.check(entry.contract, path.join(tmp, rel), project)) {
       const key = keyOf(posix(path.relative(tmp, found.path)), found);
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
@@ -433,7 +433,7 @@ function judge(cwd, entries, written, base = () => null) {
         for (const target of unitsOf(entry.contract, entry.globs, cwd, rel)) {
           if (done.has(`${entry.name}\0${target}`)) continue;
           done.add(`${entry.name}\0${target}`);
-          const findings = entry.engine.check(entry.contract, target).filter((found) => written.has(found.path));
+          const findings = entry.engine.check(entry.contract, target, cwd).filter((found) => written.has(found.path));
           const commit = findings.length === 0 ? null : base();
           const counts = commit === null ? new Map() : baseFindings(entry, cwd, commit, posix(path.relative(cwd, target)), existingRoots(cwd, entries));
           for (const found of addedSince(findings, cwd, counts)) {

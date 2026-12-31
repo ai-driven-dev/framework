@@ -227,6 +227,27 @@ describe("validate-plan", () => {
       for (const name of ["phase-1.md", "phase-2.md"]) files[name] = files[name].replace("status: pending", "status: done");
       assert.deepEqual(run(files), OK);
     });
+    const started = (plan, first, second, ...trees) => {
+      const files = good(...trees);
+      const set = (name, status) => (files[name] = files[name].replace("status: pending", `status: ${status}`));
+      set("plan.md", plan);
+      set("phase-1.md", first);
+      set("phase-2.md", second);
+      return files;
+    };
+    for (const [plan, phase] of [["in-progress", "in-progress"], ["in-progress", "done"], ["blocked", "in-progress"], ["blocked", "done"]]) {
+      it(`accepts a module its ${phase} phase already removed, the plan ${plan}`, () => {
+        assert.deepEqual(run(started(plan, phase, "pending", tree(["└── ❌ gone/"]))), OK);
+      });
+    }
+    it("accepts a module one done phase changed and the next removed", () => {
+      assert.deepEqual(run(started("in-progress", "done", "done", tree(["└── ✏️ gone/"]), tree(["└── ❌ gone/"]))), OK);
+    });
+    it("refuses only the pending phase that changes a module a done phase removed", () => {
+      const r = run(started("in-progress", "done", "pending", tree(["└── ❌ gone/"]), tree(["└── ✏️ gone/"])));
+      refused(r, /phase-2\.md:\d+ PLAN-05 gone\/ is marked changed but does not exist/);
+      assert.doesNotMatch(r.out, /phase-1\.md/);
+    });
     it("accepts a new module that is absent", () => {
       assert.deepEqual(run(good(tree(["└── ✅ src/new/  x"]))), OK);
     });
