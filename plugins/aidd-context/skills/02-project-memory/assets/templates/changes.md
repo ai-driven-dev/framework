@@ -10,7 +10,8 @@
    + {{new_text}}
    ```
 
-4. Wire {{tool}}
+4. Describe `{{file_without_a_description}}`: {{description}}
+5. Wire {{tool}}
 
 Questions the code does not answer:
 
