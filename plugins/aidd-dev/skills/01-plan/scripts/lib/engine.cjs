@@ -7,7 +7,7 @@ const { readText, frontmatter, proseLines } = require("./markdown.cjs");
 const { ops, OPTIONS, readSchema, parseTemplate } = require("./ops.cjs");
 
 const EXIT = { OK: 0, FINDINGS: 1, USAGE: 2 };
-const TOP_KEYS = ["kind", "unit", "targets", "scope", "shell", "marker", "watch", "rules"];
+const TOP_KEYS = ["kind", "unit", "targets", "scope", "shell", "inherited", "marker", "watch", "rules"];
 const RULE_KEYS = ["op", "in", "notIn", "why", "fix"];
 const EXCERPT_LIMIT = 40;
 const GLOBSTAR = "**";
@@ -74,6 +74,7 @@ function loadContract(file) {
   if (contract.watch !== undefined && !(Array.isArray(contract.watch) && contract.watch.every((g) => typeof g === "string"))) fail("watch must be an array of glob strings");
   if (contract.scope !== undefined && !(Array.isArray(contract.scope) && contract.scope.every((g) => typeof g === "string" && g !== "" && !g.startsWith("/") && !/^[A-Za-z]:/u.test(g) && !g.includes("\\") && !g.split("/").includes("..")))) fail("scope must be an array of relative slash globs without ..");
   if (contract.shell !== undefined && typeof contract.shell !== "boolean") fail("shell must be true or false");
+  if (contract.inherited !== undefined && typeof contract.inherited !== "boolean") fail("inherited must be true or false");
   if (typeof contract.kind !== "string") fail("kind is required");
   if (!["folder", "file"].includes(contract.unit)) fail("unit must be folder or file");
   if (contract.unit === "folder" && !contract.marker) fail("marker is required when unit is folder");
@@ -154,8 +155,8 @@ function messageOf(id, rule, hit) {
   return rule.fix[hit.case];
 }
 
-/** Findings of every rule on one artifact (a folder or a file). A hit may name its own `file`, relative to the artifact's folder (a file's directory). */
-function check(contract, target) {
+/** Findings of every rule on one artifact (a folder or a file). A hit may name its own `file`, relative to the artifact's folder (a file's directory). `project` is the folder an artifact names its paths from. */
+function check(contract, target, project = process.cwd()) {
   const { root, files } = unitFiles(contract, target);
   const findings = [];
   const views = new Map();
@@ -165,7 +166,7 @@ function check(contract, target) {
       const text = readText(abs);
       const fm = frontmatter(text);
       const prose = proseLines(text).map((line, index) => (index < fm.span ? "" : line));
-      views.set(file, { file, abs, root, text, lines: text.split("\n"), prose, fm, files, view, contractDir: contract.dir, customDir: path.join(contract.dir, "custom") });
+      views.set(file, { file, abs, root, project, text, lines: text.split("\n"), prose, fm, files, view, contractDir: contract.dir, customDir: path.join(contract.dir, "custom") });
     }
     return views.get(file);
   };

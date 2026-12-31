@@ -1,5 +1,5 @@
 "use strict";
-// In phase order: the tree holds module folders only, each once; until the plan is implemented, one marked changed or removed exists on disk or was created earlier.
+// In phase order: the tree holds module folders only, each once; until its phase starts, one marked changed or removed exists on disk or was created earlier.
 const fs = require("node:fs");
 const path = require("node:path");
 const { phaseRows, section } = require("./plan-model.cjs");
@@ -10,14 +10,15 @@ const LINE = /^([\s│├└─|]*)(\S+(?: \S+)*)/u;
 
 module.exports = (ctx) => {
   const found = [];
-  const pending = ctx.fm.fields.status !== "implemented";
   let created = [];
   let deleted = [];
   const { listed } = phaseRows(ctx);
   for (let n = 1; n <= listed; n += 1) {
     const file = `phase-${n}.md`;
     if (!fs.existsSync(path.join(ctx.root, file))) continue;
-    const s = section(ctx.view(file), "Architecture projection");
+    const phase = ctx.view(file);
+    const pending = phase.fm.fields.status === "pending";
+    const s = section(phase, "Architecture projection");
     const block = (s?.body.join("\n").match(/```[^\n]*\n([\s\S]*?)```/u) ?? [, ""])[1];
     let folders = [];
     const seen = [];
@@ -38,7 +39,7 @@ module.exports = (ctx) => {
       folders = [...parents, { indent, name: name.replace(/\/$/u, "") }];
       if (seen.includes(rel)) found.push({ file, line: s.line, offending: rel, case: "duplicate", values: { path: rel } });
       seen.push(rel);
-      const present = (fs.existsSync(path.resolve(rel)) || created.includes(rel)) && !deleted.includes(rel);
+      const present = (fs.existsSync(path.join(ctx.project, rel)) || created.includes(rel)) && !deleted.includes(rel);
       if (pending && (mark === "✏" || mark === "❌") && !present) found.push({ file, line: s.line, offending: rel, case: "missing", values: { path: rel, action: mark === "✏" ? "changed" : "removed" } });
       if (mark === "✅") made.push(rel);
       if (mark === "❌") gone.push(rel);

@@ -1,33 +1,29 @@
 ---
 name: 08-debug
-description: Reproduce and fix a known bug, or find an unknown root cause by hypothesis validation. Use when the user wants to fix a bug, find why something breaks, or reopen a stuck investigation. Not for building a feature or reviewing a diff.
+description: Find why a bug happens by reproducing it and validating hypotheses down to a confirmed root cause, written as debug.md. Use when something breaks and the cause is unknown or contested. Not for fixing the bug, building a feature or reviewing a diff.
 argument-hint: bug | symptom
 ---
 
 # Skill: debug
 
-Diagnose and fix issues through structured hypothesis validation, root-cause analysis, and a test-driven fix.
+Diagnose a bug through structured hypothesis validation and stop at the confirmed cause: the fix belongs to the caller.
 
 ## Actions
 
 | #   | Action          | When to use                                                                   |
 | --- | --------------- | ----------------------------------------------------------------------------- |
-| 01  | [01-reproduce.md](actions/01-reproduce.md) | A known bug must be fixed end to end: reproduce, test-driven fix, branch, PR   |
-| 02  | [02-debug.md](actions/02-debug.md) | Root cause unknown: enumerate hypotheses, validate each, confirm the cause     |
-| 03  | [03-reflect-issue.md](actions/03-reflect-issue.md) | Stuck or prior fixes failed: reopen the search space, instrument logs first    |
+| 01  | [01-reproduce.md](actions/01-reproduce.md) | The symptom is not yet reproduced: capture its smallest trigger |
+| 02  | [02-debug.md](actions/02-debug.md) | Enumerate hypotheses, validate each, confirm the cause |
+| 03  | [03-reflect-issue.md](actions/03-reflect-issue.md) | Stuck: reopen the search space, instrument logs first |
+| 04  | [04-report.md](actions/04-report.md) | The cause is confirmed: write it as `debug.md` |
 
-Pick the one action matching the intent; never default to `01`. Triggers like "reproduce and fix" route to `01`, "why does this happen" to `02`, "I'm stuck" or "previous fixes didn't work" to `03`. Ask one question when the intent is ambiguous. Before running an action, read its file in `actions/`, not only the table or assets.
+Run `01` unless the trigger is known, then `02` (`03` when stuck), then `04`. Before running an action, read its file in `actions/`, not only the table or assets.
 
 ## Transversal rules
 
-- One action per run: follow only the matching action file.
-- Scope each fix to its bug: never bundle drive-by refactors.
-- Confirm the root cause before fixing; the diagnostic actions stop at a confirmed cause.
+- Leave no product code changed when you return: a diagnosis leaves the tree as it found it.
+- Confirm the root cause before reporting; never fix it.
 
 ## Assets
 
-- `assets/task-template.md`: the per-hypothesis tracking file the debug action fills.
-
-## References
-
-- `references/mermaid-conventions.md`: the project's Mermaid conventions for the action-path flowchart.
+- `assets/debug-template.md`: the report `04` fills.

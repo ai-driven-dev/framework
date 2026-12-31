@@ -1,61 +1,66 @@
 ---
 name: 01-sdlc
-description: Orchestrates a request from framing to a draft pull request, autonomous or supervised, isolating implementation, independent review, and final outcome challenge. Use when the user wants to deliver a change end to end. Not for one step.
-argument-hint: request | interactive request
+description: Delivers a feature end to end into a draft pull request; for a bug or a small, clear change use its own flow.
+argument-hint: "[--auto] request | ticket"
 ---
 
-# Skill: sdlc
+# Deliver a request end to end
 
-## Behavior
-
-Decide the mode as `mode.md` says, then read only it and the current zone's reference. Verify that every named provider is installed before calling it. A zone that cannot proceed stops the run and says what it would take to resume.
-
-Delegate to the agent each zone names, by its role, so every run delegates the same way; without it, give the same brief to the host's default subagent. Parallelize independent work when it is faster. Repeat the responsible zone when delegated work returns an actionable gap.
+Before any other step, start the run with `scripts/flow-state.cjs <task-folder> start` from this skill's own folder, not the project's, then follow what it prints: the task folder is the request's own, reused or created under `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, and `--auto` is added only when the request carries it.
 
 ```mermaid
----
-title: SDLC orchestration
----
 flowchart TD
-  subgraph FrameStage["01 Frame"]
-    direction TB
-    Request["$request"]
-    Frame["01 Frame<br/>interactive: pause on the contract"]
+  entry(["Request"])
+  frame["read actions/01-frame.md"]
+  plan["read actions/02-plan.md"]
+  deliver["read actions/03-deliver.md"]
+  assert["read actions/04-assert.md"]
+  review["read actions/05-review.md"]
+  publish["read actions/06-publish.md"]
+  done(["Draft pull request"])
+  stopped(["Run stopped"])
+  entry --> frame
+  frame -->|ready| plan
+  frame -->|stopped| stopped
+  plan -->|planned| deliver
+  plan -->|stopped| stopped
+  deliver -->|delivered| assert
+  deliver -->|stopped| stopped
+  assert -->|cleared| review
+  assert -->|findings| deliver
+  assert -->|repeated| review
+  assert -->|stopped| stopped
+  review -->|cleared| publish
+  review -->|findings| deliver
+  review -->|repeated| publish
+  review -->|stopped| stopped
+  publish -->|opened| done
+  publish -->|hook| deliver
+  publish -->|stopped| stopped
+  subgraph frame-stage ["Frame"]
+    frame
+    plan
   end
-
-  subgraph DeliverStage["02 Deliver"]
-    direction TB
-    Deliver["02 Deliver<br/>interactive: pause on the plan"]
+  subgraph deliver-stage ["Deliver"]
+    deliver
   end
-
-  subgraph CheckStage["03 Check"]
-    direction TB
-    Check["03 Check<br/>interactive: pause on the outcome"]
-    PullRequest["$pull_request"]
+  subgraph check-stage ["Check"]
+    assert
+    review
   end
-
-  Request --> Frame
-  Frame --> Deliver
-  Deliver --> Check
-  Check --> PullRequest
-
-  classDef artifact fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
-  classDef zone fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
-
-  class Request,PullRequest artifact
-  class Frame,Deliver,Check zone
+  subgraph publish-stage ["Publish"]
+    publish
+  end
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef phase fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class frame,plan,deliver,assert,review,publish phase
+  class done success
+  class stopped stop
 ```
 
 ## Transversal rules
 
-- Run every step through the skill or agent its zone names, whatever the change's size.
-- Commit only through `/aidd-vcs:01-commit`.
-
-## References
-
-| #   | Reference                               |
-| --- | --------------------------------------- |
-| —   | [Mode](references/mode.md)              |
-| 01  | [Frame](references/01-frame.md)         |
-| 02  | [Deliver](references/02-deliver.md)     |
-| 03  | [Check](references/03-check.md)         |
+- Withhold any effect no phase draws that reverting cannot undo, such as a merge, a force-push, a deletion, a new charge or the pick of a paid provider or plan, and say what was withheld.

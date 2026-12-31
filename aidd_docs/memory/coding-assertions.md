@@ -8,7 +8,7 @@ An agent runs the `Agent` rows before it calls work done; it reads `Hooks` and `
 
 | Command | When | Proves |
 | --- | --- | --- |
-| `pnpm test:changed` | after a task, before a PR | only the specs a change can break |
+| `pnpm test:changed` | after a task, before a PR | the tests closest to the change |
 | `node scripts/check-tests-leave-git-alone.js -- node --test 'scripts/__tests__/**/*.test.js'` | after a task, when `plugins/` or `scripts/` changed | the whole scripts suite, which a removed skill can leave red while every other gate passes |
 
 ### Hooks

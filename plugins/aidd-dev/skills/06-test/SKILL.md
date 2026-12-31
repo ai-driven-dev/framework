@@ -1,25 +1,30 @@
 ---
 name: 06-test
-description: Write and iterate developer-side tests until they pass, or validate a user journey end to end in the browser during implementation. Use when the user wants to add coverage, find what's untested, or walk a flow while building it. Do NOT use for independent acceptance QA or reviewer evidence, auditing test health, or debugging a failure.
-argument-hint: scope | journey
+description: Writes tests from the expected behavior, or pins the current one, when the user wants tests added or code characterized before a change.
+argument-hint: scope | characterize scope
 ---
 
-# Skill: test
+# Test
 
-Find untested behavior and iterate tests until they pass, or drive a full user journey through the browser and check each step.
-
-## Actions
-
-| #   | Action         | When to use                                                     |
-| --- | -------------- | -------------------------------------------------------------- |
-| 01  | [01-test.md](actions/01-test.md) | Find untested behaviors and write or iterate tests until they pass |
-| 02  | [02-test-journey.md](actions/02-test-journey.md) | Validate a full user journey end-to-end in the browser         |
-
-Pick the one action matching the intent; never default to `01`. Triggers like "write tests" or "what's untested" route to `01`, "test the user journey" or "end-to-end" to `02`. Ask one question when the intent is ambiguous.
-Before running an action, read its file in `actions/`, not only the table or assets.
+```mermaid
+flowchart LR
+  entry([scope]) -->|"tests to add"| list["read actions/01-list.md"]
+  entry -->|"characterize"| characterize["read actions/03-characterize.md"]
+  list <-->|"list to approve"| user((user answers))
+  list -->|"nothing left to test"| covered((nothing to add))
+  list --> specify["read actions/02-specify.md"]
+  list -->|"no expectation has a source"| characterize
+  specify -->|"an approved behavior has no source"| characterize
+  specify --> prove["read actions/04-prove.md"]
+  characterize --> prove
+  prove -->|"test survives the break"| prove
+  prove --> report((report))
+```
 
 ## Transversal rules
 
-- One action per run: follow only the matching action file.
-- Functional behavior only: never couple a test to implementation details.
-- Never compromise quality for speed.
+- Read an action's file before doing any of its work, however simple the request looks.
+- Speak only to ask or to report, with the action's template when it has one, from its first line to its last and nothing around it.
+- Write tests only: leave every production file as it was found.
+- Follow the project's test conventions, read in its docs, its test configuration and its existing tests, before any default of this skill.
+- Ask before adding a dependency, a test framework or a kind of test the project does not have.

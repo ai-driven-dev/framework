@@ -193,6 +193,7 @@ function lines(stdout) {
   assert.equal(text.split("\n").length, 1, "one answer per turn");
   const [hint, ...found] = (answer.reason ?? answer.followup_message).split("\n");
   assert.match(hint, /^These files break their AIDD contract\. /u, "the answer opens with the fix hint");
+  assert.match(hint, /repeat\w* .*question/u, "a question asked before the fix stays the turn's last message");
   return found.filter((line) => !TEMPLATE_LINE.test(line));
 }
 
@@ -816,6 +817,33 @@ test.describe("where the project is", () => {
 
     for (const rel of [REVIEW, OTHER_REVIEW]) assert.ok(judged(found, rel), `${rel} in ${found}`);
   });
+
+  test("a plan checked from inside its task folder finds its modules in the project", () => {
+    const phase = GOOD_PHASE.replace("src/ ✅", "src/ ✏️");
+    const s = session("aidd-dev", "claude", { "src/a.js": "", [PLAN]: GOOD_PLAN, [PHASE]: phase });
+    const cwd = path.join(s.root, path.dirname(PHASE));
+    s.start();
+    s.wrote(PHASE);
+    const known = run("aidd-dev", "claude", "check", stopPayload("claude", cwd), { tmp: s.tmp, cwd });
+    s.put(PHASE, phase.replace("src/ ✏️", "ghost/ ✏️"));
+    s.wrote(PHASE);
+    const unknown = run("aidd-dev", "claude", "check", stopPayload("claude", cwd), { tmp: s.tmp, cwd });
+
+    assert.equal(lines(known.stdout), null);
+    assert.ok(judgedAlone(lines(unknown.stdout), PHASE), unknown.stdout);
+  });
+
+  test("a missing module the committed plan already named stays unanswered from a folder holding one of its name", () => {
+    const phase = GOOD_PHASE.replace("src/ ✅", "ghost/ ✏️");
+    const s = committedSession("aidd-dev", { files: { [PLAN]: GOOD_PLAN, [PHASE]: phase, [`${path.posix.dirname(PHASE)}/ghost/a.md`]: "" } });
+    const cwd = path.join(s.root, path.dirname(PHASE));
+    s.put(PHASE, `${phase}\n`);
+    s.wrote(PHASE);
+
+    const { stdout } = run("aidd-dev", "claude", "check", stopPayload("claude", cwd), { tmp: s.tmp, cwd });
+
+    assert.equal(lines(stdout), null);
+  });
 });
 
 /**
@@ -1140,5 +1168,73 @@ test.describe("a contract that cannot judge", () => {
 
     assert.equal(found?.length, 1, String(found));
     assert.match(found[0], /^02-user-stories: .*unit must be folder or file/u);
+  });
+});
+
+const RUN = "aidd_docs/tasks/2026_12/2026_12_01_x/flow.json";
+const FLOW_SCRIPT = path.join(REPO, "plugins/aidd-orchestrator/skills/01-sdlc/scripts/flow-state.cjs");
+const runRecord = (extra) => `${JSON.stringify({ flow: "01-sdlc", mode: "auto", at: "deliver", route: [{ phase: "frame", outcome: "ready" }], ...extra }, null, 2)}\n`;
+
+/** A session whose turn wrote `record` as the run of its task folder, through a shell command, as the runtime does. */
+function runSession(record, rel = RUN) {
+  const s = session("aidd-orchestrator", "claude", { [rel]: record });
+  s.start();
+  past(path.join(s.root, rel), -60);
+  s.shell(`node "${FLOW_SCRIPT}" "${path.dirname(path.join(s.root, rel))}" route ready`);
+  return s;
+}
+
+test.describe("a flow's run open when the turn ends", () => {
+  test("a turn that ends with its run between two phases is answered with the phase it holds", () => {
+    const found = lines(runSession(runRecord()).stop());
+    assert.equal(found.length, 1);
+    assert.match(found[0], new RegExp(`^${RUN}:\\d+ RUN-01 .*deliver`, "u"));
+    assert.doesNotMatch(found[0], /\bstop\b|\bwait\b/u, "an open run is sent back to its phase, never offered a way out of it");
+  });
+
+  test("the run the runtime itself leaves after start and route is answered", () => {
+    const s = session("aidd-orchestrator", "claude");
+    const task = path.join(s.root, path.dirname(RUN));
+    fs.mkdirSync(task, { recursive: true });
+    s.start();
+    const flow = (...args) => assert.equal(spawnSync(process.execPath, [FLOW_SCRIPT, task, ...args], { encoding: "utf8", env: ENV }).status, 0);
+    flow("start", "--auto");
+    past(path.join(task, "flow.json"), -60);
+    s.shell(`node "${FLOW_SCRIPT}" "${task}" start --auto`);
+    assert.match(lines(s.stop()).join("\n"), /RUN-01 .*frame/u);
+  });
+
+  for (const [name, extra] of [["done", { at: "done", ended: true }], ["a stop end", { at: "stopped", ended: true }], ["a held wait", { waiting: "Approve the plan" }]]) {
+    test(`a run at ${name} ends the turn silently`, () => {
+      assert.equal(runSession(runRecord(extra)).stop(), "");
+    });
+  }
+
+  test("a run the turn did not touch never answers, however open", () => {
+    const s = session("aidd-orchestrator", "claude", { [RUN]: runRecord(), "aidd_docs/backlog/other.md": "x\n" });
+    past(path.join(s.root, RUN), 3600);
+    s.start();
+    past(path.join(s.root, "aidd_docs/backlog/other.md"), -60);
+    s.shell("node other.cjs");
+    assert.equal(s.stop(), "");
+  });
+
+  test("a run already open at the same phase when the session started is still answered once the turn routes it", () => {
+    const s = session("aidd-orchestrator", "claude", { [RUN]: runRecord({ at: "publish" }) });
+    fixtureGit(s.root, "add", "-A");
+    fixtureGit(s.root, "commit", "--quiet", "-m", "base");
+    s.start();
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    s.put(RUN, runRecord({ at: "publish", route: [{ phase: "frame", outcome: "ready" }, { phase: "review", outcome: "cleared" }] }));
+    s.shell("node flow-state.cjs . route cleared");
+    assert.match(lines(s.stop())?.join("\n") ?? "", /RUN-01 .*publish/u);
+  });
+
+  test("several flows' runs open in one turn are each answered, in one answer", () => {
+    const other = "aidd_docs/tasks/2026_12/2026_12_02_y/flow.json";
+    const s = runSession(runRecord());
+    s.put(other, runRecord({ at: "assert" }));
+    past(path.join(s.root, other), -60);
+    assert.equal(lines(s.stop()).length, 2);
   });
 });
