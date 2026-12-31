@@ -30,7 +30,7 @@ The first row that applies decides. Never ask about it or mention it; it need no
 | write and conclude, write the showcase | `node <engine> showcase --lang <code>` |
 | write, keep the chosen variant | `node <engine> keep <set> <variant>` |
 | write, extract the tokens of the code | `node <engine> extract` |
-| write, raise what a change reaches | `node <engine> bump --task <task folder> --change "<one line>" [--breaking] <agreed refs>` |
+| write, raise what a change reaches | `node <engine> bump --task <task folder> --change "<one line>" [--breaking] <token>…` |
 | write, generate the stylesheet | `node <engine> tokens`, until it exits 0 |
 | write, record the system created | `node <engine> bump --task <task folder> --created system` |
 | conclude, validate what this skill writes | `node <engine> validate --only system.md,tokens.json,tokens.css,tokens.resolver.json,themes,platforms,breakpoints,drafts` |

@@ -6,7 +6,7 @@ const { renderOf } = require("./renders.cjs");
 const { cited } = require("./graph.cjs");
 const { parseLink } = require("./code.cjs");
 const { text, UI_DIR } = require("./project.cjs");
-const { escaped, documentOf, inlined } = require("./html.cjs");
+const { escaped, documentOf, inlined, otherStates } = require("./html.cjs");
 const { catalog, citations, resolvedValues } = require("./tokens.cjs");
 const { charteOf } = require("./charte.cjs");
 const { charteSectionsOf, identitySectionsOf, columnsNamed, sectionsHtml, subNavigationOf, CHARTE_STYLE } = require("./charte-page.cjs");
@@ -1555,7 +1555,7 @@ const labelled = (doc, sketch) => (sketch ? doc.replace(/<[a-z][^<>]*? data-zone
 
 /** One state's document: tokens inline, others hidden; without `</head>` all states show. */
 function stateDocument(render, tokens, state, sketch) {
-  const other = `[data-state]:not([data-state=${JSON.stringify(state)}])`;
+  const other = otherStates(state);
   const hide = `<style>${other} { display: none !important; }:not([data-state]):not(:has([data-state])):has(+ ${other}) { display: none !important; }${sketch ? GREY_BOX : ""}</style>`;
   const doc = labelled(inlined(render, tokens), sketch);
   return doc.replace(/<\/head>/i, () => `${hide}</head>`);

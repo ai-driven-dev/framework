@@ -4,7 +4,7 @@ Write what the case needs, in this order.
 
 ## Input
 
-The case, the engine, the brand direction, the task folder and, for a change, its agreed impact.
+The case, the engine, the brand direction, the task folder and, for a change, what it reaches.
 
 ## Process
 
