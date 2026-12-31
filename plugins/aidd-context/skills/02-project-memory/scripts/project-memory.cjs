@@ -194,6 +194,7 @@ function written(finding, added) {
 
 /** Lints only the root lines written since the bank's last commit: the rest is the team's. */
 function check(root) {
+  if (!exists(path.join(root, MEMORY_DIR))) throw new UsageError(`no ${MEMORY_DIR}/ here; run it from the project root`);
   const base = git(root, ["log", "-1", "--format=%H", "--", MEMORY_DIR]) || null;
   const found = rootFiles(root).flatMap((file) => {
     const added = addedLines(root, base, file);
@@ -208,10 +209,12 @@ function detect(root) {
   return [JSON.stringify(hostsReport(root))];
 }
 
-/** An agent that moved to the skill to read it would get answers about the skill, and write there. */
-function refuseOwnFolder(root) {
-  const inside = path.relative(fs.realpathSync(path.join(__dirname, "..")), fs.realpathSync(root));
+/** An agent that moved to read the skill or write the bank would get answers about that folder, and write there. */
+function refuseWrongFolder(root) {
+  const real = fs.realpathSync(root);
+  const inside = path.relative(fs.realpathSync(path.join(__dirname, "..")), real);
   if (!path.isAbsolute(inside) && inside.split(path.sep)[0] !== "..") throw new UsageError("this is the skill's folder; run it from the project root");
+  if (real.split(path.sep).includes("aidd_docs")) throw new UsageError("this folder is inside aidd_docs/; run it from the project root");
 }
 
 const COMMANDS = { changes, detect, scaffold, wire, check };
@@ -223,7 +226,7 @@ function main(argv) {
     return 1;
   }
   try {
-    refuseOwnFolder(process.cwd());
+    refuseWrongFolder(process.cwd());
     const out = COMMANDS[command](process.cwd(), args);
     const { lines, status } = Array.isArray(out) ? { lines: out, status: 0 } : out;
     process.stdout.write(`${lines.join("\n")}\n`);

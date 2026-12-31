@@ -484,6 +484,26 @@ test("every command run from the skill's own folder is refused, and writes nothi
   });
 });
 
+test("every command run from inside aidd_docs/ is refused, so none answers for a bank it cannot see", () => {
+  within({ [`${MEMORY}/vcs.md`]: `# VCS\n\n${PLACEHOLDER}\n` }, (root) => {
+    for (const folder of ["aidd_docs", MEMORY]) {
+      for (const args of [["changes"], ["detect"], ["scaffold"], ["wire", "claude"], ["check"]]) {
+        const result = run(path.join(root, folder), ...args);
+        assert.equal(result.status, 1, `${folder} ${args[0]}`);
+        assert.equal(result.stderr, `project-memory.cjs ${args[0]}: this folder is inside aidd_docs/; run it from the project root\n`);
+      }
+    }
+  });
+});
+
+test("check is refused where there is no bank, never answered as clean", () => {
+  within({ "src/main.js": "" }, (root) => {
+    const result = run(path.join(root, "src"), "check");
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, `project-memory.cjs check: no ${MEMORY}/ here; run it from the project root\n`);
+  });
+});
+
 test("an unknown subcommand prints the usage and fails", () => {
   within({}, (root) => {
     const result = run(root, "nope");
