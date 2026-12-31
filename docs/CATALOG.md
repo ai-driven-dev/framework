@@ -61,7 +61,7 @@ Code transformation: plan, implement, assert, audit, review, test, refactor, deb
 | `03-assert`     | Assert the work against the project's coding assertions                   | `01-assert`                                                                      |
 | `04-audit`      | Read-only codebase audit across quality pillars                            | `01-code-quality`, `02-architecture`, `03-security`, `04-dependencies`, `05-performance`, `06-tests` |
 | `05-review`     | Read-only review of a diff - code quality and feature behavior             | `01-prepare`, `02-review`, `03-conclude`                                          |
-| `06-test`       | Write and iterate developer-side tests, validate journeys in the browser during implementation - not independent acceptance QA or reviewer evidence | `01-test`, `02-test-journey`, `03-characterize` |
+| `06-test`       | Write tests from the expected behavior, or pin the current one before a change | `01-list`, `02-specify`, `03-characterize`, `04-prove` |
 | `08-debug`      | Diagnose a bug down to its confirmed cause, written as `debug.md`          | `01-reproduce`, `02-debug`, `03-reflect-issue`, `04-report`                      |
 | `10-batch`       | Execute independent tasks in parallel and summarize each agent's status and result | `01-batch`                                                            |
 
