@@ -19,8 +19,4 @@ flowchart LR
 ## Transversal rules
 
 - Ask everything in one message, then wait.
-- Run the skill's script, `scripts/project-memory.cjs`, with node from the project root.
 - Fix a call the script rejects from what it prints, never by doing its work by hand.
-- Edit no memory file outside write.
-- Fix each error the script's check gives on a line you wrote.
-- Keep a warned line the code confirms.
