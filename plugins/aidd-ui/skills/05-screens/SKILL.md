@@ -1,6 +1,6 @@
 ---
 name: 05-screens
-description: Writes a project's screens, one per wireframe, by comparing variants when the user wants to dress a wireframe, not brand, components or journeys.
+description: Writes a project's screens, or carries a change, when the user wants to dress a wireframe, change or drop a screen, not brand, components or journeys.
 argument-hint: request
 ---
 # Screens
@@ -40,7 +40,7 @@ flowchart LR
 - Say once per conversation: double-click `index.html` in `aidd_docs/ui/showcase/`.
 - On a web project, show a width by pointing to the Ordinateur or Téléphone switch.
 - Never hand over a capture or a temp file, and leave no temp file in the project.
-- End with one next step or question, never on an offer or a yes/no: name the next step, never start it.
+- End on what was done, or on the one decision the person has to take, never on an offer nor on what to do next.
 - Save by writing the design files, and never use git unless asked.
 - Write only `screens/` and `drafts/` under `aidd_docs/ui/`.
 - Never write in the code, nor by hand what the engine writes.

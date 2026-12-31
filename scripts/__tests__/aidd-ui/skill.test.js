@@ -7,10 +7,10 @@ const { UI, makeTmp, removeTmp, engine, validate, writeProject, edit, editTokens
 // A placeholder the table does not know fails: a template cannot grow a slot nothing fills.
 const PLUGIN = path.resolve(__dirname, "../../../plugins/aidd-ui");
 const SKILLS = path.join(PLUGIN, "skills");
-const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review", "07-handoff", "08-audit"];
+const FOLDERS = ["01-brand", "02-foundations", "03-components", "04-journeys", "05-screens", "06-review", "07-handoff", "08-audit"];
 const SKILL = (name) => path.join(SKILLS, name);
-const JOURNEYS = SKILL("01-journeys");
-const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens" };
+const JOURNEYS = SKILL("04-journeys");
+const OWNER = { system: "02-foundations", brand: "01-brand", component: "03-components", asset: "03-components", render: "03-components", screen: "05-screens", "screen-render": "05-screens" };
 
 const PLACEHOLDER = /\{\{([^}]+)\}\}/g;
 const COMMENT = /<!--[\s\S]*?-->\n?/g;
@@ -41,7 +41,7 @@ const FILLS = {
     "Component name": "Badge",
     "atom, molecule or organism": "atom",
     "ids it uses": "",
-    "semantic tokens": "space.md, color.text.default",
+    "semantic tokens": "space.md, color.text.default, font.body, text.size, text.leading",
     "variants": "default",
     "states": "default, focus",
     "accessible role": "status",
@@ -59,6 +59,9 @@ const FILLS = {
     "BCP 47 language": "en",
     "ltr or rtl": "ltr",
     "component id": "badge",
+    "font family token CSS name": "font-body",
+    "text size token CSS name": "text-size",
+    "line height token CSS name": "text-leading",
     "spacing token CSS name": "space-md",
     "text token CSS name": "color-text-default",
     variant: "default",
@@ -69,7 +72,7 @@ const FILLS = {
     "screen id": "search",
     "wireframe id": "search-flow",
     "components it shows": "search-field",
-    "semantic tokens": "space.md, color.text.default, color.surface.default, color.action.default, size.control",
+    "semantic tokens": "space.md, color.text.default, color.surface.default, color.action.default, size.control, font.body, text.size, text.leading",
     states: "default, empty",
     breakpoints: "mobile",
     route: "/search",
@@ -85,6 +88,9 @@ const FILLS = {
     "ltr or rtl": "ltr",
     "screen id": "search",
     "surface token CSS name": "color-surface-default",
+    "font family token CSS name": "font-body",
+    "text size token CSS name": "text-size",
+    "line height token CSS name": "text-leading",
     "spacing token CSS name": "space-md",
     "text token CSS name": "color-text-default",
     "control size token CSS name": "size-control",
@@ -121,9 +127,18 @@ function filled(name) {
 
 let tmp;
 
+// The render templates set their text from tokens a project holds.
+const withText = () => {
+  editTokens(tmp, (tree) => {
+    tree.text = { size: { $type: "dimension", $value: { value: 1, unit: "rem" } }, leading: { $type: "number", $value: 1.5 } };
+  });
+  assert.equal(engine("tokens", tmp).status, 0);
+};
+
 beforeEach(() => {
   tmp = makeTmp("aidd-ui-skill-");
   writeProject(tmp);
+  withText();
 });
 
 afterEach(() => removeTmp(tmp));
@@ -146,6 +161,13 @@ describe("aidd-ui design system templates", () => {
     put(tmp, `${UI}/assets/logo.svg`, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/></svg>\n');
     assert.equal(engine("bump", "--task", TASK, "--created", "badge", "logo", "--root", tmp).status, 0);
     assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
+  });
+
+  it("set a render's text on its body, from tokens", () => {
+    for (const name of ["render", "screen-render"]) {
+      const [, body] = filled(name).match(/^body \{([^}]*)\}/mu) ?? [];
+      for (const declaration of ["font-family: var(--font-body);", "font-size: var(--text-size);", "line-height: var(--text-leading);"]) assert.ok(body?.includes(declaration), `${name}: ${declaration}`);
+    }
   });
 
   it("hold no history section: history.md is the engine's", () => {

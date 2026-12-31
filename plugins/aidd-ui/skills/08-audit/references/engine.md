@@ -5,11 +5,12 @@
 ## Run
 
 - Run the engine from the project root, and never read its source.
-- Run no engine command but `validate`: the others write.
+- Run no engine command but `validate` and `compare`: the others write.
 
 ## Steps
 
 | Step | Command |
 | --- | --- |
-| scan 3, find the gaps | `node <engine> validate` |
-| report 3, check the report | `node scripts/validate-ui-audit.cjs <report>` in this skill's folder |
+| scan, find the gaps | `node <engine> validate` |
+| scan, draw each capture's design | `node <engine> compare` |
+| report, check the report | `node scripts/validate-ui-audit.cjs <report>` in this skill's folder |

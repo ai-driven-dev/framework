@@ -18,7 +18,7 @@ function fakeBrowser(name, slow = false) {
   const file = path.join(bin, name);
   const body = slow
     ? "setTimeout(() => {}, 60000);"
-    : 'const shot = process.argv.find((arg) => arg.startsWith("--screenshot=")).slice(13); fs.appendFileSync(path.join(__dirname, "calls.log"), JSON.stringify(process.argv.slice(2)) + "\\n"); const profile = process.argv.find((arg) => arg.startsWith("--user-data-dir=")).slice(16); fs.mkdirSync(profile, { recursive: true }); fs.writeFileSync(path.join(profile, "leftover"), "x"); fs.writeFileSync(shot, "png");';
+    : 'const shot = process.argv.find((arg) => arg.startsWith("--screenshot=")).slice(13); const args = process.argv.slice(2); const shown = fs.readFileSync(require("node:url").fileURLToPath(args.at(-1)), "utf8"); fs.appendFileSync(path.join(__dirname, "calls.log"), JSON.stringify([...args.slice(0, -1), ...shown.match(/ src="([^"]+)" width="\\d+" height="\\d+"/).slice(1), shown.match(/ width="(\\d+)"/)[1]]) + "\\n"); const profile = process.argv.find((arg) => arg.startsWith("--user-data-dir=")).slice(16); fs.mkdirSync(profile, { recursive: true }); fs.writeFileSync(path.join(profile, "leftover"), "x"); fs.writeFileSync(shot, "png");';
   fs.writeFileSync(file, `#!/usr/bin/env node\nconst fs = require("node:fs");\nconst path = require("node:path");\n${body}\n`, { mode: 0o755 });
   return file;
 }
@@ -58,7 +58,7 @@ describe("look", () => {
       assert.ok(file.startsWith(fs.realpathSync(scratch)) && !file.startsWith(fs.realpathSync(tmp)), file);
     }
     assert.deepEqual(snapshot(), before);
-    assert.deepEqual(calls().map((args) => args.filter((arg) => !arg.startsWith("--screenshot=") && !arg.startsWith("--user-data-dir="))), [390, 1280, 390, 1280].map((width, at) => ["--headless=new", "--hide-scrollbars", `--window-size=${width},1600`, `file://${path.join(fs.realpathSync(tmp), at < 2 ? HOME : BUTTON)}`]));
+    assert.deepEqual(calls().map((args) => args.filter((arg) => !arg.startsWith("--screenshot=") && !arg.startsWith("--user-data-dir="))), [390, 1280, 390, 1280].map((width, at) => ["--headless=new", "--hide-scrollbars", `--window-size=${width},1600`, `file://${path.join(fs.realpathSync(tmp), at < 2 ? HOME : BUTTON)}`, String(width)]));
   });
 
   it("names a capture the browser did not give in time as failed, and goes on", posixOnly, () => {
@@ -84,7 +84,7 @@ describe("look", () => {
     const { code, out, err } = look(fakeBrowser("chrome"), page);
     assert.equal(code, 0, err);
     assert.equal(out.captures.length, 2);
-    assert.ok(calls().every((args) => args.at(-1) === pathToFileURL(path.join(fs.realpathSync(tmp), page)).href), calls()[0].at(-1));
+    assert.ok(calls().every((args) => args.at(-2) === pathToFileURL(path.join(fs.realpathSync(tmp), page)).href), calls()[0].at(-2));
   });
 
   it("accepts an absolute path through a symlinked root", posixOnly, () => {

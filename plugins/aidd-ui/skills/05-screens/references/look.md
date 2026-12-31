@@ -4,10 +4,9 @@ Look at each render before the person sees it.
 
 ## Capture
 
-Run `node <engine> look <render.html>…`, per [engine](engine.md).
+Capture per `engine.md`.
 
 - It gives one PNG per render and width, outside the project.
-- Capture only the screens this change reached, not every page.
 - Pages must be under `aidd_docs/ui/`.
 - A capture shows the top 1600 px: a state below it is not missing.
 - A capture wider than asked is no defect. Say nothing.
@@ -33,8 +32,4 @@ Open each screenshot. Fix what reads badly, then capture again.
 
 ## Failed capture, no browser
 
-Say so once, in plain words.
-
-- Say you could not look at the page yourself.
-- Ask the person to open the page and say what looks wrong.
-- Fix what they name, then go on.
+Say once, in plain words, that you could not look at the page yourself. Ask the person to open it and say what looks wrong, fix what they name, then go on.

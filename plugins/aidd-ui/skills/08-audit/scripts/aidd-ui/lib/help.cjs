@@ -1,5 +1,5 @@
 // What `aidd-ui.cjs help <command>` prints: usage, effects, output and exit codes.
-const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
+const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, COMPARE_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
 
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
 const ERROR_LINE = '<file>[:<line>] <rule> ["<excerpt>"] => <fix>';
@@ -19,13 +19,16 @@ const HELP = {
       COUNT_LINE,
       "Then one line per error:",
       ERROR_LINE,
-      "Then one line per warning:",
+      "Then one line per rule and folder of warnings, its first one:",
       WARNING_LINE,
+      "Its message then counts the others: `, and <n> more in <folder>`.",
       "The fix names the engine command when the engine owns the write.",
-      "It prints every problem, ungrouped.",
-      "C4, C6 and C10 are about the code, not the design system.",
+      "It prints every error, ungrouped.",
+      "`--only` takes folders of `aidd_docs/ui/`, comma-separated, `.` for all.",
+      "With it, it prints only their problems, then counts the rest:",
+      "aidd-ui: <n> problem(s) outside <folders>, left to others",
     ],
-    exits: ["0 no error, a warning allowed.", "1 at least one error.", REFUSED],
+    exits: ["0 no error in the folders checked, a warning allowed.", "1 at least one error there.", REFUSED],
   },
   tokens: {
     summary: "Write the stylesheet from the tokens.",
@@ -85,8 +88,6 @@ const HELP = {
       "A journey needs no verdict, as the person agrees in conversation.",
       "Any other needs an `ok` verdict for each current state.",
       "A `revise` or `pending` verdict does not count.",
-      "A screen whose `code` link is at its version also needs captures.",
-      "A capture is `screens/<id>.<state>@<version>.png`, beside the record.",
       "It writes its fingerprint in its version's `history.md` row.",
       "It refuses a deprecated id, or one that is no record.",
       "`brand` and `system` count as elements here.",
@@ -145,6 +146,20 @@ const HELP = {
     ],
     output: ["Prints JSON `captures` and `failed`: page, width, file."],
     exits: ["0 the captures are taken, or named failed.", REFUSED],
+  },
+  compare: {
+    summary: "Draw the design of each captured state, to compare with the app.",
+    usage: [COMPARE_USAGE],
+    effects: [
+      "Takes each screen whose `code` link is at its version.",
+      "A capture is `screens/<id>.<state>@<version>.png`, beside the record.",
+      "Draws the design of each captured state at its capture's size.",
+      "Uses the browser `look` uses, needed only when a capture exists.",
+      "Writes each PNG in a folder under the system's temp folder.",
+      "Starts no server, and writes nothing in the project.",
+    ],
+    output: ["Prints JSON `pairs`: screen, state, capture, code, design.", "Then `missing` and `failed`: screen, state, capture."],
+    exits: ["0 the designs are drawn, or named missing or failed.", REFUSED],
   },
   handoff: {
     summary: "Write a task's ui.md from its validated screens.",

@@ -16,10 +16,11 @@ const drafts = require("./lib/drafts.cjs");
 const { showcaseOf, languageOf } = require("./lib/showcase.cjs");
 const { bump, publish, validate: validateElements } = require("./lib/bump.cjs");
 const { HELP, commandList, helpText } = require("./lib/help.cjs");
-const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, TIMEOUT_FLAG, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
+const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, TIMEOUT_FLAG, ONLY_FLAG, VALIDATE_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, COMPARE_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
 const { handoff } = require("./lib/handoff.cjs");
 const { review } = require("./lib/review.cjs");
 const { look } = require("./lib/look.cjs");
+const { compare } = require("./lib/compare.cjs");
 
 const CHECKS = { records, history, tokens, renders, code, extraction };
 const VERDICT_VALID = "VALID";
@@ -65,10 +66,22 @@ function findingsOf(problems) {
 /** Every problem through the shared formatter, the file relative to the project root. */
 const formatAll = (problems) => formatFindings(PLUGIN, findingsOf(problems));
 
-function validate([root = process.cwd()]) {
+/** Whether a file sits in one of the folders of `aidd_docs/ui/` a run writes, `.` for all of it. */
+const inScope = (scope, file) => scope.map((folder) => path.posix.join(UI_DIR, folder)).some((base) => file === base || file.startsWith(`${base}/`));
+
+function validate(args) {
+  const { values, rest, error } = parse(args, { options: [ONLY_FLAG] });
+  if (error || rest.length > 1) {
+    console.error(`usage: ${VALIDATE_USAGE}`);
+    return EXIT_USAGE;
+  }
   return refusing(() => {
-    const problems = problemsOf(required(root));
+    const all = problemsOf(required(rest[0] ?? process.cwd()));
+    const scope = values[ONLY_FLAG]?.split(",").filter(Boolean);
+    const problems = scope ? all.filter((problem) => inScope(scope, problem.file)) : all;
     console.log(problems.length ? formatAll(problems) : VERDICT_VALID);
+    const left = all.length - problems.length;
+    if (scope && left) console.log(`${PLUGIN}: ${left} problem${left === 1 ? "" : "s"} outside ${scope.join(", ")}, left to others`);
     return problems.some(isError) ? EXIT_INVALID : EXIT_VALID;
   });
 }
@@ -206,19 +219,25 @@ function writeReview(args) {
   });
 }
 
-/** Captures the pages named at each width, for the assistant to look at. */
-function lookAt(args) {
+/** Runs a command that drives the browser: `takes` says whether its arguments fit, `run` gives what it prints. */
+function drawing(args, usage, takes, run) {
   const { values, rest, error } = parse(args, { options: [ROOT_FLAG, TIMEOUT_FLAG] });
   const timeout = values?.[TIMEOUT_FLAG] === undefined ? undefined : Number(values[TIMEOUT_FLAG]);
-  if (error || !rest.length || (timeout !== undefined && !(timeout > 0))) {
-    console.error(`usage: ${LOOK_USAGE}`);
+  if (error || !takes(rest) || (timeout !== undefined && !(timeout > 0))) {
+    console.error(`usage: ${usage}`);
     return EXIT_USAGE;
   }
   return refusing(() => {
-    console.log(JSON.stringify(look(values[ROOT_FLAG] ?? process.cwd(), rest, timeout === undefined ? {} : { timeout }), null, 2));
+    console.log(JSON.stringify(run(values[ROOT_FLAG] ?? process.cwd(), rest, timeout === undefined ? {} : { timeout }), null, 2));
     return EXIT_VALID;
   });
 }
+
+/** Captures the pages named at each width, for the assistant to look at. */
+const lookAt = (args) => drawing(args, LOOK_USAGE, (pages) => pages.length > 0, look);
+
+/** Draws the design of each captured state, for the assistant to compare. */
+const compareStates = (args) => drawing(args, COMPARE_USAGE, (rest) => rest.length === 0, (root, _, options) => compare(root, options));
 
 /** Writes a task's ui.md from the validated screens named. */
 function handoffScreens(args) {
@@ -289,7 +308,7 @@ function help([name]) {
   return EXIT_VALID;
 }
 
-const COMMANDS = { validate, tokens: generateTokens, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, review: writeReview, look: lookAt, handoff: handoffScreens, showcase: writeShowcase, help };
+const COMMANDS = { validate, tokens: generateTokens, impact, extract: extractTokens, bump: bumpVersions, publish: publishSystem, keep: keepVariant, review: writeReview, look: lookAt, compare: compareStates, handoff: handoffScreens, showcase: writeShowcase, help };
 
 function main([command, ...args]) {
   return Object.hasOwn(COMMANDS, command) ? COMMANDS[command](args) : unknownCommand();

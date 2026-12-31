@@ -301,11 +301,22 @@ test("formatFindings: an excerpt stays on one line, its backslashes then its quo
   assert.equal(line('C:\\x "y"'), 'a.md R "C:\\\\x \\"y\\"" => f');
 });
 
-test("formatFindings: neither errors nor warnings are capped", () => {
+test("formatFindings: errors are neither capped nor grouped", () => {
   const errors = Array.from({ length: 25 }, (_, index) => ({ file: "a.md", line: index + 1, rule: "E", fix: "f" }));
   assert.equal(formatFindings("p", { errors }).split("\n").length, 26);
-  const warnings = errors.map((error) => ({ ...error, message: "m" }));
-  assert.equal(formatFindings("p", { warnings }).split("\n").length, 26);
+});
+
+test("formatFindings: warnings of one rule, folder and fix share a line that shows the first and counts the rest", () => {
+  const warning = (file, rule, fix, line) => ({ file, line, rule, message: `m${line}`, fix });
+  const warnings = [warning("a/x.css", "W", "f", 1), warning("a/x.css", "W", "f", 2), warning("a/b/x.css", "W", "f", 3), warning("a/y.css", "W", "f", 4), warning("a/y.css", "V", "f", 5), warning("a/y.css", "W", "g", 6), warning("x.css", "W", "f", 7), warning("y.css", "W", "f", 8)];
+  assert.deepEqual(formatFindings("p", { warnings }).split("\n"), [
+    "p: 0 errors, 8 warnings",
+    "a/x.css:1 W warning m1, and 2 more in a => f",
+    "a/b/x.css:3 W warning m3 => f",
+    "a/y.css:5 V warning m5 => f",
+    "a/y.css:6 W warning m6 => g",
+    "x.css:7 W warning m7, and 1 more in . => f",
+  ]);
 });
 
 test("formatFindings: one error and one warning are singular, any other count plural", () => {

@@ -29,4 +29,4 @@ The set, in the showcase.
 
 ## Output
 
-The screen kept, and the set gone.
+The screen kept.

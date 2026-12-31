@@ -64,6 +64,7 @@ describe("aidd-ui engine help", () => {
       review: { 0: () => (edit(tmp, PATHS.REVIEW, "| revise | spinner too small |", "| ok | |"), Object.assign(["review", "--task", TASK, "home-review", "--root", tmp], { input: JSON.stringify([{ record: "home", version: 1, verdicts: ["default", "empty", "loading", "error"].map((state) => ({ state, verdict: "ok", comment: "" })) }]) })), 2: ["review", "--root", tmp] },
       // any program that exists stands for the browser: a capture it does not give is named failed, exit 0
       look: { 0: () => ((process.env.CHROME_PATH = process.execPath), ["look", `${UI}/screens/home.html`, "--timeout", "1", "--root", tmp]), 2: ["look", "--root", tmp] },
+      compare: { 0: ["compare", "--root", tmp], 2: ["compare", "extra", "--root", tmp] },
       handoff: { 0: ["handoff", "aidd_docs/tasks/t", "home", "--root", tmp], 2: ["handoff", "aidd_docs/tasks/t", "button", "--root", tmp] },
       showcase: { 0: () => (fs.rmSync(path.join(tmp, UI, "drafts"), { recursive: true, force: true }), ["showcase", "--root", tmp]), 1: () => (draft(tmp, "one", PAIR.slice(0, 1)), ["showcase", "--root", tmp]), 2: ["showcase", "extra", "--root", tmp] },
       help: { 0: ["help", "validate"], 2: ["help", "nothing"] },
@@ -98,10 +99,8 @@ describe("aidd-ui engine help", () => {
     for (const shape of [COUNT_LINE, ERROR_LINE, WARNING_LINE]) assert.ok(text.includes(shape), shape);
   });
 
-  it("names, as about the code, the errors validate reports on a file outside the design system", () => {
+  it("reports a code error on its file outside the design system, which --only leaves to others", () => {
     put(tmp, "src/ui/x.css", ".a { margin-left: 4px; color: #ff0000; }\n");
-    const named = engine("help", "validate").stdout.match(/((?:C\d+(?:, | and )?)+) are about the code/)[1].match(/C\d+/g);
-    assert.deepEqual(named, ["C4", "C6", "C10"]);
     const outside = validate(tmp).out.filter((line) => !line.startsWith(UI) && !line.includes(" warning ") && / C\d+ /.test(line)).map((line) => line.match(/ (C\d+) /)[1]);
     // C10 is pinned on a drifting token file in extract.test.js.
     assert.deepEqual(outside, ["C4", "C6"]);

@@ -4,7 +4,7 @@ See a page the way the person will, before you give it.
 
 | Topic | Rule |
 | --- | --- |
-| capture | `node <engine> look <page.html>…`, per [engine](engine.md): one PNG per page and width, outside the project |
+| capture | per `engine.md`: one PNG per page and width, outside the project |
 | scope | Only the pages under review now, or changed since the last round. Never all of them |
 | pages | Only under `aidd_docs/ui/`. A capture shows the top 1600 px: a state below it is not missing |
 | blank or unstyled page | Report it. Do not give the page |
