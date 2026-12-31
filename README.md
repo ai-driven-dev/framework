@@ -77,31 +77,33 @@ For a native plugin install, [choose your tool](docs/INSTALL.md#marketplace). Th
 
 ## Quick start
 
-One command to remember. It reads your project, skips what is done and shows the next step:
-
-```text
-/aidd-context:00-onboard
-```
+Set up your project once, then pick a flow for each need:
 
 ```mermaid
 flowchart LR
-  onboard(["<b>onboard</b>"]) --> memory["<b>1. Memory</b><br/>the AI learns<br/>your project"] --> harness["<b>2. Harness</b><br/>your skills, rules,<br/>agents, hooks, flows"] --> need["<b>3. Your need</b><br/>the flow or skill<br/>that answers it"]
-  need -. "next need" .-> need
+  memory["<b>1. Memory</b><br/>the AI learns<br/>your project"] --> harness["<b>2. Harness</b><br/>you add your<br/>own way of working"] --> flow["<b>3. Flow</b><br/>you pick the one<br/>that fits the need"]
+  flow -. "next need" .-> flow
+  onboard(["<b>onboard</b><br/>shows your next step"]) -.-> memory & harness & flow
 
   classDef step fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
-  class memory,harness,need step
-  class onboard entry
+  classDef guide fill:#fff,stroke:#8250df,stroke-dasharray:4,color:#3b1d78
+  class memory,harness,flow step
+  class onboard guide
 ```
 
-| Step | Run it directly |
-| --- | --- |
-| 1. Memory, once per project | `/aidd-context:02-project-memory` |
-| 2. Harness, when you repeat yourself | `/aidd-context:03-context-generate` |
-| 3. Your need, such as a feature | `/aidd-orchestrator:01-sdlc` |
+| Step | You want | Run |
+| --- | --- | --- |
+| **1. Memory** | the AI to know your project | `/aidd-context:02-project-memory` |
+| **2. Harness** | a rule it always follows | `/aidd-context:05-rule-generate` |
+| | a skill for what you repeat | `/aidd-context:04-skill-generate` |
+| | an agent, a hook, your own flow | [all generators](docs/GUIDES.md#3-harness-engineering) |
+| **3. Flow** | a feature | `/aidd-orchestrator:01-sdlc` |
+| | a bug fixed | `/aidd-orchestrator:03-fix-bug` |
+| | a small change | `/aidd-orchestrator:04-small-change` |
+| | anything else | [all flows](docs/GUIDES.md#4-flows) |
 
-- A flow takes your request to a draft pull request and stops for your approval; `--auto` skips the stops.
-- Every flow and skill, by goal: [guides](docs/GUIDES.md#4-flows).
+- **Not sure where you are?** `/aidd-context:00-onboard` reads your project and points to the next step.
+- A flow stops for your approval; `--auto` skips the stops.
 
 ## Plugins
 
