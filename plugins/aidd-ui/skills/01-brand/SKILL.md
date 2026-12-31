@@ -45,4 +45,5 @@ flowchart LR
 - End on what was done, or on the one decision the person has to take, never on an offer nor on what to do next.
 - Save by writing the design files, and never use git unless asked.
 - Write only `aidd_docs/ui/brand.md` and `aidd_docs/ui/drafts/brand/`, and let the engine raise the elements the person names and what uses them.
-- Never write in the code, nor by hand what the engine writes.
+- Never write in the code, nor offer to: asked for a change in the app, say it is made in the design and the app's code stays as it is.
+- Never write by hand what the engine writes.

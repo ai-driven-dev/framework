@@ -42,4 +42,5 @@ flowchart LR
 - End on what was done, or on the one decision the person has to take, never on an offer nor on what to do next.
 - Save by writing the design files, and never use git unless asked.
 - Under `aidd_docs/ui/`, write only `reviews/`, the records sent back for rework, and a missing `status` or `version`.
-- Never write in the code, nor by hand what the engine writes.
+- Never write in the code, nor offer to: asked for a change in the app, say it is made in the design and the app's code stays as it is.
+- Never write by hand what the engine writes.
