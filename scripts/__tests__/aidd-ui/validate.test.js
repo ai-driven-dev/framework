@@ -48,7 +48,7 @@ const FAILURES = [
   `${TOKENS} T4 "space.md" => set the unit to px or rem`,
   `${DIALOG} C1 "package:@radix-ui/react-dialog#Root" => add @<version> to the link`,
 ];
-const [BRAND_FAILURE, TOKENS_FAILURE, DIALOG_FAILURE] = FAILURES;
+const [BRAND_FAILURE, TOKENS_FAILURE] = FAILURES;
 
 let tmp;
 let sid;
@@ -131,7 +131,6 @@ const shown = (lines) => ({ code: 0, out: `${JSON.stringify({ systemMessage: lin
 const rendered = () => fs.readFileSync(path.join(tmp, RENDER), "utf8");
 const littering = (errors, warnings) => edit(tmp, RENDER, "</body>", `${'<p style="color: #000000">x</p>\n'.repeat(errors)}${'<p style="border-width: 1px">x</p>\n'.repeat(warnings)}</body>`);
 const literal = (line) => `${RENDER}:${line} V4 "#000000" => replace it with a token`;
-const hairline = (line) => `${RENDER}:${line} V6 warning literal "1px", only tokens carry values => replace it with a token`;
 const range = (from, count) => Array.from({ length: count }, (_, index) => from + index);
 
 // The plugin's own declaration: every host builds its hooks from this file, so a missing event
@@ -712,7 +711,7 @@ describe("aidd-ui validator entries", () => {
 
     it("says nothing from a baseline that holds no status, as one an older version left", () => {
       begin();
-      fs.writeFileSync(`${markPath(sid)}.base`, JSON.stringify(errorBaseline()));
+      fs.writeFileSync(`${markPath(sid)}.base`, JSON.stringify(errorBaseline()), { mode: 0o600 });
       const button = fs.readFileSync(path.join(tmp, BUTTON), "utf8").replace("status: proposed", "status: validated");
       fs.writeFileSync(path.join(tmp, BUTTON), button);
       assert.deepEqual(hook(stop()), silent);
