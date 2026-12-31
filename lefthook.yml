@@ -9,7 +9,7 @@ pre-commit:
       # Given no staged file lefthook skips it; CI runs the full check itself.
       run: |
         generated() {
-          git diff --name-only -- README.md docs/CATALOG.md 'plugins/*/CATALOG.md' 'plugins/aidd-ui/skills/*/scripts/aidd-ui/*' 'cli/assets/hooks-runtime/host-*.cjs'
+          git diff --name-only -- README.md docs/CATALOG.md docs/GUIDES.md 'plugins/*/CATALOG.md' 'plugins/aidd-ui/skills/*/scripts/aidd-ui/*' 'cli/assets/hooks-runtime/host-*.cjs'
           git ls-files --others --exclude-standard -- 'plugins/aidd-ui/skills/*/scripts/aidd-ui/*'
         }
         before=$(mktemp)
@@ -76,11 +76,12 @@ pre-commit:
         - "plugins/aidd-context/skills/05-rule-generate/scripts/**"
       run: node scripts/check-rules-published.cjs
     hook-magic-numbers:
-      # Hook code names every number: the CLI's Biome, one rule, over the sources
+      # Hook and flow-runtime code names every number: the CLI's Biome, one rule, over the sources
       # (scripts/check/biome-hooks.json leaves out the copies sync.cjs writes from them).
       glob:
         - "plugins/*/hooks/**/*.cjs"
         - "scripts/check/engine/**/*.cjs"
+        - "plugins/aidd-context/skills/15-flow-generate/scripts/**/*.cjs"
         - "cli/assets/hooks-runtime/**"
         - "scripts/check/biome-hooks.json"
       run: cli/node_modules/.bin/biome lint --config-path scripts/check/biome-hooks.json plugins scripts/check/engine cli/assets/hooks-runtime

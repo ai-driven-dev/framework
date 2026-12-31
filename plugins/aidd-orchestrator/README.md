@@ -16,4 +16,3 @@ Runs other skills end to end.
 | Direction | Meaning |
 | --- | --- |
 | `agentic-orchestration` | Sub-agents, hand-offs, supervision |
-| `flow-orchestration` | Branching pipelines: human gates, fallbacks, retries |

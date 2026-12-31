@@ -1,7 +1,7 @@
 ---
 name: 03-context-generate
-description: Routes a request to generate a skill, rule, agent, command, hook or scheduled task when the kind is unnamed, not for listing existing artifacts.
-argument-hint: skill | rule | agent | command | hook | scheduled task
+description: Routes a request to generate a skill, rule, agent, command, hook, scheduled task or flow when the kind is unnamed, not for listing existing ones.
+argument-hint: skill | rule | agent | command | hook | scheduled task | flow
 ---
 
 # Context Generate
@@ -16,5 +16,6 @@ flowchart LR
   kind -->|"command"| command((aidd-context:07-command-generate))
   kind -->|"hook"| hook((aidd-context:08-hook-generate))
   kind -->|"scheduled task"| schedule((aidd-context:14-schedule-generate))
+  kind -->|"flow"| flow((aidd-context:15-flow-generate))
   entry -->|"survey or list existing artifacts"| stopped((stopped: use the explore skill))
 ```

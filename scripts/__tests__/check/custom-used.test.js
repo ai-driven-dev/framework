@@ -25,6 +25,8 @@ it("every custom script is a rule's check or required by one", () => {
     const dir = path.join(file, "custom");
     if (!fs.existsSync(dir)) continue;
     const reached = new Set(rules.filter((r) => r.op === "custom").map((r) => `${r.check}.cjs`));
+    // a runtime shipped beside the contract requires its own scripts
+    for (const script of fs.readdirSync(file).filter((f) => f.endsWith(".cjs"))) for (const [, dep] of fs.readFileSync(path.join(file, script), "utf8").matchAll(/require\("\.\/custom\/([^"]+\.cjs)"\)/gu)) reached.add(dep);
     let grew = true;
     while (grew) {
       grew = false;

@@ -20,7 +20,7 @@
 
 ### Create and refresh it
 
-[Guides: memory](GUIDES.md#2-memory) and [update](GUIDES.md#6-update).
+[Guides: memory](GUIDES.md#2-memory) and [update](GUIDES.md#11-update).
 
 ### What it holds
 

@@ -11,7 +11,7 @@ Unify **engineering teams** around **standardized workflows** and **shared best 
 🧱 **IDE agnostic** · 🏗️ **Legacy systems** · 🌱 **Token-optimized** · 🇫🇷 **Made in France**
 
 <p>
-  <!--counts:start--><kbd>9 plugins</kbd> · <kbd>60 skills</kbd> · <kbd>4 agents</kbd><!--counts:end-->
+  <!--counts:start--><kbd>9 plugins</kbd> · <kbd>63 skills</kbd> · <kbd>4 agents</kbd><!--counts:end-->
 </p>
 
 [![Open Source](https://img.shields.io/badge/Open_Source-Yes-yellow?logo=open-source-initiative&logoColor=white)](https://opensource.org/)
@@ -77,50 +77,61 @@ For a native plugin install, [choose your tool](docs/INSTALL.md#marketplace). Th
 
 ## Quick start
 
-<table>
-<thead><tr><th width="800">Run</th><th width="1200">When</th></tr></thead>
-<tbody>
-<tr><td><code>/aidd-context:00-onboard</code></td><td>First time, or unsure what to do next. It reads the project and tells you.</td></tr>
-<tr><td><code>/aidd-context:02-project-memory</code></td><td>You want the AI to learn your project once, then remember it.</td></tr>
-<tr><td><code>/aidd-orchestrator:01-sdlc</code></td><td>You want a feature delivered end to end.</td></tr>
-</tbody>
-</table>
+Build your harness, pick a flow for each need, and feed back what you learn:
 
 ```mermaid
-flowchart TD
-  start(["<b>/aidd-context:00-onboard</b><br/>guides you through all of it"])
-  subgraph memory["Memory, once per project"]
-    projectMemory["<b>/aidd-context:02-project-memory</b><br/>writes the project memory"]
+%%{init: {"flowchart": {"wrappingWidth": 340, "rankSpacing": 32, "nodeSpacing": 18}}}%%
+flowchart TB
+  onboard(["<b>🧭 Lost? Start here, any time</b><br/>/aidd-context:00-onboard"])
+  subgraph harness["<b>1. Build your harness</b>"]
+    direction TB
+    memory["<b>🧠 Initialize your context engineering</b><br/>/aidd-context:02-project-memory"]
+    subgraph generate["<b>Make it yours</b>"]
+      direction LR
+      missing(["<b>What does the AI<br/>still miss?</b>"])
+      rule["<b>📏 Rule</b><br/>/aidd-context:05-rule-generate"]
+      skill["<b>🛠️ Skill</b><br/>/aidd-context:04-skill-generate"]
+      hook["<b>🪝 Hook</b><br/>/aidd-context:08-hook-generate"]
+      agent["<b>🤖 Agent</b><br/>/aidd-context:06-agent-generate"]
+      own["<b>🔗 Your own flow</b><br/>/aidd-context:15-flow-generate"]
+      missing -->|"a convention"| rule
+      missing -->|"a task you repeat"| skill
+      missing -->|"a check, every time"| hook
+      missing -->|"a specialist"| agent
+      missing -->|"steps to chain"| own
+    end
+    memory --> generate
   end
-  subgraph frame["Frame"]
+  subgraph flows["<b>2. Choose your flow</b>"]
     direction LR
-    ticket["<b>/aidd-pm:01-ticket-info</b><br/>reads the ticket"] --> brainstorm["<b>/aidd-refine:01-brainstorm</b><br/>clarifies the need"] --> writeContract["<b>/aidd-pm:04-spec</b><br/>writes the contract"]
+    sdlc["<b>✨ Feature</b><br/>/aidd-orchestrator:01-sdlc"]
+    bug["<b>🐛 Bug</b><br/>/aidd-orchestrator:03-fix-bug"]
+    more["<b>…</b><br/>and more"]
+    sdlc ~~~ bug ~~~ more
   end
-  subgraph deliver["Deliver"]
-    direction LR
-    plan["<b>/aidd-dev:01-plan</b><br/>plans"] --> build["<b>/aidd-dev:02-implement</b><br/>builds"] --> assert["<b>/aidd-dev:03-assert</b><br/>validates"]
-  end
-  subgraph check["Check"]
-    direction LR
-    review["<b>/aidd-dev:05-review</b><br/>reviews"] --> challenge["<b>/aidd-refine:02-challenge</b><br/>challenges the outcome"] --> pr["<b>/aidd-vcs:02-pull-request</b><br/>opens a draft pull request"]
-  end
-  start --> memory --> frame --> deliver --> check
+  approve(["<b>🚀 3. Develop</b><br/>you approve the key steps"])
+  learn["<b>🌱 4. Keep it alive</b><br/>/aidd-context:10-learn<br/>what you learned goes back into your harness"]
+  onboard -.->|"shows your next step"| harness
+  harness --> flows --> approve --> learn
 
-  classDef skill fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef opt fill:#fff,stroke:#8250df,stroke-dasharray:4 3,color:#3b1d78
-  classDef entry fill:#fff,stroke:#8250df,stroke-width:3px,color:#3b1d78
-  class projectMemory,writeContract,plan,build,assert,review,challenge,pr skill
-  class ticket,brainstorm opt
-  class start entry
-  style memory fill:none,stroke:#8c959f
-  style frame fill:none,stroke:#8c959f
-  style deliver fill:none,stroke:#8c959f
-  style check fill:none,stroke:#8c959f
+  classDef context fill:#8250df,stroke:#6639ba,color:#fff
+  classDef ask fill:#fff,stroke:#8250df,stroke-width:2px,color:#3b1d78
+  classDef flow fill:#0969da,stroke:#0550ae,color:#fff
+  classDef ship fill:#1a7f37,stroke:#116329,color:#fff
+  classDef grow fill:#bf3989,stroke:#99286e,color:#fff
+  class memory,rule,skill,hook,agent,own context
+  class missing,onboard ask
+  class sdlc,bug,more flow
+  class approve ship
+  class learn grow
+  style harness fill:#f3ecff,stroke:#8250df,color:#3b1d78
+  style generate fill:#e4d4ff,stroke:#8250df,color:#3b1d78
+  style flows fill:#ddf4ff,stroke:#0969da,color:#0a3069
+  linkStyle 0,1,2,3,4,5 stroke:#8250df,stroke-width:2px
+  linkStyle 8,9,10,11 stroke:#8c959f,stroke-width:2px
 ```
 
-- Each box is a skill you can run by hand.
-- `/aidd-orchestrator:01-sdlc` chains them for you.
-- Other goals: [guides by goal](docs/GUIDES.md).
+All the flows, and every other command by goal: [guides](docs/GUIDES.md#4-flows).
 
 ## Plugins
 
@@ -135,7 +146,7 @@ flowchart TD
 <a href="plugins/aidd-context/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🧭 aidd-context</h3>
-15 skills · 3 hooks<br />
+16 skills · 3 hooks<br />
 Project memory, context generation, learning
 </a>
 </td>
@@ -143,7 +154,7 @@ Project memory, context generation, learning
 <a href="plugins/aidd-dev/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>⚙️ aidd-dev</h3>
-9 skills · 3 hooks<br />
+8 skills · 3 hooks<br />
 Plan, build, review, test, debug
 </a>
 </td>
@@ -177,8 +188,8 @@ Brainstorm, challenge, fact-check
 <a href="plugins/aidd-orchestrator/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>🎼 aidd-orchestrator</h3>
-3 skills · 4 agents<br />
-Feature flow, issue-to-PR automation, backlog
+6 skills · 4 agents · 3 hooks<br />
+Feature, bug and refactor flows, backlog
 </a>
 </td>
 </tr>

@@ -26,7 +26,7 @@
   },
   "aidd-orchestrator": {
     "status": "stable",
-    "description": "Feature flow, issue-to-PR automation, backlog",
+    "description": "Feature, bug and refactor flows, backlog",
     "emoji": "🎼"
   },
   "aidd-ui": {
