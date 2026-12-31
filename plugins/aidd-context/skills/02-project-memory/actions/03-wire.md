@@ -9,7 +9,7 @@ The bank in `aidd_docs/memory/`, and the picked tools.
 ## Process
 
 1. Stop unless `aidd_docs/memory/` holds a `.md`.
-2. From the project root, run the skill's `scripts/project-memory.cjs wire` with node, naming the picked [tools](../references/tools.md).
+2. Run the script's `wire`, naming the picked [tools](../references/tools.md).
 3. Reply in a few lines: the files written, the lines replaced or removed, the tools wired.
 
 ## Output
