@@ -6,7 +6,7 @@ Design the screens of your app, review them in a showcase, publish what you appr
 
 | | |
 | --- | --- |
-| Status | beta, off the recommended path |
+| Status | stable, off the recommended path |
 | Install | [Add the Claude Code marketplace](../../docs/INSTALL.md#marketplace), then run `/plugin install aidd-ui@aidd-framework` |
 | Start with | `/aidd-ui:01-brand` |
 | Skills, agents, hooks | [Catalog](../../docs/CATALOG.md#-aidd-ui) |
@@ -45,11 +45,14 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 
 ## Limits
 
-- Proven with Claude Code. On Codex a change is often written before you agree: it stays proposed, but a token change may reach your code and a retired component is deleted.
+- Proven with Claude Code, partly with Codex, not measured on Cursor, Copilot or OpenCode.
+- On Codex, a colour asked for "in my app" is written in your code too, and a vague one is often chosen for you: ask for it in the design, with its value.
+- A change you name in full is made at once: what it reaches goes back to review, which is where you agree.
 - Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components, and it waits for you less.
 - Codex runs the hook only once you trust the project.
 - Your verdicts stay in the browser until you paste them back, under the showcase folder's path: a moved or renamed project starts its review empty.
 - A token change stops at `aidd_docs/ui/`. `validate` names what your code still holds until it follows.
 - `ui.md` asks for a capture of the real app per state: when your tests cannot take one, you save it. The audit names a state with none, and does not judge it.
+- One capture per state means one width: the audit compares the app with its design at that width only.
 - A page is checked in its base theme, at a phone and a desktop width. Another theme, or what lies below the fold, is not looked at.
 - A session not allowed to delete leaves its working file in the project, and names it.

@@ -16,7 +16,7 @@ The case and the engine. In a later round, the mix and comments.
      - Existing: a site address, or screenshots.
      - References: products liked and disliked, with what to take or avoid in each.
      - Nothing: ask for each section of the [brand](../assets/brand-template.md) template.
-   - Evolution: read `aidd_docs/ui/brand.md`, and ask what changes.
+   - Evolution: read `aidd_docs/ui/brand.md`, and ask what changes only if the request leaves it open.
 2. Read what they give.
    - Site: fetch only the address they give, with the host's fetch tool.
      - A page that reads empty: ask for screenshots.
@@ -25,6 +25,7 @@ The case and the engine. In a later round, the mix and comments.
    - Write `aidd_docs/ui/brand.md` from the [brand](../assets/brand-template.md) template.
    - Record it per [engine](../references/engine.md), then read [conclude](04-conclude.md).
 4. Otherwise draw the directions per [variants](../references/variants.md), each written from the [brand](../assets/brand-template.md) template.
+   - Leave `aidd_docs/ui/brand.md` as it is: only the person's choice writes it.
 5. Write the showcase per [engine](../references/engine.md).
 6. Read [choose](03-choose.md).
 

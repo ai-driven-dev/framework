@@ -135,7 +135,7 @@ All the flows, and every other command by goal: [guides](docs/GUIDES.md#4-flows)
 
 ## Plugins
 
-- Stable: the recommended path.
+- Stable: the recommended path, plus `aidd-ui` when you design screens.
 - Beta, alpha and preview: off it.
 
 <!--plugins:start-->

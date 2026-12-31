@@ -69,6 +69,9 @@ const formatAll = (problems) => formatFindings(PLUGIN, findingsOf(problems));
 /** Whether a file sits in one of the folders of `aidd_docs/ui/` a run writes, `.` for all of it. */
 const inScope = (scope, file) => scope.map((folder) => path.posix.join(UI_DIR, folder)).some((base) => file === base || file.startsWith(`${base}/`));
 
+/** A token change breaks the validations it reaches, wherever they are: a scope with the tokens owns them. */
+const ownedBy = (scope, project) => (problem) => inScope(scope, problem.file) || (problem.rule === history.STALE_VALIDATION && inScope(scope, project.tokensFile));
+
 function validate(args) {
   const { values, rest, error } = parse(args, { options: [ONLY_FLAG] });
   if (error || rest.length > 1) {
@@ -76,9 +79,10 @@ function validate(args) {
     return EXIT_USAGE;
   }
   return refusing(() => {
-    const all = problemsOf(required(rest[0] ?? process.cwd()));
+    const project = required(rest[0] ?? process.cwd());
+    const all = problemsOf(project);
     const scope = values[ONLY_FLAG]?.split(",").filter(Boolean);
-    const problems = scope ? all.filter((problem) => inScope(scope, problem.file)) : all;
+    const problems = scope ? all.filter(ownedBy(scope, project)) : all;
     console.log(problems.length ? formatAll(problems) : VERDICT_VALID);
     const left = all.length - problems.length;
     if (scope && left) console.log(`${PLUGIN}: ${left} problem${left === 1 ? "" : "s"} outside ${scope.join(", ")}, left to others`);

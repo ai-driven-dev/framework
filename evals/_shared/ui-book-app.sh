@@ -35,12 +35,15 @@ HTML
 sed -e 's/^uses: .*/uses: [button]/' -e 's/^tokens: .*/tokens: [space.md, color.text.default, color.action.default, border.thin, font.body]/' -e 's|^code: .*|code: src/ui/home.html@1|' \
   -e 's|^- default: .*|- default: open src/ui/home.html?state=default|' -e 's|^- empty: .*|- empty: open src/ui/home.html?state=empty|' -e 's|^- loading: .*|- loading: open src/ui/home.html?state=loading|' -e 's|^- error: .*|- error: open src/ui/home.html?state=error|' $ui/screens/home.md > home.tmp
 mv home.tmp $ui/screens/home.md
+rm -f src/ui/HomePage.tsx src/ui/Button.tsx
+echo 'const button = (label) => `<button class="ui">${label}</button>`;' > src/ui/button.js
+sed 's|^code: .*|code: src/ui/button.js@1|' $ui/components/button.md > button.tmp
+mv button.tmp $ui/components/button.md
 node "$engine" bump --task aidd_docs/tasks/ds-init --change "books listed with their status" home >/dev/null
 printf '%s' '[{"record":"home","version":2,"verdicts":[{"state":"default","verdict":"ok","comment":""},{"state":"empty","verdict":"ok","comment":""},{"state":"loading","verdict":"ok","comment":""},{"state":"error","verdict":"ok","comment":""}]}]' | node "$engine" review --task aidd_docs/tasks/ds-init home-second-review >/dev/null
 node "$engine" publish home >/dev/null
 node "$engine" handoff aidd_docs/tasks/home-build home >/dev/null
 
-rm -f src/ui/HomePage.tsx
 mkdir -p scripts src/theme
 : > src/theme/overrides.css
 cat > src/ui/home.css <<'CSS'
@@ -61,6 +64,7 @@ cat > src/ui/home.html <<'HTML'
 </head>
 <body>
 <main class="home"></main>
+<script src="button.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

@@ -202,6 +202,7 @@ function removalProblems(project) {
   });
 }
 
+const STALE_VALIDATION = "H8";
 const RULES = {
   H1: presenceProblems,
   H2: duplicateProblems,
@@ -210,11 +211,11 @@ const RULES = {
   H5: publicationProblems,
   H6: deprecationProblems,
   H7: taskProblems,
-  H8: fingerprintProblems,
+  [STALE_VALIDATION]: fingerprintProblems,
   H9: removalProblems,
 };
 
 /** Every broken history rule, in rule order. */
 const check = checkOf(RULES);
 
-module.exports = { check, isReviewed, fingerprint, currentRow, TASKS_DIR, REMOVED, VALIDATED, byVersion, rowsOf, taskList, brokenTasks };
+module.exports = { check, STALE_VALIDATION, isReviewed, fingerprint, currentRow, TASKS_DIR, REMOVED, VALIDATED, byVersion, rowsOf, taskList, brokenTasks };

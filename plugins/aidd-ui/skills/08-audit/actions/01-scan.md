@@ -18,7 +18,7 @@ The request.
 4. Read the `## Glossary` of `aidd_docs/ui/brand.md`.
 5. Open every file under the code roots `system.md` names, one by one.
    - Name each file left unread in Coverage.
-6. Note in them what `validate` cannot see, source `judgment`:
+6. Note in them these three gaps and no other, which `validate` cannot see, source `judgment`:
    - a word the glossary forbids, in text a person reads
    - a button or label over 40 characters
    - a control with no name a person can hear: no text, no label
