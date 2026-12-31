@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { ERROR, rootFiles, lintFile, formatFindings } = require("./lib/memory-lint.cjs");
-const { descriptionOf } = require("./lib/markdown.cjs");
+const { descriptionOf, markdownLines } = require("./lib/markdown.cjs");
 const { withEntry, newConfig } = require("./lib/instructions-entry.cjs");
 const { CONTEXT_FILES: TOOL_FILES, INSTRUCTION_CONFIGS, MEMORY_ENTRY, loadsMemory, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, hostsReport } = require("./lib/detect.cjs");
 
@@ -54,6 +54,9 @@ function misplacedFolders(root) {
     .sort();
 }
 
+/** False for a link to nothing. */
+const hasNoDescription = (text) => text !== null && descriptionOf(text) === null;
+
 /** Each bank file, its folders included, whose front matter holds no description. */
 function undescribed(root) {
   const dir = path.join(root, MEMORY_DIR);
@@ -61,7 +64,7 @@ function undescribed(root) {
   return fs
     .readdirSync(dir, { recursive: true })
     .map((file) => `${MEMORY_DIR}/${file.split(path.sep).join("/")}`)
-    .filter((file) => file.endsWith(".md") && path.posix.basename(file) !== "README.md" && descriptionOf(readText(path.join(root, file))) === null)
+    .filter((file) => file.endsWith(".md") && path.posix.basename(file) !== "README.md" && hasNoDescription(readText(path.join(root, file))))
     .sort();
 }
 
@@ -167,7 +170,7 @@ function wire(root, tools) {
   return lines;
 }
 
-/** The lines of `file` written since `base`: all of them when there is no base or file. */
+/** The lines of `file` written since `base`, its front matter and blank lines aside; null, for all of them, when there is no base or file. */
 function addedLines(root, base, file) {
   if (base === null || git(root, ["cat-file", "-e", `${base}:${file}`]) === null) return null;
   const diff = git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", base, "--", file]) ?? "";
@@ -175,6 +178,9 @@ function addedLines(root, base, file) {
   for (const match of diff.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gmu)) {
     const start = Number(match[1]);
     for (let line = start; line < start + Number(match[2] ?? 1); line += 1) added.add(line);
+  }
+  for (const { number, source, kind } of markdownLines(readText(path.join(root, file)) ?? "")) {
+    if (kind === "front" || source.trim() === "") added.delete(number);
   }
   return added;
 }
@@ -204,6 +210,12 @@ function detect(root) {
   return [JSON.stringify(hostsReport(root))];
 }
 
+/** An agent that moved to the skill to read it would get answers about the skill, and write there. */
+function refuseOwnFolder(root) {
+  const inside = path.relative(fs.realpathSync(path.join(__dirname, "..")), fs.realpathSync(root));
+  if (!path.isAbsolute(inside) && inside.split(path.sep)[0] !== "..") throw new UsageError("this is the skill's folder; run it from the project root");
+}
+
 const COMMANDS = { changes, detect, scaffold, wire, check };
 
 function main(argv) {
@@ -213,6 +225,7 @@ function main(argv) {
     return 1;
   }
   try {
+    refuseOwnFolder(process.cwd());
     const out = COMMANDS[command](process.cwd(), args);
     const { lines, status } = Array.isArray(out) ? { lines: out, status: 0 } : out;
     process.stdout.write(`${lines.join("\n")}\n`);

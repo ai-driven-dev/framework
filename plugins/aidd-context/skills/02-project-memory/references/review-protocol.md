@@ -26,6 +26,6 @@ Never flag a line the code is silent on: memory holds what the code cannot show.
 
 - Propose a `description` for each file the script's `changes` lists without one, the team's own included.
 - Keep a root file no row produces: it is the team's.
-- Offer nothing on a root file in a row's Accepted names column: it is that row's file.
+- Offer no move or new name for a root file in a row's Accepted names column: it is that row's file.
 - Keep a file a row produces in `internal/` or `external/`: the team reads it on demand.
 - Report a folder under `memory/` other than `internal/` and `external/` as `move <path> to <path>`; move nothing.

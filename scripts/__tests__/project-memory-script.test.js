@@ -410,6 +410,28 @@ test("check answers nothing for an old-shape coding-assertions.md that a change 
   });
 });
 
+test("check answers nothing for a file the team wrote that only gained a description", () => {
+  const long = `# Team notes\n\n${"- one more note of the team\n".repeat(90)}`;
+  const files = { "coding-assertions.md": "# Coding Assertions\n\n- Run the tests.\n", "notes.md": long };
+  within(Object.fromEntries(Object.entries(files).map(([name, text]) => [`${MEMORY}/${name}`, text])), (root) => {
+    git(root, "init", "-q");
+    commitAll(root, "bank");
+    for (const [name, text] of Object.entries(files)) write(root, `${MEMORY}/${name}`, `---\ndescription: what it holds\n---\n\n${text}`);
+    const result = run(root, "check");
+    assert.equal(result.stdout, "check: nothing to fix\n");
+    assert.equal(result.status, 0);
+  });
+});
+
+test("changes passes over a bank link to nothing", { skip: process.platform === "win32" }, () => {
+  within({ [`${MEMORY}/architecture.md`]: "---\ndescription: x\n---\n\n# A\n" }, (root) => {
+    fs.symlinkSync("gone.md", path.join(root, MEMORY, "link.md"));
+    const result = run(root, "changes");
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /link\.md/u);
+  });
+});
+
 test("check refuses a newly written coding-assertions.md without an Agent table, and accepts the template's shape", () => {
   within({ [`${MEMORY}/coding-assertions.md`]: OLD_GATES }, (root) => {
     const result = run(root, "check");
@@ -435,6 +457,21 @@ test("check keeps a file over the word limit that a change made longer, though i
     const result = run(root, "check");
     assert.equal(result.status, 0, "a warning alone does not fail");
     assert.match(result.stdout, /^aidd_docs\/memory\/vcs\.md:1 M6 warning /mu);
+  });
+});
+
+test("every command run from the skill's own folder is refused, and writes nothing", () => {
+  within({}, (root) => {
+    fs.cpSync(SKILL, path.join(root, "skill"), { recursive: true });
+    const script = path.join(root, "skill/scripts/project-memory.cjs");
+    for (const folder of ["skill", "skill/references"]) {
+      for (const args of [["changes"], ["detect"], ["scaffold"], ["wire", "claude"], ["check"]]) {
+        const result = spawnSync(process.execPath, [script, ...args], { cwd: path.join(root, folder), encoding: "utf8", env: GIT_ENV });
+        assert.equal(result.status, 1, `${folder} ${args[0]}`);
+        assert.equal(result.stderr, `project-memory.cjs ${args[0]}: this is the skill's folder; run it from the project root\n`);
+      }
+      assert.ok(!exists(root, `${folder}/aidd_docs`) && !exists(root, `${folder}/CLAUDE.md`));
+    }
   });
 });
 

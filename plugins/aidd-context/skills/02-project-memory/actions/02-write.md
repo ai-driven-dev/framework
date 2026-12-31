@@ -22,10 +22,14 @@ The written bank.
 
 - Create `internal/decisions/` with the first decision record, not by scaffold.
 - Fill a created file's template with the list's lines, dropping an empty section and an unanswered question.
-- Keep the template's `description`.
-- Give a file without a `description` one short line on what it holds, that no other file could carry.
+- Name no file whose capability was answered no.
+- A fact goes to the file its [capability](../references/capabilities.md) row names, never to another file.
+- Keep the team's own files as they are, except for a change the reply approves.
+- Keep the `description` a template opens with, unless the file departs from it.
+- Write an approved `description` as the file's front matter, on one short line no other file could carry.
 - A file the team keeps in `internal/` or `external/`, or under an Accepted name, is written there.
 - Apply only what the reply approves.
+- Approving the items answers no question.
 - Ask once more a question the reply leaves open, then drop it.
 - A move out of the bank counts as a removal.
 - A caller's instruction may approve an addition, never a replace or a removal.

@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | Non-derivable | the macro and the why: a decision and its constraint, an unstated convention, a gotcha that surprises a newcomer, the stack and how parts fit, domain words | a fact one open file re-derives, anything true of every such project | exempt |
 | Points to the code | a path or a command | a copy of a schema, a file tree, a dependency list | exempt |
-| One fact, one home | the fact, in the file its capability row names | the copy | bound |
+| One fact, one home | - | the copy, the fact keeps its home | bound |
 | No version | `React` | `React 19` | bound |
 | Name, never count or date | the packages by name | `four packages`, a date, `currently` | exempt |
 | Current state only | - | an unused section, a placeholder, a plan, a wish, a thing not shipped, a work item, a live value, a technical id, a secret or credential value | exempt |

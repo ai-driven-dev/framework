@@ -1,4 +1,4 @@
-<!-- Number every item in one sequence and repeat an item as needed; to remove a file, quote each of its lines. Remove this note and what is not used. -->
+<!-- Number every item in one sequence. Repeat an item as needed, one per bank line to change, so each can be refused alone. To remove a file, quote each of its lines. Remove this note and what is not used. -->
 {{what_is_stale_and_what_is_to_wire}}
 
 1. Create `{{file}}`: {{what_it_will_hold}}
@@ -6,12 +6,13 @@
 3. Change `{{file}}`: {{reason}}
 
    ```diff
-   - {{exact_bank_line}}
+   - {{exact_bank_line_to_replace_or_remove}}
    + {{new_text}}
    ```
 
-4. Describe `{{file_without_a_description}}`: {{description}}
-5. Wire {{tool}}
+4. Add a `description` to:
+   - `{{file}}`: {{description}}
+5. Wire {{tool}}, in `{{file_it_reads}}`
 
 Questions the code does not answer:
 
