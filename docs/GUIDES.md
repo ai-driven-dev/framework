@@ -179,7 +179,7 @@ flowchart TD
 
 ### Fix a bug
 
-`/aidd-orchestrator:03-fix-bug`: the cause is proven before any code changes. You approve the diagnosis, the plan and the outcome.
+`/aidd-orchestrator:03-fix-bug`: the cause is proven before any code changes. You approve the diagnosis and the outcome, and the plan when the fix is large.
 
 <!--flow:03-fix-bug:start-->
 
@@ -196,10 +196,8 @@ flowchart TD
   subgraph review ["5. Review"]
     direction LR
     review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
-    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
     review-approve(["You approve the outcome"]):::you
     review-review --> review-approve
-    review-challenge --> review-approve
   end
   subgraph assert ["4. Assert"]
     direction LR
@@ -226,6 +224,7 @@ flowchart TD
   done(["Draft pull request"]):::ends
   entry --> frame
   frame --> plan
+  frame -. "small" .-> deliver
   plan --> deliver
   deliver --> assert
   assert --> review
@@ -270,10 +269,8 @@ flowchart TD
   subgraph review ["4. Review"]
     direction LR
     review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
-    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
     review-approve(["You approve the outcome"]):::you
     review-review --> review-approve
-    review-challenge --> review-approve
   end
   subgraph assert ["3. Assert"]
     direction LR
@@ -399,7 +396,7 @@ flowchart TD
 
 ### Answer a review
 
-`/aidd-orchestrator:05-answer-review`: every comment of a pull request is sorted, fixed or answered, then replied to on its thread.
+`/aidd-orchestrator:05-answer-review`: every comment of a pull request is sorted, fixed or answered, then replied to on its thread. Only large fixes get a plan.
 
 <!--flow:05-answer-review:start-->
 
@@ -414,10 +411,8 @@ flowchart TD
   subgraph review ["5. Review"]
     direction LR
     review-review["<b>reviewer agent</b><br/>/aidd-dev:05-review"]:::agent
-    review-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
     review-approve(["You approve the outcome"]):::you
     review-review --> review-approve
-    review-challenge --> review-approve
   end
   subgraph assert ["4. Assert"]
     direction LR
@@ -441,17 +436,16 @@ flowchart TD
     direction TB
     collect-branch["Check out the pull request's branch"]:::step
     collect-read["Read its unresolved review threads, general comments, CI status and conflict with the base"]:::step
-    collect-group["Group the comments on one defect, blockers first, and triage each group as fix, answer, ask or follow-up"]:::step
-    collect-write["Write each group with its triage and evidence"]:::step
+    collect-group["Write the comments grouped by defect, or none, each group with its triage and evidence,"]:::step
     collect-approve(["You approve the triage"]):::you
     collect-branch --> collect-read
     collect-read --> collect-group
-    collect-group --> collect-write
-    collect-write --> collect-approve
+    collect-group --> collect-approve
   end
   done(["Every thread answered"]):::ends
   entry --> collect
   collect --> plan
+  collect -. "small" .-> deliver
   collect -. "answers only" .-> publish
   collect -. "empty" .-> done
   plan --> deliver

@@ -21,6 +21,7 @@ flowchart TD
   stopped(["Run stopped"])
   entry --> frame
   frame -->|ready| plan
+  frame -->|small| deliver
   frame -->|stopped| stopped
   plan -->|planned| deliver
   plan -->|stopped| stopped

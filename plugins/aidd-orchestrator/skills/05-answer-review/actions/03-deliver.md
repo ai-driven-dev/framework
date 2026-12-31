@@ -2,12 +2,12 @@
 
 ```mermaid
 flowchart TD
-  entry(["plan.md, or the findings handed back"])
+  entry(["plan.md, triage.md for a small fix, or the findings handed back"])
   conflict["Conflict with the base"]
   merge[["/aidd-vcs:05-resolve-conflict after merging the base into the branch"]]
   merged[["/aidd-vcs:01-commit auto the merge"]]
-  group["Group the plan phases, or take the findings handed back as one group"]
-  build[["executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit auto, into run.md"]]
+  group["Group the plan phases, or take the small fix or the findings handed back as one group"]
+  build[["executor agent runs /aidd-dev:02-implement on one plan group, or makes the fix itself, committing with /aidd-vcs:01-commit auto"]]
   delivered(["Fixes committed"])
   stopped(["Merge needs a human decision or build blocked"])
   entry --> conflict

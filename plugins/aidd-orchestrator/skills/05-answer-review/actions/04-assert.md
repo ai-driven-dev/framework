@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-  entry(["Commit range and plan.md"])
+  entry(["Commit range, triage.md and any plan.md"])
   assert[["validator agent runs /aidd-dev:03-assert on the commit range into assert.md"]]
   cleared(["Proven"])
   findings(["Findings"])
@@ -28,4 +28,4 @@ flowchart TD
 
 ## Rules
 
-- Assert over the Test Scope rows of plan.md and the Agent checks, proving each fix of triage.md.
+- Assert over the Test Scope rows of any plan.md and the Agent checks, proving each fix of triage.md.

@@ -21,6 +21,7 @@ flowchart TD
   stopped(["Run stopped"])
   entry --> collect
   collect -->|triaged| plan
+  collect -->|small| deliver
   collect -->|answers-only| publish
   collect -->|empty| done
   collect -->|stopped| stopped

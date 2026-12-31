@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-  entry(["Committed SHA and plan.md"])
+  entry(["Committed SHA, debug.md and any plan.md"])
   assert[["validator agent runs /aidd-dev:03-assert on the committed SHA into assert.md"]]
   cleared(["Proven"])
   findings(["Findings"])
@@ -28,4 +28,4 @@ flowchart TD
 
 ## Rules
 
-- Assert over the Test Scope rows of plan.md and the Agent checks, proving the regression test of debug.md green.
+- Assert over the Test Scope rows of any plan.md and the Agent checks, proving the regression test of debug.md fails without the fix and passes with it.

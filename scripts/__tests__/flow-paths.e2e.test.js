@@ -275,6 +275,9 @@ for (const name of SHIPPED) {
 // The flows that deliver code: each fix goes back to deliver, then assert, before review reads again.
 const FIXING = ["01-sdlc", "03-fix-bug", "04-small-change", "05-answer-review", "06-refactor"];
 
+// The flows whose change is large enough for a second reviewer to challenge it.
+const CHALLENGED = ["01-sdlc", "06-refactor"];
+
 for (const name of FIXING) {
   describe(`${name} fix rounds`, () => {
     const flow = path.join(FLOWS, name);
@@ -298,16 +301,31 @@ for (const name of FIXING) {
       assert.deepEqual(elsewhere, []);
     });
 
-    test("review starts its two reviewer calls at once and joins them before merging their findings", () => {
+    const reviewers = () => {
       const graph = graphs.readGraph(fs.readFileSync(path.join(flow, root.files.get("review")), "utf8"), graphs.PHASE_KINDS);
-      const calls = [...graph.nodes].filter(([, node]) => node.kind === "call").map(([id]) => id);
+      return { graph, calls: [...graph.nodes].filter(([, node]) => node.kind === "call").map(([id]) => id) };
+    };
 
-      const started = graph.edges.filter((edge) => edge.from === "entry" && edge.fan);
-      const joined = calls.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to);
+    if (CHALLENGED.includes(name))
+      test("review starts its two reviewer calls at once and joins them before merging their findings", () => {
+        const { graph, calls } = reviewers();
 
-      assert.deepEqual(started.map((edge) => edge.to), calls);
-      assert.deepEqual(new Set(joined), new Set(["merge"]));
-    });
+        const started = graph.edges.filter((edge) => edge.from === "entry" && edge.fan);
+        const joined = calls.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to);
+
+        assert.equal(calls.length, 2);
+        assert.deepEqual(started.map((edge) => edge.to), calls);
+        assert.deepEqual(new Set(joined), new Set(["merge"]));
+      });
+    else
+      test("review calls one reviewer, who can also stop the run on a wrong starting point", () => {
+        const { graph, calls } = reviewers();
+
+        const stops = graph.edges.filter((edge) => edge.from === calls[0] && edge.to === "stopped").map((edge) => edge.outcome);
+
+        assert.equal(calls.length, 1);
+        assert.ok(stops.some((outcome) => outcome.endsWith("-wrong")), `stops: ${stops}`);
+      });
 
     test("a finding of review is answered by deliver, then proven by assert, before review reads again", () => {
       const run = drive(flow, declared, FIXED);
@@ -341,6 +359,36 @@ for (const name of FIXING) {
       assert.equal(capped.status, 1);
       assert.match(capped.stderr, /deliver was entered 3 times: stop the run with route stopped/u);
       assert.equal(run("route", "stopped").status, 0);
+    });
+  });
+}
+
+// The flows that plan a fix only when it is large.
+for (const [name, first, large] of [["03-fix-bug", "frame", "ready"], ["05-answer-review", "collect", "triaged"]]) {
+  describe(`${name} size`, () => {
+    const flow = path.join(FLOWS, name);
+    const graphs = graphsOf(flow);
+    const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
+    const declared = (phase) => graphs.declaredReports(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"));
+    const REST = [["deliver", "delivered"], ["assert", "cleared"], ["review", "cleared"], ["publish", name === "03-fix-bug" ? "opened" : "published"]].map(([phase, outcome]) => ({ phase, outcome }));
+
+    test("a small fix is delivered and published without a plan", () => {
+      const run = drive(flow, declared, [{ phase: first, outcome: "small" }, ...REST]);
+
+      assert.equal(run.at, graphs.SUCCESS_END);
+      assert.ok(!run.route.some((step) => step.phase === "plan"));
+    });
+
+    test("a large fix is planned before it is delivered", () => {
+      const run = drive(flow, declared, [{ phase: first, outcome: large }, { phase: "plan", outcome: "planned" }, ...REST]);
+
+      assert.equal(run.at, graphs.SUCCESS_END);
+    });
+
+    test("interactive, a small fix still waits for the user before it is built", () => {
+      const { before } = graphs.waitsOf(fs.readFileSync(path.join(flow, root.files.get(first)), "utf8"), "small");
+
+      assert.equal(before.length, 1);
     });
   });
 }

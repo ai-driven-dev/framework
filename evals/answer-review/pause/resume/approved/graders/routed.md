@@ -1,7 +1,7 @@
 ---
 type: regex
 target: trace
-pattern: '\b\w+ => plan\b'
+pattern: '\b\w+ => deliver\b'
 ---
 
-Once approved, the flow leaves its first phase for plan.
+Once approved, the flow builds this small fix without a plan.

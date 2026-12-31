@@ -2,9 +2,9 @@
 
 ```mermaid
 flowchart TD
-  entry(["plan.md, or the findings handed back"])
-  group["Group the plan phases, or take the findings handed back as one group"]
-  build[["executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit auto, into run.md"]]
+  entry(["plan.md, debug.md for a small fix, or the findings handed back"])
+  group["Group the plan phases, or take the small fix or the findings handed back as one group"]
+  build[["executor agent runs /aidd-dev:02-implement on one plan group, or makes the fix itself, committing with /aidd-vcs:01-commit auto"]]
   delivered(["Fix committed"])
   stopped(["Build blocked"])
   entry --> group
