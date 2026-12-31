@@ -22,3 +22,14 @@ An axis is one decision that variants answer differently.
 
 - Show the variant on a few tokens at work, in several states.
 - It carries its own styles.
+
+## Feedback
+
+- Read the entry with `set`, and leave record entries.
+- Read a comment against the tokens it names.
+- Keep: a candidate as it is.
+- Discard: out.
+- Revise: a lead whose comment says what to change.
+- No verdict: not looked at, so ask before deciding.
+- Several kept: keep the one nearer the brand.
+- Only revise: revise per the comments, then write the showcase again.

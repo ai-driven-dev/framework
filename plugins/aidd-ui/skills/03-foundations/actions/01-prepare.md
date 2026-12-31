@@ -18,7 +18,7 @@ The request.
    - If vague, ask which token changes, and to which value.
    - Measure what it reaches per [engine](../references/engine.md), and show it.
    - Let the user include or leave its `same-value` tokens.
-   - Wait for the user's agreement.
+   - Wait for the user's agreement on what it reaches: a request to apply it is not that agreement.
    - If it is refused, stop.
 7. Read [write](02-write.md).
 

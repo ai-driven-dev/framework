@@ -15,11 +15,11 @@ The output of [write](02-write.md).
    - errors the [engine](../references/engine.md) says are about the code
    - errors the [engine](../references/engine.md) says another skill owes
    - `warning` lines, which are not errors
-5. Write the showcase per [engine](../references/engine.md), in the language the person writes in.
+5. Write the showcase per [engine](../references/engine.md).
 6. Reply with:
    - the tokens and the system written
    - the elements and screens the raise left, for a change
-   - an error left, in plain words, never a warning count
+   - an error left, in plain words
    - the `code` files listed, still holding old values, for a change
    - that the code is untouched
    - that each element created or raised is `proposed` until its review

@@ -27,4 +27,3 @@
 | control size | give each button, link, field and select a `min-height` from a token |
 | touch target | at least 24px, and the platform's floor when `system.md` raises it |
 | component look | each component in `uses` drawn as its render in `components/` draws it: same markup, same style. Never a look of the screen's own |
-| missing component | stop and name it. Never create it |
