@@ -137,7 +137,8 @@ const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
 const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
 const READ_ALL = "Before any work, read every file of this list whose content you do not already have.";
 const READ_NEEDED = "Read one of these when the task needs it.";
-const READ_ASKED = "Read one of these only when asked.";
+const EXTERNAL_DIR = `${MEMORY_DIR}/external/`;
+const READ_ASKED = `Read \`${EXTERNAL_DIR}\` only when asked.`;
 const ORDERS = new Set([READ_ALL, READ_NEEDED, READ_ASKED]);
 // The notes above the on-demand files and the other docs folders in a block of the former shape.
 const FORMER_NOTES = ["<!-- read on demand, not auto-loaded -->", "<!-- folders other plugins own, read on demand -->"];
@@ -176,6 +177,8 @@ function indexLine(root, file, prefix) {
   return `- [${title}](${prefix}${file})${description === null ? "" : `: ${description}`}`;
 }
 
+const isExternal = (file) => file.startsWith(EXTERNAL_DIR);
+
 /** Blank lines around the imports, so no loader swallows them as an HTML block. */
 function buildBlockLines(root, { rooted, onDemand }, syntax, prefix = "") {
   const lines = [];
@@ -184,9 +187,8 @@ function buildBlockLines(root, { rooted, onDemand }, syntax, prefix = "") {
   };
   if (syntax === "at") lines.push(...rooted.map((file) => `@${file}`));
   else list(READ_ALL, rooted);
-  const asked = (file) => partsOf(file)[0] === "external";
-  list(READ_NEEDED, onDemand.filter((file) => !asked(file)));
-  list(READ_ASKED, onDemand.filter(asked));
+  list(READ_NEEDED, onDemand.filter((file) => !isExternal(file)));
+  if (onDemand.some(isExternal)) lines.push("", READ_ASKED);
   if (lines[0] === "") lines.shift();
   return lines.length === 0 ? [] : ["", ...lines, ""];
 }
@@ -371,7 +373,7 @@ function sync(root, { onlyMissing = false } = {}) {
   const notSynced = [];
   if (!fs.existsSync(path.join(absolute, DOCS_DIR))) return notSynced;
   const lists = { rooted: rootFiles(absolute), onDemand: onDemandFiles(absolute), others: otherFolders(absolute) };
-  const wanted = [...lists.rooted, ...lists.onDemand];
+  const wanted = [...lists.rooted, ...lists.onDemand.map((file) => (isExternal(file) ? EXTERNAL_DIR : file))];
   const settle = (shown, original, { text, problem, held }, file) => {
     const misses = !onlyMissing || wanted.some((bankFile) => !original.includes(bankFile));
     if (problem !== undefined) {

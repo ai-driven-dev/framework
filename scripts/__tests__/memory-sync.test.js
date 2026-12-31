@@ -455,17 +455,36 @@ test("CLAUDE.md imports the root files and lists the others by title and descrip
   ]);
 });
 
-test("a file kept in external/ is listed apart, to read only when asked", () => {
-  const block = blockOf({ "aidd_docs/memory/internal/a.md": "# A\n", "aidd_docs/memory/external/b.md": "# B\n" });
-  assert.deepEqual(block.slice(-7), [
+test("external/ is named once, whatever it holds, to read only when asked", () => {
+  const block = blockOf({ "aidd_docs/memory/internal/a.md": "# A\n", "aidd_docs/memory/external/b.md": "# B\n", "aidd_docs/memory/external/c.md": "# C\n" });
+  assert.deepEqual(block.slice(-5), [
     "Read one of these when the task needs it.",
     "",
     "- [A](aidd_docs/memory/internal/a.md)",
     "",
-    "Read one of these only when asked.",
-    "",
-    "- [B](aidd_docs/memory/external/b.md)",
+    "Read `aidd_docs/memory/external/` only when asked.",
   ]);
+});
+
+test("the external files a former block listed give way to the one line, on a session start too", () => {
+  const former = `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\n<!-- read on demand, not auto-loaded -->\n- aidd_docs/memory/external/b.md\n\n${CLOSE}\n`;
+  const root = sandbox({ "CLAUDE.md": former, "aidd_docs/memory/external/b.md": "# B\n" });
+  try {
+    assert.deepEqual(sync(root, { onlyMissing: true }), []);
+    assert.equal(read(root, "CLAUDE.md"), `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\nRead \`aidd_docs/memory/external/\` only when asked.\n\n${CLOSE}\n`);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a block held by a team line but naming external/ misses none of its files", () => {
+  const team = `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\nRead \`aidd_docs/memory/external/\` only when asked.\n@docs/team-glossary.md\n\n${CLOSE}\n`;
+  const root = sandbox({ "CLAUDE.md": team, "aidd_docs/memory/external/b.md": "# B\n" });
+  try {
+    assert.deepEqual(sync(root, { onlyMissing: true }), []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("a description in quotes is listed without them, and a file with no title by its name", () => {

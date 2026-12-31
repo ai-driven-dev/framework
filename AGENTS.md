@@ -89,10 +89,6 @@ Read one of these when the task needs it.
 
 <!-- aidd_project_memory:end -->
 
-- If the block above is empty, run `ls -1tr aidd_docs/memory/` and read each file.
-- Load `aidd_docs/memory/external/*` when the user asks.
-- Load `aidd_docs/memory/internal/*` when the task needs it.
-
 <!-- aidd_rules:start -->
 Before editing a file, read each rule whose scope matches it.
 

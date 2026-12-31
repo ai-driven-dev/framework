@@ -84,7 +84,3 @@ Read one of these when the task needs it.
 - [Measurement may reach a hosted destination, and the destination is never ours to fix](aidd_docs/memory/internal/decisions/measurement-may-reach-a-hosted-destination.md): decision on sending telemetry outside
 
 <!-- aidd_project_memory:end -->
-
-- If the block above is empty, run `ls -1tr aidd_docs/memory/` and read each file.
-- Load `aidd_docs/memory/external/*` when the user asks.
-- Load `aidd_docs/memory/internal/*` when the task needs it.
