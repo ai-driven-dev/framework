@@ -17,9 +17,9 @@
     "REPO-03": {
       "op": "custom",
       "in": "marketplace.json",
-      "check": "sdlc-demo",
+      "check": "cited-skills",
       "fix": "names {cited}, which is not a skill of this repository",
-      "why": "a skill named in the guides or the animation that does not exist sends the reader to nothing"
+      "why": "a skill named in the README or the guides that does not exist sends the reader to nothing"
     },
     "REPO-04": {
       "op": "custom",

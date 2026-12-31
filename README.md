@@ -34,7 +34,7 @@ Unify **engineering teams** around **standardized workflows** and **shared best 
 
 From a rough idea to a reviewed pull request, inside the AI coding tool you already use.
 
-https://github.com/user-attachments/assets/92474f4c-053a-471d-9c62-16560b7a2a09
+https://github.com/user-attachments/assets/2a5c56fa-5f3c-42ce-96bf-24a6c45dd66e
 
 <sub>It adapts to you: delegate everything to the AI when you are sure of the task, or stay in the loop and approve the key steps.</sub>
 
