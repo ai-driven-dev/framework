@@ -119,10 +119,14 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | Group | File | Description |
 |-------|------|---|
-| `actions` | [01-test.md](skills/06-test/actions/01-test.md) | - |
-| `actions` | [02-test-journey.md](skills/06-test/actions/02-test-journey.md) | - |
+| `actions` | [01-list.md](skills/06-test/actions/01-list.md) | - |
+| `actions` | [02-specify.md](skills/06-test/actions/02-specify.md) | - |
 | `actions` | [03-characterize.md](skills/06-test/actions/03-characterize.md) | - |
-| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Write and iterate developer-side tests until they pass, validate a user journey end to end in the browser, or pin a scope's current behavior before refactoring it. Use when the user wants to add coverage, find what's untested, walk a flow while building it, or characterize code. Do NOT use for independent acceptance QA or reviewer evidence, auditing test health, or debugging a failure.` |
+| `actions` | [04-prove.md](skills/06-test/actions/04-prove.md) | - |
+| `assets` | [test-list.md](skills/06-test/assets/test-list.md) | - |
+| `assets` | [test-report.md](skills/06-test/assets/test-report.md) | - |
+| `references` | [quality-criteria.md](skills/06-test/references/quality-criteria.md) | - |
+| `-` | [SKILL.md](skills/06-test/SKILL.md) | `Writes tests from the expected behavior, or pins the current one, when the user wants tests added or code characterized before a change.` |
 
 #### `skills/08-debug`
 
