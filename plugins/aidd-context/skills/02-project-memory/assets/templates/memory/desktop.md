@@ -1,3 +1,7 @@
+---
+description: desktop app native access, packaging, updates
+---
+
 # Desktop
 
 ## Platform

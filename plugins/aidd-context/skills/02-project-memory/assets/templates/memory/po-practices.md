@@ -1,3 +1,7 @@
+---
+description: how the team researches, prioritizes and measures product work
+---
+
 # Product practices
 
 ## Research

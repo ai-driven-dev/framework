@@ -1,3 +1,7 @@
+---
+description: branch, commit and pull request rules
+---
+
 # VCS
 
 ## Platform

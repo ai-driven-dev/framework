@@ -1,3 +1,7 @@
+---
+description: mobile app screens, offline storage, permissions, release
+---
+
 # Mobile
 
 ## Platform

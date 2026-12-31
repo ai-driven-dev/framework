@@ -26,6 +26,7 @@
 | --- | --- |
 | A turn ends | the memory lines it wrote are checked, a lost line is named, and the AI is told what to fix |
 | A session starts or a turn ends | the context block of each AI context file lists the memory files |
+| You want another line in that list | change the `description` at the top of the memory file |
 | You add a line to the context block | kept, and the block stops updating until you remove it |
 | The memory drifts from the code | run the project-memory skill, `aidd-context:02-project-memory` |
 

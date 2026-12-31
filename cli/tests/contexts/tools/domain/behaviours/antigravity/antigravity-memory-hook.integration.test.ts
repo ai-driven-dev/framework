@@ -26,7 +26,7 @@ const PLUGIN_HOOKS = join(REPOSITORY_ROOT, "plugins", PLUGIN, "hooks");
 const PLUGIN_ROUTE_SAMPLE = 2;
 const OPEN = "<!-- aidd_project_memory:start -->";
 const CLOSE = "<!-- aidd_project_memory:end -->";
-const LINK = "[aidd_docs/memory/architecture.md](aidd_docs/memory/architecture.md)";
+const LINK = "- [Architecture](aidd_docs/memory/architecture.md)";
 
 const plugins = nativeOf(antigravity.plugins());
 const PLUGIN_DIR = join(".agents", "plugins", PLUGIN);

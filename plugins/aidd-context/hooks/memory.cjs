@@ -4,7 +4,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { markdownLines } = require("./lib/markdown.cjs");
+const { markdownLines, descriptionOf } = require("./lib/markdown.cjs");
 const { sessionOf, writeAtomic, sweepState } = require("./lib/hook-state.cjs");
 
 const DOCS_DIR = "aidd_docs";
@@ -135,7 +135,12 @@ const BLOCK_CLOSE = "<!-- aidd_project_memory:end -->";
 // Legacy markers, rewritten on the next run.
 const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
 const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
-const ON_DEMAND_NOTE = "<!-- read on demand, not auto-loaded -->";
+const READ_ALL = "Before any work, read every file of this list whose content you do not already have.";
+const READ_MATCHING = "Read one of these when your task matches it.";
+const READ_ASKED = "Read one of these only when asked.";
+const ORDERS = new Set([READ_ALL, READ_MATCHING, READ_ASKED]);
+// The note above the on-demand files in a block of the former shape.
+const FORMER_NOTE = "<!-- read on demand, not auto-loaded -->";
 const OWNED_NOTE = "<!-- folders other plugins own, read on demand -->";
 
 
@@ -165,18 +170,38 @@ function ownedFolders(root) {
     .sort();
 }
 
-function buildReference(syntax, file, prefix) {
-  return syntax === "link" ? `[${file}](${prefix}${file})` : `@${file}`;
+/** A bank file as an index line: its first heading, else its name, then its description when it has one. */
+function indexLine(root, file, prefix) {
+  const text = readTextOrNull(path.join(root, file)) ?? "";
+  const heading = markdownLines(text).find(({ kind, text: line }) => kind === "text" && /^#\s/u.test(line));
+  const title = heading?.text.replace(/^#\s+/u, "").replace(/[[\]]/gu, "").trim() || path.posix.basename(file, ".md");
+  const description = descriptionOf(text);
+  return `- [${title}](${prefix}${file})${description === null ? "" : `: ${description}`}`;
 }
 
 /** Blank lines around the imports, so no loader swallows them as an HTML block. */
-function buildBlockLines({ rooted, onDemand, owned }, syntax, prefix = "") {
-  const lines = rooted.map((file) => buildReference(syntax, file, prefix));
-  if (onDemand.length > 0) lines.push("", ON_DEMAND_NOTE, ...onDemand.map((file) => `- ${file}`));
+function buildBlockLines(root, { rooted, onDemand, owned }, syntax, prefix = "") {
+  const lines = [];
+  const list = (order, files) => {
+    if (files.length > 0) lines.push("", order, "", ...files.map((file) => indexLine(root, file, prefix)));
+  };
+  if (syntax === "at") lines.push(...rooted.map((file) => `@${file}`));
+  else list(READ_ALL, rooted);
+  const asked = (file) => partsOf(file)[0] === "external";
+  list(READ_MATCHING, onDemand.filter((file) => !asked(file)));
+  list(READ_ASKED, onDemand.filter(asked));
   if (owned.length > 0) lines.push("", OWNED_NOTE, ...owned.map((folder) => `- ${folder}`));
   if (lines[0] === "") lines.shift();
   return lines.length === 0 ? [] : ["", ...lines, ""];
 }
+
+/** What a block of the former shape held for the same files: the generator's own lines, so rewritten. */
+function formerLines({ rooted, onDemand }, syntax, prefix = "") {
+  return [FORMER_NOTE, ...rooted.map((file) => (syntax === "link" ? `[${file}](${prefix}${file})` : `@${file}`)), ...onDemand.map((file) => `- ${file}`)];
+}
+
+// An index line is the generator's whatever its title and description say: both are edited in the file it names.
+const INDEX_LINE = /^- \[[^\]]*\]\((?:\.\.\/)*aidd_docs\/memory\/[^\s)]+\)(?:: .*)?$/u;
 
 // A line the generator no longer writes is its to rewrite only as a bare path to what is gone.
 const BARE_PATHS = [
@@ -186,7 +211,7 @@ const BARE_PATHS = [
 ];
 
 function isGeneratedLine(line, written, root) {
-  if (line === "" || line === ON_DEMAND_NOTE || line === OWNED_NOTE || written.has(line)) return true;
+  if (line === "" || ORDERS.has(line) || line === OWNED_NOTE || written.has(line) || INDEX_LINE.test(line)) return true;
   for (const shape of BARE_PATHS) {
     const match = shape.exec(line);
     if (match) return !fs.existsSync(path.join(root, match[1]));
@@ -256,7 +281,7 @@ function existingTargets(root) {
 }
 
 /** A file holding no block is left as it is: the wiring adds the markers, never the sync. */
-function filledBlock(original, inner, root) {
+function filledBlock(original, inner, former, root) {
   const current = findBlock(original, BLOCK_OPEN, BLOCK_CLOSE, LOOSE_MARKER);
   const legacy = findBlock(original, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, LOOSE_LEGACY_MARKER);
   const problem = blockProblem(original, current, legacy);
@@ -266,7 +291,7 @@ function filledBlock(original, inner, root) {
   const migrated = migrateLegacyMarkers(original, legacy);
   const found = findBlock(migrated, BLOCK_OPEN, BLOCK_CLOSE, LOOSE_MARKER);
   if (found.status !== "ok") return { problem: "duplicated-marker" };
-  const foreign = foreignLine(migrated.split("\n").map((line) => line.replace(/\r$/u, "")), found, inner, root);
+  const foreign = foreignLine(migrated.split("\n").map((line) => line.replace(/\r$/u, "")), found, [...inner, ...former], root);
   if (foreign !== null) return { held: foreign };
   return { text: spliceBlock(migrated, found, inner) };
 }
@@ -363,7 +388,7 @@ function sync(root, { onlyMissing = false } = {}) {
   for (const target of existingTargets(absolute)) {
     const original = readTextOrNull(target.file);
     if (original === null) continue;
-    settle(target.path, original, filledBlock(original, buildBlockLines(lists, target.syntax, target.prefix), absolute), target.file);
+    settle(target.path, original, filledBlock(original, buildBlockLines(absolute, lists, target.syntax, target.prefix), formerLines(lists, target.syntax, target.prefix), absolute), target.file);
   }
 
   // Copilot reads AGENTS.md: its own file's old block becomes the pointer, unless it is AGENTS.md.
@@ -371,7 +396,7 @@ function sync(root, { onlyMissing = false } = {}) {
   const original = readTextOrNull(copilot);
   const sharesTarget = ["CLAUDE.md", "AGENTS.md"].some((name) => realish(path.join(absolute, name)) === realish(copilot));
   if (original !== null && !sharesTarget) {
-    const oldBlock = [...buildBlockLines(lists, "link", "../"), ...buildBlockLines(lists, "at")];
+    const oldBlock = [...formerLines(lists, "link", "../"), ...formerLines(lists, "at"), ...buildBlockLines(absolute, lists, "at")];
     settle(COPILOT_FILE, original, pointedText(original, oldBlock, absolute), copilot);
   }
 

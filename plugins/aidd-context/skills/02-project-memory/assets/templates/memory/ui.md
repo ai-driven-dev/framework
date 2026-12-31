@@ -1,3 +1,7 @@
+---
+description: styling, shared components, forms, routes, accessibility
+---
+
 # UI
 
 {{Does `aidd_docs/ui/` exist? Then the detail and the design system live there: point to it and copy none of it.}}

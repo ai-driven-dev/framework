@@ -1,3 +1,7 @@
+---
+description: external services and how to access them
+---
+
 # Ecosystem
 
 {{Which tools outside the repo does the project use? Draw one edge per actor access and per hand-off, then delete this line.}}

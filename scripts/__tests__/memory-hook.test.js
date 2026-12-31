@@ -172,7 +172,7 @@ test("Stop runs the sync: a new on-demand file reaches the context block, silent
   const root = project({ "AGENTS.md": PAIR });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
   assert.equal(stopped(root), null);
-  assert.match(fs.readFileSync(path.join(root, "AGENTS.md"), "utf8"), /^- aidd_docs\/memory\/internal\/new\.md$/mu);
+  assert.match(fs.readFileSync(path.join(root, "AGENTS.md"), "utf8"), /^- \[New\]\(aidd_docs\/memory\/internal\/new\.md\)$/mu);
 });
 
 test("Stop fills a marker pair added to a context file, and answers nothing", () => {

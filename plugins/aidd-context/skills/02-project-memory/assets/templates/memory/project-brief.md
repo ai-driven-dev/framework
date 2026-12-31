@@ -1,3 +1,7 @@
+---
+description: what the product does, for whom, vocabulary, business rules
+---
+
 # Project Brief
 
 ## Purpose

@@ -7,7 +7,9 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { ERROR, rootFiles, lintFile, formatFindings } = require("./lib/memory-lint.cjs");
-const { CONTEXT_FILES: TOOL_FILES, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, hostsReport } = require("./lib/detect.cjs");
+const { descriptionOf } = require("./lib/markdown.cjs");
+const { withEntry, newConfig } = require("./lib/instructions-entry.cjs");
+const { CONTEXT_FILES: TOOL_FILES, INSTRUCTION_CONFIGS, MEMORY_ENTRY, loadsMemory, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, hostsReport } = require("./lib/detect.cjs");
 
 const MEMORY_DIR = "aidd_docs/memory";
 const DOCS_README = "aidd_docs/README.md";
@@ -26,6 +28,8 @@ const ACCEPTED_NAMES = Object.freeze({
 
 const COPILOT_FILE = ".github/copilot-instructions.md";
 const COPILOT_POINTER = "Project memory: [AGENTS.md](../AGENTS.md).";
+
+const PROBLEMS = { "not-an-object": "it is not a valid JSON or JSONC object", "not-a-list": "its \"instructions\" is not a list" };
 
 const USAGE = "usage: project-memory.cjs changes | detect | scaffold [file...] | wire <tool...> | check";
 
@@ -50,6 +54,17 @@ function misplacedFolders(root) {
     .sort();
 }
 
+/** Each bank file, its folders included, whose front matter holds no description. */
+function undescribed(root) {
+  const dir = path.join(root, MEMORY_DIR);
+  if (!exists(dir)) return [];
+  return fs
+    .readdirSync(dir, { recursive: true })
+    .map((file) => `${MEMORY_DIR}/${file.split(path.sep).join("/")}`)
+    .filter((file) => file.endsWith(".md") && path.posix.basename(file) !== "README.md" && descriptionOf(readText(path.join(root, file))) === null)
+    .sort();
+}
+
 function changes(root) {
   const base = git(root, ["log", "-1", "--format=%H", "--", MEMORY_DIR]) || null;
   const lines = [];
@@ -63,6 +78,7 @@ function changes(root) {
     lines.push(files.length === 0 ? "changed since: nothing" : "changed since:", ...files.map((file) => `- ${file}`));
   }
   for (const folder of misplacedFolders(root)) lines.push(`misplaced folder: ${folder}`);
+  for (const file of undescribed(root)) lines.push(`no description: ${file}`);
   return lines;
 }
 
@@ -123,6 +139,22 @@ function wireCopilot(root) {
   return `${COPILOT_FILE}: pointer added`;
 }
 
+/** The config entry that loads the memory whole; a config it cannot edit is left as it is and named. */
+function wireConfig(root, tool) {
+  if (loadsMemory(root, tool)) return `${tool}: kept, its config loads the memory`;
+  const { files, create = files[0] } = INSTRUCTION_CONFIGS[tool];
+  const file = files.find((candidate) => exists(path.join(root, candidate)));
+  if (file === undefined) {
+    fs.mkdirSync(path.dirname(path.join(root, create)), { recursive: true });
+    fs.writeFileSync(path.join(root, create), newConfig(MEMORY_ENTRY));
+    return `${create}: created`;
+  }
+  const { text, problem } = withEntry(readText(path.join(root, file)), MEMORY_ENTRY);
+  if (problem) return `${file}: not edited, ${PROBLEMS[problem]}; add ${JSON.stringify(MEMORY_ENTRY)} to its "instructions" list`;
+  fs.writeFileSync(path.join(root, file), text);
+  return `${file}: memory entry added`;
+}
+
 function wire(root, tools) {
   if (tools.length === 0) throw new UsageError(`name a tool: ${Object.keys(TOOL_FILES).join(", ")}`);
   const unknown = tools.filter((tool) => !Object.hasOwn(TOOL_FILES, tool));
@@ -130,6 +162,8 @@ function wire(root, tools) {
   // A file linked to another holds the markers once the first is wired, so it is kept.
   const lines = [...new Set(tools.map((tool) => TOOL_FILES[tool]))].map((file) => wireContext(root, file));
   if (tools.includes("copilot")) lines.push(wireCopilot(root));
+  // In the table's order: Kilo reads the OpenCode config, so OpenCode's entry serves both.
+  for (const tool of Object.keys(INSTRUCTION_CONFIGS)) if (tools.includes(tool)) lines.push(wireConfig(root, tool));
   return lines;
 }
 
