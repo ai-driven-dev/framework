@@ -1,10 +1,12 @@
 ---
 name: 02-project-memory
-description: Sets up, refreshes or wires the project memory, on any request about it, even a bare "check", but not for a one-file edit.
+description: Set up, refresh or wire the project memory of its architecture, conventions and decisions into your AI tools. Use for any project memory request, even a bare "check". Not for one-file edits.
 argument-hint: setup | refresh
 ---
 
 # Project Memory
+
+## Actions
 
 ```mermaid
 flowchart LR
@@ -18,5 +20,7 @@ flowchart LR
 
 ## Transversal rules
 
-- Ask everything in one message, then wait.
-- Fix a call the script rejects from what it prints, never by doing its work by hand.
+- Ask everything in one message, then wait; never ask twice.
+- Edit no memory file outside write.
+- When the skill's script rejects a call, fix the call from what it prints; never do its work by hand.
+- Fix each error the script's check gives on a line you wrote; keep a warned line the code confirms.

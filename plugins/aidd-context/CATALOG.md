@@ -98,7 +98,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [review-protocol.md](skills/02-project-memory/references/review-protocol.md) | - |
 | `references` | [tools.md](skills/02-project-memory/references/tools.md) | - |
 | `scripts` | [project-memory.cjs](skills/02-project-memory/scripts/project-memory.cjs) | - |
-| `-` | [SKILL.md](skills/02-project-memory/SKILL.md) | `Sets up, refreshes or wires the project memory, on any request about it, even a bare "check", but not for a one-file edit.` |
+| `-` | [SKILL.md](skills/02-project-memory/SKILL.md) | `Set up, refresh or wire the project memory of its architecture, conventions and decisions into your AI tools. Use for any project memory request, even a bare "check". Not for one-file edits.` |
 
 #### `skills/03-context-generate`
 

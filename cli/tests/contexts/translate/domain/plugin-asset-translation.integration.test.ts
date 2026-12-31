@@ -85,7 +85,7 @@ describe("installing the plugin carries a skill's own script, on every tool", ()
 
     // Verbatim artefacts must not turn every skill into one: this one is still converted.
     expect(installed?.content).not.toBe(pluginFile("skills/02-project-memory/SKILL.md"));
-    expect(installed?.content).toContain("# Project Memory");
+    expect(installed?.content).toContain("memory of its architecture");
   });
 
   /** Each tool rewrites its own directory's paths: one shared sample would pass three by luck. */

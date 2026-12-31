@@ -524,10 +524,10 @@ const namesIn = (cell) => [...cell.matchAll(/`([^`]+\.md)`/gu)].map((match) => m
 
 test("the script's row files, always files and accepted names are the capability table's", () => {
   const { ROW_FILES, ALWAYS_WRITTEN, ACCEPTED_NAMES } = require(SCRIPT);
-  const rows = tableRows("capabilities.md").filter((cells) => cells.length === 6);
+  const rows = tableRows("capabilities.md").filter((cells) => cells.length === 8);
   assert.deepEqual([...ROW_FILES].sort(), rows.flatMap((cells) => namesIn(cells[2])).sort());
-  assert.deepEqual([...ALWAYS_WRITTEN].sort(), rows.filter((cells) => cells[3] === "always").flatMap((cells) => namesIn(cells[2])).sort());
-  const accepted = Object.fromEntries(rows.filter((cells) => namesIn(cells[4]).length > 0).map((cells) => [namesIn(cells[2])[0], namesIn(cells[4])]));
+  assert.deepEqual([...ALWAYS_WRITTEN].sort(), rows.filter((cells) => cells[5] === "yes").flatMap((cells) => namesIn(cells[2])).sort());
+  const accepted = Object.fromEntries(rows.filter((cells) => namesIn(cells[6]).length > 0).map((cells) => [namesIn(cells[2])[0], namesIn(cells[6])]));
   assert.deepEqual(ACCEPTED_NAMES, accepted);
   for (const name of Object.values(accepted).flat()) assert.ok(!ROW_FILES.includes(name), `${name} is accepted and also a row file`);
 });
