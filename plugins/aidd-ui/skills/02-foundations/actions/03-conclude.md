@@ -14,7 +14,7 @@ The engine, the files written and, for a change, the versions raised.
 3. Reply with:
    - the tokens and the system written
    - for a change, the elements and screens to review again, and those the raise left
-   - for a change, the `same-value` tokens left as they were
+   - for a change, the `same-value` tokens and the other themes left as they were
    - an error left, in plain words
    - for a change, the parts of the app still holding old values, by their plain names
    - that the code is untouched

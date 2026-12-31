@@ -18,6 +18,7 @@ The request.
    - If the request names no value, ask which one, and wait.
    - Measure what it reaches per [engine](../references/engine.md).
    - For a value the request names, go on without asking, and leave its `same-value` tokens as they are.
+   - Given with no theme, it is the base theme's: every other theme keeps the value it showed, written in its own file if it inherited it.
    - To rename or remove a token, show what it reaches, and wait for the user's agreement: if it is refused, stop.
 7. Read [write](02-write.md).
 
