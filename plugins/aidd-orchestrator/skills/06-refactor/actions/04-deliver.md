@@ -37,6 +37,6 @@ flowchart TD
 
 - Launch every phase's executor at once, whatever its Depends on, each in its own worktree and branch, or one after another when the host cannot isolate a worktree.
 - Have each phase executor leave a test needing a phase not merged yet to the reconciling executor.
-- Merge the phase branches in Depends on order, then remove their worktrees.
+- Merge the phase branches in Depends on order and remove their worktrees, handing a conflict unresolved to the reconciling executor with the phases that share the file.
 - Preserve behaviour, in small steps, tests green after each step.
 - Brief the executor with the findings, or the push hook's failure, as its Findings to answer.
