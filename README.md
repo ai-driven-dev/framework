@@ -77,33 +77,54 @@ For a native plugin install, [choose your tool](docs/INSTALL.md#marketplace). Th
 
 ## Quick start
 
-Set up your project once, then pick a flow for each need:
+Build your harness once and keep it alive, then pick a flow for each need:
 
 ```mermaid
-flowchart LR
-  memory["<b>1. Memory</b><br/>the AI learns<br/>your project"] --> harness["<b>2. Harness</b><br/>you add your<br/>own way of working"] --> flow["<b>3. Flow</b><br/>you pick the one<br/>that fits the need"]
-  flow -. "next need" .-> flow
-  onboard(["<b>onboard</b><br/>shows your next step"]) -.-> memory & harness & flow
+%%{init: {"flowchart": {"wrappingWidth": 340, "rankSpacing": 24, "nodeSpacing": 24}}}%%
+flowchart TB
+  subgraph harness["<b>1. Build your harness</b>"]
+    direction TB
+    memory["<b>Initialize your context engineering</b><br/>/aidd-context:02-project-memory"]
+    subgraph generate["<b>Make it yours, keep it alive</b>"]
+      direction TB
+      rule["<b>Rule</b><br/>/aidd-context:05-rule-generate"]
+      skill["<b>Skill</b><br/>/aidd-context:04-skill-generate"]
+      agent["<b>Agent</b><br/>/aidd-context:06-agent-generate"]
+      hook["<b>Hook</b><br/>/aidd-context:08-hook-generate"]
+      own["<b>Your own flow</b><br/>/aidd-context:15-flow-generate"]
+      learn["<b>What you just learned</b><br/>/aidd-context:10-learn"]
+      rule ~~~ agent ~~~ own
+      skill ~~~ hook ~~~ learn
+    end
+    memory --> generate
+  end
+  subgraph flows["<b>2. Choose your flow</b>"]
+    direction TB
+    sdlc["<b>Feature</b><br/>/aidd-orchestrator:01-sdlc"]
+    bug["<b>Bug</b><br/>/aidd-orchestrator:03-fix-bug"]
+    small["<b>Small change</b><br/>/aidd-orchestrator:04-small-change"]
+    refactor["<b>Refactor</b><br/>/aidd-orchestrator:06-refactor"]
+    answer["<b>Review comments</b><br/>/aidd-orchestrator:05-answer-review"]
+    backlog["<b>Backlog</b><br/>/aidd-orchestrator:02-backlog"]
+    sdlc ~~~ small ~~~ answer
+    bug ~~~ refactor ~~~ backlog
+  end
+  approve(["<b>3. Develop: you approve the key steps</b>"])
+  harness --> flows --> approve
 
-  classDef step fill:#e9ddff,stroke:#8250df,color:#3b1d78
-  classDef guide fill:#fff,stroke:#8250df,stroke-dasharray:4,color:#3b1d78
-  class memory,harness,flow step
-  class onboard guide
+  classDef context fill:#e9ddff,stroke:#8250df,color:#3b1d78
+  classDef flow fill:#ddf4ff,stroke:#0969da,color:#0a3069
+  classDef human fill:#dafbe1,stroke:#1a7f37,color:#0f5323
+  classDef zone fill:none,stroke:#8c959f,stroke-dasharray:4
+  class memory,rule,skill,agent,hook,own,learn context
+  class sdlc,bug,small,refactor,answer,backlog flow
+  class approve human
+  class harness,generate,flows zone
 ```
-
-| Step | You want | Run |
-| --- | --- | --- |
-| **1. Memory** | the AI to know your project | `/aidd-context:02-project-memory` |
-| **2. Harness** | a rule it always follows | `/aidd-context:05-rule-generate` |
-| | a skill for what you repeat | `/aidd-context:04-skill-generate` |
-| | an agent, a hook, your own flow | [all generators](docs/GUIDES.md#3-harness-engineering) |
-| **3. Flow** | a feature | `/aidd-orchestrator:01-sdlc` |
-| | a bug fixed | `/aidd-orchestrator:03-fix-bug` |
-| | a small change | `/aidd-orchestrator:04-small-change` |
-| | anything else | [all flows](docs/GUIDES.md#4-flows) |
 
 - **Not sure where you are?** `/aidd-context:00-onboard` reads your project and points to the next step.
 - A flow stops for your approval; `--auto` skips the stops.
+- Every command, by goal: [guides](docs/GUIDES.md).
 
 ## Plugins
 
