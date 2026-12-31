@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Vitest picks the specs importing a change; plugin specs reach theirs by path, so text is read.
 
-// Only the specs naming a changed file, or the skill holding it, run here: CI runs the whole suite.
+// Only the specs naming a changed file, or a folder they reach it from, run here: CI runs them all.
 // `--specs-only` runs only the specs, and runs all of them when nothing changed since HEAD: that is
 // CI's whole-tree check. It takes no file list: lefthook splits `{staged_files}` into chunks under
 // --all-files, and each chunk would replay the whole suite.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, posix, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,7 +54,10 @@ function namesOf(file) {
   if (file.startsWith(`${PLUGIN_SUITE_DIR}/`) && file.endsWith(".test.js")) return [];
   if (parts[0] === "plugins") {
     // A skill, or a plugin's hooks or agents, is what a spec reaches into.
-    return [file, parts.slice(0, parts[2] === "skills" ? 4 : 3).join("/")];
+    const reached = parts.slice(0, parts[2] === "skills" ? 4 : 3).join("/");
+    // Closed by a quote, the plugin or its skills folder is a base the spec joins the rest onto.
+    const bases = [parts.slice(0, 2), parts.slice(0, 3)].map((base) => base.join("/"));
+    return [file, reached, ...bases.flatMap((base) => [`${base}"`, `${base}'`, `${base}\``])];
   }
   const folder = parts.slice(0, -1).join("/");
   const names = [file];
@@ -64,14 +67,32 @@ function namesOf(file) {
   return names;
 }
 
-/** A spec is its own dependency, so editing one runs it. */
+/** The spec and the helpers of the suite it requires, directly or not, each with its text. */
+function sourcesOf(spec) {
+  const texts = new Map();
+  const queue = [spec];
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    if (texts.has(file)) continue;
+    const text = readFileSync(join(ROOT, file), "utf8");
+    texts.set(file, text);
+    for (const [, required] of text.matchAll(/(?:require\(|from |import\()\s*["'](\.[^"']+)["']/gu)) {
+      const target = posix.join(posix.dirname(file), required);
+      const helper = [target, `${target}.js`, `${target}.cjs`].find(
+        (path) => path.startsWith(`${PLUGIN_SUITE_DIR}/`) && /\.[cm]?js$/u.test(path) && existsSync(join(ROOT, path))
+      );
+      if (helper !== undefined) queue.push(helper);
+    }
+  }
+  return texts;
+}
+
+/** A spec, or a helper it requires, is its own dependency: editing one runs the spec. */
 function pluginSpecsReaching(files) {
   const names = files.flatMap(namesOf);
   return allSpecs().filter((spec) => {
-    const path = `${PLUGIN_SUITE_DIR}/${spec}`;
-    if (files.includes(path)) return true;
-    const text = readFileSync(join(ROOT, path), "utf8");
-    return names.some((name) => text.includes(name));
+    const sources = sourcesOf(`${PLUGIN_SUITE_DIR}/${spec}`);
+    if (files.some((file) => sources.has(file))) return true;
+    return [...sources.values()].some((text) => names.some((name) => text.includes(name)));
   });
 }
 
