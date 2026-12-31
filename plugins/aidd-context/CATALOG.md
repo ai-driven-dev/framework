@@ -24,6 +24,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/11-explore`](#skills11-explore)
   - [`skills/12-cook`](#skills12-cook)
   - [`skills/13-access-check`](#skills13-access-check)
+  - [`skills/14-schedule-generate`](#skills14-schedule-generate)
 
 ---
 
@@ -102,7 +103,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 
 | File | Description |
 |------|---|
-| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command or hook to its generator when the kind is unnamed, not for listing existing artifacts.` |
+| [SKILL.md](skills/03-context-generate/SKILL.md) | `Routes a request to generate a skill, rule, agent, command, hook or scheduled task when the kind is unnamed, not for listing existing artifacts.` |
 
 #### `skills/04-skill-generate`
 
@@ -270,4 +271,13 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [01-check.md](skills/13-access-check/actions/01-check.md) | - |
 | `assets` | [access-report.md](skills/13-access-check/assets/access-report.md) | - |
 | `-` | [SKILL.md](skills/13-access-check/SKILL.md) | `Checks read-only each link of the project's ecosystem against this machine's access, when the user wants to verify or diagnose service access.` |
+
+#### `skills/14-schedule-generate`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-configure.md](skills/14-schedule-generate/actions/01-configure.md) | - |
+| `actions` | [02-test.md](skills/14-schedule-generate/actions/02-test.md) | - |
+| `assets` | [task-prompt.md](skills/14-schedule-generate/assets/task-prompt.md) | - |
+| `-` | [SKILL.md](skills/14-schedule-generate/SKILL.md) | `Configures a scheduled agent task and proves it on one real run, when the user wants to schedule agent work or test an existing scheduled task.` |
 
