@@ -88,7 +88,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [cases.md](skills/01-brand/references/cases.md) | - |
 | `references` | [engine.md](skills/01-brand/references/engine.md) | - |
 | `references` | [variants.md](skills/01-brand/references/variants.md) | - |
-| `-` | [SKILL.md](skills/01-brand/SKILL.md) | `Starts a project's design with its brand, or evolves it, when nothing is designed yet or its identity, users or tone change, not tokens or screens.` |
+| `-` | [SKILL.md](skills/01-brand/SKILL.md) | `Starts a project's design with its brand and style guide, or evolves them, when nothing is designed or its identity, users or tone change, not tokens.` |
 
 #### `skills/02-foundations`
 
