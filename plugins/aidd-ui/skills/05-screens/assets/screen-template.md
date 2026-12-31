@@ -16,6 +16,11 @@ code: {{the route's file, as path#Export@version}}
 
 {{what the screen shows, and its main action}}
 
+## Capture
+
+- {{first state}}: {{what loads it}}
+- {{next state}}: {{what loads it}}
+
 <!--
 - Replace every `{{...}}` and delete every comment.
 - Delete the `code` line unless the app shows this screen today.

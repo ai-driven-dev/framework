@@ -19,11 +19,7 @@ The request.
    - Else take each `proposed` one the showcase lists to review.
    - If there is none, stop and say so.
 6. For each coded screen, list the captures it needs, per [review](../references/review.md).
-7. Take the task folder the user named.
-   - Else the one `history.md` names for this work, any step.
-   - Else, for new work the person names, one under `aidd_docs/tasks/`.
-   - Never ask for it, and never mention it to the user.
-   - It need not exist: only `history.md` rows cite it.
+7. Take the task folder per [engine](../references/engine.md).
 8. Read [propose](02-propose.md).
 
 ## Output

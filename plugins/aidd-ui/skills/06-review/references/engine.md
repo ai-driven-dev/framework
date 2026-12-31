@@ -11,6 +11,16 @@
 - Never bypass a hook.
 - Record the history without asking, and change only what was named.
 
+## Task folder
+
+The first row that applies decides. Never ask about it or mention it; it need not exist.
+
+| When | Folder |
+| --- | --- |
+| The request names one | that one |
+| `history.md` names one for this work | that one |
+| It starts new work | a new one under `aidd_docs/tasks/` |
+
 ## Steps
 
 | Step | Command |

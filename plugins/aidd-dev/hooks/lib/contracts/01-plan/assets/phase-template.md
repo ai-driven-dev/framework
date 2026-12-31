@@ -17,7 +17,7 @@ status: pending
 
 ## Wireframe
 
-<!-- Screen layout phase only (page, view, panel), per [wireframe conventions](../references/wireframe-conventions.md). -->
+<!-- Screen layout phase only (page, view, panel): a sketch per [wireframe conventions](../references/wireframe-conventions.md), or a link to the design the source gives. -->
 
 ```txt
 {{the confirmed wireframe}}
