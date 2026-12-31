@@ -1,6 +1,6 @@
 ---
 name: 05-screens
-description: Writes a project's screens, or carries a change, when the user wants to dress a wireframe, change or drop a screen, not brand, components or journeys.
+description: Dresses a project's wireframes as screens, or changes or drops one, when its design system is laid, not to start a design, a brand or a journey.
 argument-hint: request
 ---
 # Screens

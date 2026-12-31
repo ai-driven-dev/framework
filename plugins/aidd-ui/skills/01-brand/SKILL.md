@@ -1,6 +1,6 @@
 ---
 name: 01-brand
-description: Writes or evolves a project's brand and style guide when the user wants its identity, users and tone, not tokens or screens.
+description: Starts a project's design with its brand, or evolves it, when nothing is designed yet or its identity, users or tone change, not tokens or screens.
 argument-hint: request
 ---
 # Brand

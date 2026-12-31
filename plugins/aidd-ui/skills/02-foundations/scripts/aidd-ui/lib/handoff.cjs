@@ -18,7 +18,7 @@ const NAME_THE_CODE = `Once built, name in \`${UI_DIR}/system.md\` what it does 
 /** What the code owes the design system: to be named once it exists, then its token files at the design's values. */
 function systemTasks(project) {
   const files = codeTokens(project).map((file) => `\`${file}\``).join(", ");
-  return [...(codeRoots(project).length ? [] : [NAME_THE_CODE]), ...(files ? [`The app keeps its tokens in ${files}: give them the values of \`${cssFileOf(project)}\`.`] : [])];
+  return [...(codeRoots(project).length ? [] : [NAME_THE_CODE]), ...(files ? [`The app keeps its tokens in ${files}: give them the values of \`${cssFileOf(project)}\` in the phase of the first screen.`] : [])];
 }
 
 /** A markdown table of `header` and `rows`. */

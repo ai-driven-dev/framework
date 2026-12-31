@@ -88,7 +88,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [cases.md](skills/01-brand/references/cases.md) | - |
 | `references` | [engine.md](skills/01-brand/references/engine.md) | - |
 | `references` | [variants.md](skills/01-brand/references/variants.md) | - |
-| `-` | [SKILL.md](skills/01-brand/SKILL.md) | `Writes or evolves a project's brand and style guide when the user wants its identity, users and tone, not tokens or screens.` |
+| `-` | [SKILL.md](skills/01-brand/SKILL.md) | `Starts a project's design with its brand, or evolves it, when nothing is designed yet or its identity, users or tone change, not tokens or screens.` |
 
 #### `skills/02-foundations`
 
@@ -152,7 +152,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [look.md](skills/05-screens/references/look.md) | - |
 | `references` | [screens.md](skills/05-screens/references/screens.md) | - |
 | `references` | [variants.md](skills/05-screens/references/variants.md) | - |
-| `-` | [SKILL.md](skills/05-screens/SKILL.md) | `Writes a project's screens, or carries a change, when the user wants to dress a wireframe, change or drop a screen, not brand, components or journeys.` |
+| `-` | [SKILL.md](skills/05-screens/SKILL.md) | `Dresses a project's wireframes as screens, or changes or drops one, when its design system is laid, not to start a design, a brand or a journey.` |
 
 #### `skills/06-review`
 

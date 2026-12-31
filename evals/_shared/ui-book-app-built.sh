@@ -9,10 +9,10 @@ cat >> src/ui/home.css <<'CSS'
 CSS
 cat > src/ui/views.tmp <<'JS'
 const views = {
-  default: '<h1>My books</h1><ul><li><span>Middlemarch</span><span class="badge">Read</span></li><li><span>Walden</span><span class="badge">Reading</span></li><li><span>Beloved</span><span class="badge">To read</span></li></ul><button>Add a book</button>',
-  empty: "<h1>My books</h1><p>No book yet.</p><button>Add your first book</button>",
-  loading: "<h1>My books</h1><p>Loading your books…</p>",
-  error: "<h1>My books</h1><p>Your books could not be loaded.</p><button>Try again</button>",
+  default: `<h1>My books</h1><ul><li><span>Middlemarch</span><span class="badge">Read</span></li><li><span>Walden</span><span class="badge">Reading</span></li><li><span>Beloved</span><span class="badge">To read</span></li></ul>${button("Add a book")}`,
+  empty: `<h1>My books</h1><p>No book yet.</p>${button("Add your first book")}`,
+  loading: `<h1>My books</h1><p>Loading your books…</p>`,
+  error: `<h1>My books</h1><p>Your books could not be loaded.</p>${button("Try again")}`,
 };
 JS
 sed '1,6d' src/ui/home.js >> src/ui/views.tmp && mv src/ui/views.tmp src/ui/home.js
