@@ -104,11 +104,15 @@ const KIBIBYTE = 1024;
 const MEBIBYTE = KIBIBYTE * KIBIBYTE;
 const GIT_LISTING_MEBIBYTES = 64;
 const GIT_LISTING_BYTES = GIT_LISTING_MEBIBYTES * MEBIBYTE;
+// Under the hook's 5 s bound, so a git that hangs leaves time to read the tree and answer.
+const MS_PER_SECOND = 1000;
+const GIT_LISTING_SECONDS = 3;
+const GIT_LISTING_MS = GIT_LISTING_SECONDS * MS_PER_SECOND;
 
 /** A caller's git variable never points the listing at another repository; null outside one. */
 function listedByGit(project, roots) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")));
-  const run = spawnSync("git", ["-C", project.root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...roots], { env, encoding: "utf8", maxBuffer: GIT_LISTING_BYTES });
+  const run = spawnSync("git", ["-C", project.root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ...roots], { env, encoding: "utf8", maxBuffer: GIT_LISTING_BYTES, timeout: GIT_LISTING_MS });
   if (run.error || run.status !== 0) return null;
   // A tracked file deleted from the disk, or a submodule's folder, is no file to read.
   return run.stdout.split("\0").filter((file) => file && fs.lstatSync(path.join(project.root, file), { throwIfNoEntry: false })?.isFile());

@@ -34,6 +34,7 @@ The first row that applies decides. Never ask about it or mention it; it need no
 | write 5, generate the stylesheet | `node <engine> tokens`, until it exits 0 |
 | write 6, record what this run created | `node <engine> bump --task <task folder> --created <id>…` |
 | conclude 1 and 4, validate | `node <engine> validate` |
+| conclude 5, look at what the change reached | `node <engine> look <render.html>…` |
 | conclude 6, write the showcase | `node <engine> showcase --lang <code>` |
 
 ## Owed

@@ -17,6 +17,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/05-screens`](#skills05-screens)
   - [`skills/06-review`](#skills06-review)
   - [`skills/07-handoff`](#skills07-handoff)
+  - [`skills/08-audit`](#skills08-audit)
 
 ---
 
@@ -57,12 +58,14 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [host.cjs](hooks/lib/host.cjs) |
 | [html.cjs](hooks/lib/html.cjs) |
 | [literals.cjs](hooks/lib/literals.cjs) |
+| [look.cjs](hooks/lib/look.cjs) |
 | [markdown.cjs](hooks/lib/markdown.cjs) |
 | [model.cjs](hooks/lib/model.cjs) |
 | [project.cjs](hooks/lib/project.cjs) |
 | [records.cjs](hooks/lib/records.cjs) |
 | [renders.cjs](hooks/lib/renders.cjs) |
 | [resolver.cjs](hooks/lib/resolver.cjs) |
+| [review.cjs](hooks/lib/review.cjs) |
 | [script.cjs](hooks/lib/script.cjs) |
 | [showcase.cjs](hooks/lib/showcase.cjs) |
 | [steps.cjs](hooks/lib/steps.cjs) |
@@ -98,7 +101,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [cases.md](skills/02-brand/references/cases.md) | - |
 | `references` | [engine.md](skills/02-brand/references/engine.md) | - |
 | `references` | [variants.md](skills/02-brand/references/variants.md) | - |
-| `-` | [SKILL.md](skills/02-brand/SKILL.md) | `Writes or evolves a project's brand by comparing directions when the user wants to set its identity, users and tone, not tokens or screens.` |
+| `-` | [SKILL.md](skills/02-brand/SKILL.md) | `Writes or evolves a project's brand and style guide by comparing directions when the user wants its identity, users and tone, not tokens or screens.` |
 
 #### `skills/03-foundations`
 
@@ -132,7 +135,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [look.md](skills/04-components/references/look.md) | - |
 | `references` | [variants.md](skills/04-components/references/variants.md) | - |
 | `references` | [versions.md](skills/04-components/references/versions.md) | - |
-| `-` | [SKILL.md](skills/04-components/SKILL.md) | `Writes a project's components and assets, or carries a component change, when the user wants to add, extract or change one, not brand or screens.` |
+| `-` | [SKILL.md](skills/04-components/SKILL.md) | `Writes a project's components and assets, or carries a change, when the user wants to add, extract, change or retire one, not brand or screens.` |
 
 #### `skills/05-screens`
 
@@ -159,12 +162,11 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-choose.md](skills/06-review/actions/03-choose.md) | - |
 | `actions` | [04-write.md](skills/06-review/actions/04-write.md) | - |
 | `actions` | [05-conclude.md](skills/06-review/actions/05-conclude.md) | - |
-| `assets` | [review-template.md](skills/06-review/assets/review-template.md) | - |
 | `references` | [cases.md](skills/06-review/references/cases.md) | - |
 | `references` | [engine.md](skills/06-review/references/engine.md) | - |
 | `references` | [look.md](skills/06-review/references/look.md) | - |
 | `references` | [review.md](skills/06-review/references/review.md) | - |
-| `-` | [SKILL.md](skills/06-review/SKILL.md) | `Reviews a project's wireframes, screens and components in the showcase, then publishes the OK ones, when the user wants to review or publish them.` |
+| `-` | [SKILL.md](skills/06-review/SKILL.md) | `Reviews a project's wireframes, screens and components, built ones beside their captures, then publishes the OK ones, when the user wants a review.` |
 
 #### `skills/07-handoff`
 
@@ -175,4 +177,16 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `actions` | [03-conclude.md](skills/07-handoff/actions/03-conclude.md) | - |
 | `references` | [engine.md](skills/07-handoff/references/engine.md) | - |
 | `-` | [SKILL.md](skills/07-handoff/SKILL.md) | `Writes the UI a task's code builds from its validated screens, when the user wants to hand screens to the implementation, not design or review them.` |
+
+#### `skills/08-audit`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-scan.md](skills/08-audit/actions/01-scan.md) | - |
+| `actions` | [02-report.md](skills/08-audit/actions/02-report.md) | - |
+| `assets` | [report-template.md](skills/08-audit/assets/report-template.md) | - |
+| `references` | [engine.md](skills/08-audit/references/engine.md) | - |
+| `scripts` | [contract.json](skills/08-audit/scripts/contract.json) | - |
+| `scripts` | [validate-ui-audit.cjs](skills/08-audit/scripts/validate-ui-audit.cjs) | - |
+| `-` | [SKILL.md](skills/08-audit/SKILL.md) | `Audits a project's UI against its design into a report that fixes nothing, when the user wants its UI gaps listed, not reviewed.` |
 

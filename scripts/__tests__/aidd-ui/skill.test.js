@@ -7,10 +7,10 @@ const { UI, makeTmp, removeTmp, engine, validate, writeProject, edit, editTokens
 // A placeholder the table does not know fails: a template cannot grow a slot nothing fills.
 const PLUGIN = path.resolve(__dirname, "../../../plugins/aidd-ui");
 const SKILLS = path.join(PLUGIN, "skills");
-const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review", "07-handoff"];
+const FOLDERS = ["01-journeys", "02-brand", "03-foundations", "04-components", "05-screens", "06-review", "07-handoff", "08-audit"];
 const SKILL = (name) => path.join(SKILLS, name);
 const JOURNEYS = SKILL("01-journeys");
-const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens", review: "06-review" };
+const OWNER = { system: "03-foundations", brand: "02-brand", component: "04-components", asset: "04-components", render: "04-components", screen: "05-screens", "screen-render": "05-screens" };
 
 const PLACEHOLDER = /\{\{([^}]+)\}\}/g;
 const COMMENT = /<!--[\s\S]*?-->\n?/g;
@@ -80,16 +80,6 @@ const FILLS = {
     "next state": "empty",
     "what loads it": "open /search",
   },
-  review: {
-    "review id": "first-round",
-    "ids of the records reviewed": "search-flow",
-    "Review name": "First round",
-    "record id": "search-flow",
-    state: "default",
-    version: "1",
-    "ok or revise": "ok",
-    comment: "",
-  },
   "screen-render": {
     "BCP 47 language": "en",
     "ltr or rtl": "ltr",
@@ -116,7 +106,6 @@ const TEMPLATES = {
   render: "render-template.html",
   screen: "screen-template.md",
   "screen-render": "render-template.html",
-  review: "review-template.md",
 };
 
 const template = (name) => fs.readFileSync(path.join(SKILL(OWNER[name]), "assets", TEMPLATES[name]), "utf8");
@@ -275,23 +264,6 @@ describe("aidd-ui change flow", () => {
   });
 });
 
-describe("aidd-ui review skill", () => {
-  it("validates once filled, with a row for each state, and holds no pending row", () => {
-    const template = filled("review");
-    assert.equal(/\| pending \|/.test(template), false);
-    assert.match(template, /\nstatus: validated\nversion: 1\n/);
-    put(tmp, `${UI}/reviews/first-round.md`, template.replace(/(\| search-flow \| default \| 1 \| ok \| *\|)/, "$1\n| search-flow | empty | 1 | revise | the empty state hides the query |"));
-    assert.equal(engine("bump", "--task", TASK, "--created", "first-round", "--root", tmp).status, 0);
-    assert.deepEqual(validate(tmp), { code: 0, out: ["VALID"], err: "" });
-  });
-
-  it("leaves a state without a row to R13", () => {
-    put(tmp, `${UI}/reviews/first-round.md`, filled("review"));
-    assert.equal(engine("bump", "--task", TASK, "--created", "first-round", "--root", tmp).status, 0);
-    assert.deepEqual(validate(tmp).out.slice(1), [`${UI}/reviews/first-round.md R13 => add a row for search-flow / empty at version 1 to "## Verdicts"`]);
-  });
-});
-
 describe("aidd-ui skills", () => {
   it("have one author for each kind of record", () => {
     const authors = new Map();
@@ -304,7 +276,7 @@ describe("aidd-ui skills", () => {
       }
     }
     assert.deepEqual([...authors.entries()].filter(([, holders]) => holders.length !== 1), []);
-    assert.deepEqual([...authors.keys()].sort(), ["asset", "atom", "brand", "journey", "molecule", "organism", "review", "screen", "system", "wireframe"]);
+    assert.deepEqual([...authors.keys()].sort(), ["asset", "atom", "brand", "journey", "molecule", "organism", "screen", "system", "ui-audit", "wireframe"]);
   });
 });
 const JOURNEY_FILLS = {

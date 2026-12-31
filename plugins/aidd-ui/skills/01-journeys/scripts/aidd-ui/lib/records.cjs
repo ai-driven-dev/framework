@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { list, table } = require("./markdown.cjs");
 const { checkOf, ERROR, WARNING, HISTORY_FILE } = require("./project.cjs");
-const { breakpointsOf, STEPS_SECTION, PERSONA_SECTION, REVIEW_KIND, VERDICTS_SECTION, STATUS_DEPRECATED, SYSTEM_ID, AXIS_SEPARATOR, variantOf, IMPLEMENTED_KINDS, LEVELS, INTEGER_VERSION, SEMVER, problem, fm, isElement, isComponent, isSystem, belongs, readable, placed, byId, systemOf, reviewStatesOf } = require("./model.cjs");
+const { breakpointsOf, STEPS_SECTION, PERSONA_SECTION, REVIEW_KIND, VERDICTS_SECTION, STATUS_DEPRECATED, SYSTEM_ID, AXIS_SEPARATOR, variantOf, IMPLEMENTED_KINDS, LEVELS, INTEGER_VERSION, SEMVER, problem, fm, isElement, isComponent, isSystem, belongs, readable, placed, byId, systemOf, reviewStatesOf, newestOf } = require("./model.cjs");
 
 const STATUSES = ["proposed", "validated", STATUS_DEPRECATED];
 const REVIEW_STATUSES = ["proposed", "validated"]; // R16: a review is never deprecated
@@ -204,12 +204,13 @@ function journeyProblems(project) {
 
 function reviewProblems(project) {
   const index = byId(project);
-  return placed(project)
-    .filter((record) => fm(record).kind === REVIEW_KIND)
+  const reviews = placed(project).filter((record) => fm(record).kind === REVIEW_KIND);
+  return reviews
     .flatMap((record) => {
       const rows = table(record.sections[VERDICTS_SECTION]);
       // A verdict judges one version: a row for an older one leaves the current one unreviewed.
-      const missing = list(fm(record).screens).flatMap((id) => {
+      // Only the newest review naming a screen answers for it: older rounds are closed.
+      const missing = list(fm(record).screens).filter((id) => newestOf(project, reviews.filter((each) => list(fm(each).screens).includes(id))) === record).flatMap((id) => {
         const screen = index.get(id);
         const version = screen && fm(screen).version;
         return (screen ? reviewStatesOf(screen) : [])

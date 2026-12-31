@@ -1,5 +1,5 @@
 // What `aidd-ui.cjs help <command>` prints: usage, effects, output and exit codes.
-const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
+const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./cli.cjs");
 
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
 const ERROR_LINE = '<file>[:<line>] <rule> ["<excerpt>"] => <fix>';
@@ -112,6 +112,39 @@ const HELP = {
     ],
     output: ["Prints JSON `kept` and `written`: the files copied."],
     exits: ["0 the variant is kept.", REFUSED],
+  },
+  review: {
+    summary: "Write a review from the showcase's copy.",
+    usage: [REVIEW_USAGE],
+    effects: [
+      "Reads the copy on standard input, one or several, fenced or not.",
+      "A later copy of a record replaces an earlier one.",
+      "A set of variants is left out.",
+      "Writes `reviews/<id>.md`: a row per state of each record.",
+      "A taken id takes `-2`, then `-3`.",
+      "Records the review in the history.",
+      "Refuses another version than the record's, and text that is no copy.",
+      "Refuses a state with no verdict, and a revise with no comment.",
+    ],
+    output: ["Prints JSON `written`, `ok` and `revise`."],
+    exits: ["0 the review is written.", REFUSED],
+  },
+  look: {
+    summary: "Capture pages at a phone and a desktop width, to look at.",
+    usage: [LOOK_USAGE],
+    effects: [
+      "Captures each page at 390 and 1280 wide, one after the other.",
+      "Uses the browser `CHROME_PATH` names, else Chrome, Chromium or Edge.",
+      "Takes the top 1600 pixels of each page.",
+      "Writes each PNG in a folder under the system's temp folder.",
+      "Keeps the browser's profile there too, and removes it after.",
+      "Kills a capture not given in thirty seconds, and names it failed.",
+      "Starts no server, and writes nothing in the project.",
+      "Refuses with no browser, or when `CHROME_PATH` names a folder.",
+      "Refuses a page that is no HTML under `aidd_docs/ui/`.",
+    ],
+    output: ["Prints JSON `captures` and `failed`: page, width, file."],
+    exits: ["0 the captures are taken, or named failed.", REFUSED],
   },
   handoff: {
     summary: "Write a task's ui.md from its validated screens.",

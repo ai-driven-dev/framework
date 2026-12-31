@@ -1,5 +1,7 @@
 {
   "one-error": "aidd-ui: 1 error, 0 warnings",
   "errors": "aidd-ui: {count} errors, 0 warnings",
-  "error": "{where} {rule}{excerpt} => {fix}"
+  "error": "{where} {rule}{excerpt} => {fix}",
+  "unasked": "aidd-ui: {file} is validated, and no turn before this one proposed it: check it is your verdict",
+  "unasked-review": "aidd-ui: {file} judges {id}, and no turn before this one proposed {id}: check it is your verdict"
 }
