@@ -52,5 +52,6 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 - Your verdicts stay in the browser until you paste them back, under the showcase folder's path: a moved or renamed project starts its review empty.
 - A token change stops at `aidd_docs/ui/`. `validate` names what your code still holds until it follows.
 - `ui.md` asks for a capture of the real app per state: when your tests cannot take one, you save it. The audit names a state with none, and does not judge it.
+- One capture per state means one width: the audit compares the app with its design at that width only.
 - A page is checked in its base theme, at a phone and a desktop width. Another theme, or what lies below the fold, is not looked at.
 - A session not allowed to delete leaves its working file in the project, and names it.

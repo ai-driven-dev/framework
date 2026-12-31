@@ -1,5 +1,5 @@
 // Pure: it is handed the set the drafts read.
-const { escaped, documentOf, inlined } = require("./html.cjs");
+const { escaped, documentOf, inlined, otherStates } = require("./html.cjs");
 const { LINE_BREAK } = require("./markdown.cjs");
 
 const SET_PREFIX = "_set-"; // so a set named like a record never takes its page's name
@@ -160,7 +160,7 @@ function dressedOf(html, { background, text, accent, font, sizes }) {
   const headingSize = heading ? ` h1, h2 { font-size: ${heading}px; }` : "";
   const buttonSize = button ? ` min-height: ${button}px;` : "";
   const state = firstStateOf(html);
-  const hide = state === null ? "" : `[data-state]:not([data-state=${JSON.stringify(state)}]):not([data-state] [data-state]) { display: none !important; }`;
+  const hide = state === null ? "" : `${otherStates(state)} { display: none !important; }`;
   const style = `<style>${hide}body { background: ${background}; color: ${text};${font ? ` font-family: ${font};` : ""}${bodySize} }${headingSize} button { background: ${accent}; color: ${background}; border: 0; padding: 8px 16px; border-radius: 8px; font: inherit;${buttonSize} } textarea, input { background: transparent; color: inherit; border: 1px solid ${accent}; }</style>`;
   return html.includes("</head>") ? html.replace("</head>", () => `${style}</head>`) : style + html;
 }

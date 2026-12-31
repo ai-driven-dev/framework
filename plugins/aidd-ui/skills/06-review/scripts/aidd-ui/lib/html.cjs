@@ -45,8 +45,11 @@ function documentOf(text) {
 /** `doc` with its stylesheet link replaced by the system font floor, then the tokens if any. */
 const inlined = (doc, tokens) => doc.replaceAll(STYLESHEET_LINK, () => `<style>\n${FONT_FLOOR}\n${tokens ?? ""}</style>`);
 
+/** The states other than `state`. A component inside a screen's state keeps its own: `default` in a screen's `error`. */
+const otherStates = (state) => `[data-state]:not([data-state=${JSON.stringify(state)}]):not([data-state] [data-state])`;
+
 /** What the page shows, hashed: each variant's name, each file's path and text, in order. */
 /** A review is kept only for the same fingerprint. */
 const fingerprintOf = (variants) => createHash("sha256").update(JSON.stringify(variants.map(({ name, files }) => [name, files.map(({ path, text }) => [path, text])]))).digest("hex");
 
-module.exports = { escaped, documentOf, inlined, fingerprintOf, STYLESHEET_LINK, FONT_FLOOR };
+module.exports = { escaped, documentOf, inlined, otherStates, fingerprintOf, STYLESHEET_LINK, FONT_FLOOR };
