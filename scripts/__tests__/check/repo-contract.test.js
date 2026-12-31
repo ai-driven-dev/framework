@@ -51,8 +51,7 @@ describe("repo contract", () => {
     assert.deepEqual(ids("release-please-config.json", '"plugins/aidd-ui"', '"plugins/aidd-uix"'), ["REPO-02"]);
   });
 
-  it("flags an animation or a document naming a skill that does not exist", () => {
-    assert.deepEqual(ids("docs/assets/sdlc-demo/scenes.json", "/aidd-dev:03-assert", "/aidd-dev:03-asserts"), ["REPO-03"]);
+  it("flags a document naming a skill that does not exist", () => {
     assert.deepEqual(ids("README.md", "/aidd-orchestrator:01-sdlc", "/aidd-orchestrator:01-sdlcx"), ["REPO-03"]);
   });
 });

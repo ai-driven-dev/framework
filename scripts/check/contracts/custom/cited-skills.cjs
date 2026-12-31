@@ -1,9 +1,9 @@
 "use strict";
-// Every /aidd-x:NN-name the README, guides and demo animation cite is a skill of this repository.
+// Every /aidd-x:NN-name the README and the guides cite is a skill of this repository.
 const fs = require("node:fs");
 const path = require("node:path");
 
-const CITED = ["README.md", "docs/GUIDES.md", "docs/CONCEPTS.md", "docs/INSTALL.md", "docs/FAQ.md", "docs/assets/sdlc-demo/scenes.json"];
+const CITED = ["README.md", "docs/GUIDES.md", "docs/CONCEPTS.md", "docs/INSTALL.md", "docs/FAQ.md"];
 const SKILL = /\/(aidd-[a-z]+):(\d+-[0-9a-z-]+)/gu;
 
 module.exports = (ctx) => {
