@@ -11,7 +11,7 @@ The request.
 1. Find the engine per [engine](../references/engine.md).
    - If it is missing, stop and say so.
 2. Read `aidd_docs/ui/`, then name the [case](../references/cases.md).
-3. If `aidd_docs/ui/system.md` is missing, stop and say so.
+3. If `aidd_docs/ui/system.md` is missing, stop and say its colours, type and spacing come first.
 4. If a brand or system lacks `status` or `version`, add `status: proposed` and `version: 1` to its front matter.
 5. Take the records the request names.
    - Else take each `proposed` one the showcase lists to review.

@@ -46,7 +46,7 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 ## Limits
 
 - Proven with Claude Code, partly with Codex, not measured on Cursor, Copilot or OpenCode.
-- On Codex, name the skill to start from nothing: it may not open by itself. A change is often written before you agree: it stays proposed, but a token change may reach your code and a retired component is deleted.
+- On Codex a change is often written before you agree: it stays proposed, but a token change may reach your code and a retired component is deleted.
 - Draw with a medium model or larger. A small model writes valid screens, but bare ones that barely reuse your components, and it waits for you less.
 - Codex runs the hook only once you trust the project.
 - Your verdicts stay in the browser until you paste them back, under the showcase folder's path: a moved or renamed project starts its review empty.

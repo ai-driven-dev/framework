@@ -11,7 +11,7 @@ The request.
 1. Find the engine per [engine](../references/engine.md).
    - If it is missing, stop and say so.
 2. Read `aidd_docs/ui/` and the UI code, whatever its platforms, then name the [case](../references/cases.md).
-3. If `aidd_docs/ui/brand.md` is missing, stop and say so.
+3. If `aidd_docs/ui/brand.md` is missing, stop and say its users and tone come first.
 4. Read its personality, references and anti-references: the tokens' direction.
 5. Take the task folder per [engine](../references/engine.md).
 6. For a change only:

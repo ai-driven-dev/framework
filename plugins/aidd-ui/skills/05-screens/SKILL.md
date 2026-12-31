@@ -27,9 +27,10 @@ flowchart LR
 ## Transversal rules
 
 - Read each box's file, then do what it says.
+- The person decides: where a step asks, your question is the turn's whole result, so end on it and wait.
+- Never take a request to do it all, apply it or go up to the handoff for their answer.
 - The project is the working directory the session started in, never this skill's folder: look for its files and write them there.
 - Call tools, speaking only to ask or to give the final reply.
-- After asking, wait for the answer.
 - Write every reply, question, option and label in the language the person writes in, even when the project's own files use another.
 - Say what the person will see, by record title and state label.
 - Never show a path, file name, id, rule code, size, version or unit.
@@ -45,4 +46,4 @@ flowchart LR
 - Write only `screens/` and `drafts/` under `aidd_docs/ui/`.
 - Never write in the code, nor by hand what the engine writes.
 - Start every path written in a record at the project root.
-- Never create a component: name the missing one and stop.
+- Never create a missing component, style or layout sketch: name it and stop.
