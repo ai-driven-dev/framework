@@ -12,7 +12,7 @@
 
 4. Add a `description` to:
    - `{{file}}`: {{description}}
-5. Wire {{tool}}, in `{{file_it_reads}}`
+5. Wire {{tool}}, in {{every_file_it_writes}}
 
 Questions the code does not answer:
 

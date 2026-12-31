@@ -54,17 +54,15 @@ function misplacedFolders(root) {
     .sort();
 }
 
-/** False for a link to nothing. */
-const hasNoDescription = (text) => text !== null && descriptionOf(text) === null;
-
-/** Each bank file, its folders included, whose front matter holds no description. */
+/** Each bank file, its folders included and links not followed, whose front matter holds no description. */
 function undescribed(root) {
   const dir = path.join(root, MEMORY_DIR);
   if (!exists(dir)) return [];
   return fs
-    .readdirSync(dir, { recursive: true })
-    .map((file) => `${MEMORY_DIR}/${file.split(path.sep).join("/")}`)
-    .filter((file) => file.endsWith(".md") && path.posix.basename(file) !== "README.md" && hasNoDescription(readText(path.join(root, file))))
+    .readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
+    .filter((file) => file.endsWith(".md") && path.posix.basename(file) !== "README.md" && descriptionOf(readText(path.join(root, file))) === null)
     .sort();
 }
 

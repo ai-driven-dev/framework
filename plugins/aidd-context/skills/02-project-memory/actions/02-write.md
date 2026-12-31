@@ -26,7 +26,7 @@ The written bank.
 - A fact goes to the file its [capability](../references/capabilities.md) row names, never to another file.
 - Keep the team's own files as they are, except for a change the reply approves.
 - Keep the `description` a template opens with, unless the file departs from it.
-- Write an approved `description` as the file's front matter, on one short line no other file could carry.
+- Add an approved `description` to the file's front matter, keeping its other keys, on one short line no other file could carry.
 - A file the team keeps in `internal/` or `external/`, or under an Accepted name, is written there.
 - Apply only what the reply approves.
 - Approving the items answers no question.

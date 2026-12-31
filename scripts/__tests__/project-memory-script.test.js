@@ -423,6 +423,15 @@ test("check answers nothing for a file the team wrote that only gained a descrip
   });
 });
 
+test("changes passes over a bank folder named as a markdown file", () => {
+  within({ [`${MEMORY}/external/next.md/page.md`]: "# P\n" }, (root) => {
+    const result = run(root, "changes");
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /^no description: aidd_docs\/memory\/external\/next\.md\/page\.md$/mu);
+    assert.doesNotMatch(result.stdout, /next\.md$/mu);
+  });
+});
+
 test("changes passes over a bank link to nothing", { skip: process.platform === "win32" }, () => {
   within({ [`${MEMORY}/architecture.md`]: "---\ndescription: x\n---\n\n# A\n" }, (root) => {
     fs.symlinkSync("gone.md", path.join(root, MEMORY, "link.md"));
