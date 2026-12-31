@@ -1,3 +1,7 @@
+---
+description: what each folder holds, where execution starts
+---
+
 # Codebase Map
 
 ## Areas

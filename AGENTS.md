@@ -54,35 +54,38 @@ Project docs, memory, specs, and plans live in `aidd_docs/`.
 
 <!-- aidd_project_memory:start -->
 
-[aidd_docs/memory/architecture.md](aidd_docs/memory/architecture.md)
-[aidd_docs/memory/backlog.md](aidd_docs/memory/backlog.md)
-[aidd_docs/memory/cli.md](aidd_docs/memory/cli.md)
-[aidd_docs/memory/codebase-map.md](aidd_docs/memory/codebase-map.md)
-[aidd_docs/memory/coding-assertions.md](aidd_docs/memory/coding-assertions.md)
-[aidd_docs/memory/deployment.md](aidd_docs/memory/deployment.md)
-[aidd_docs/memory/ecosystem.md](aidd_docs/memory/ecosystem.md)
-[aidd_docs/memory/project-brief.md](aidd_docs/memory/project-brief.md)
-[aidd_docs/memory/testing.md](aidd_docs/memory/testing.md)
-[aidd_docs/memory/vcs.md](aidd_docs/memory/vcs.md)
+Before any work, read every file of this list whose content you do not already have.
 
-<!-- read on demand, not auto-loaded -->
-- aidd_docs/memory/internal/cli/architecture.md
-- aidd_docs/memory/internal/cli/auth.md
-- aidd_docs/memory/internal/cli/codebase-map.md
-- aidd_docs/memory/internal/cli/decisions/clean-drives-the-host-cli.md
-- aidd_docs/memory/internal/cli/decisions/framework-source-is-machine-scope.md
-- aidd_docs/memory/internal/cli/decisions/manifest-reads-v9-and-splits-v8.md
-- aidd_docs/memory/internal/cli/decisions/marketplace-identity-is-name-plus-plugins.md
-- aidd_docs/memory/internal/cli/decisions/plugin-enablement-carries-its-scope.md
-- aidd_docs/memory/internal/cli/decisions/self-update-version-source-npm.md
-- aidd_docs/memory/internal/cli/distribution.md
-- aidd_docs/memory/internal/cli/host-registration.md
-- aidd_docs/memory/internal/cli/mutation.md
-- aidd_docs/memory/internal/cli/smoke-real.md
-- aidd_docs/memory/internal/cli/telemetry.md
-- aidd_docs/memory/internal/cli/testing.md
-- aidd_docs/memory/internal/decisions/a-price-table-is-the-destination-s.md
-- aidd_docs/memory/internal/decisions/measurement-may-reach-a-hosted-destination.md
+- [Architecture](aidd_docs/memory/architecture.md): stack, technical decisions, where new code goes
+- [Backlog](aidd_docs/memory/backlog.md): where work items live, their types, statuses and priority
+- [CLI](aidd_docs/memory/cli.md): the project's own commands, flags, exit codes, installation
+- [Codebase Map](aidd_docs/memory/codebase-map.md): what each folder holds, where execution starts
+- [Coding Assertions](aidd_docs/memory/coding-assertions.md): checks to pass before work is done
+- [Deployment](aidd_docs/memory/deployment.md): CI pipeline, environments, release and rollback, monitoring
+- [Ecosystem](aidd_docs/memory/ecosystem.md): external services and how to access them
+- [Project Brief](aidd_docs/memory/project-brief.md): what the product does, for whom, vocabulary, business rules
+- [Testing](aidd_docs/memory/testing.md): which test each change needs, and how to write it
+- [VCS](aidd_docs/memory/vcs.md): branch, commit and pull request rules
+
+Read one of these when your task matches it.
+
+- [CLI Architecture](aidd_docs/memory/internal/cli/architecture.md): CLI structure and its rules
+- [Auth](aidd_docs/memory/internal/cli/auth.md): CLI authentication
+- [CLI Codebase Map](aidd_docs/memory/internal/cli/codebase-map.md): CLI folders
+- [`clean` drives the host's own CLI](aidd_docs/memory/internal/cli/decisions/clean-drives-the-host-cli.md): decision on uninstalling
+- [The framework source is machine-scope](aidd_docs/memory/internal/cli/decisions/framework-source-is-machine-scope.md): decision on where the framework is registered
+- [The manifest reads v9 and splits a v8 document on its first save](aidd_docs/memory/internal/cli/decisions/manifest-reads-v9-and-splits-v8.md): decision on manifest versions
+- [A marketplace's identity is its declared name plus its plugin set](aidd_docs/memory/internal/cli/decisions/marketplace-identity-is-name-plus-plugins.md): decision on identifying a marketplace
+- [Plugin enablement carries its own scope](aidd_docs/memory/internal/cli/decisions/plugin-enablement-carries-its-scope.md): decision on plugin scope
+- [`aidd update` reads the latest version from npm](aidd_docs/memory/internal/cli/decisions/self-update-version-source-npm.md): decision on CLI updates
+- [Distribution](aidd_docs/memory/internal/cli/distribution.md): how plugins are fetched and versioned
+- [Host registration](aidd_docs/memory/internal/cli/host-registration.md): how plugins are registered in each AI tool
+- [CLI Mutation](aidd_docs/memory/internal/cli/mutation.md): CLI mutation testing
+- [`smoke:real`](aidd_docs/memory/internal/cli/smoke-real.md): CLI tests on real AI tools
+- [Telemetry](aidd_docs/memory/internal/cli/telemetry.md): token usage tracking
+- [CLI Testing](aidd_docs/memory/internal/cli/testing.md): CLI tests
+- [A price table is the destination's; the framework records no amount](aidd_docs/memory/internal/decisions/a-price-table-is-the-destination-s.md): decision on prices in telemetry
+- [Measurement may reach a hosted destination, and the destination is never ours to fix](aidd_docs/memory/internal/decisions/measurement-may-reach-a-hosted-destination.md): decision on sending telemetry outside
 
 <!-- folders other plugins own, read on demand -->
 - aidd_docs/brainstorm/

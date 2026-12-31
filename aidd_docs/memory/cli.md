@@ -1,3 +1,7 @@
+---
+description: the project's own commands, flags, exit codes, installation
+---
+
 # CLI
 
 ## Commands

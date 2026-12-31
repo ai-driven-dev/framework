@@ -1,3 +1,7 @@
+---
+description: CLI structure and its rules
+---
+
 # CLI Architecture
 
 ## Contexts

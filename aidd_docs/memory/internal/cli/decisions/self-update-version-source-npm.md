@@ -1,3 +1,7 @@
+---
+description: decision on CLI updates
+---
+
 # `aidd update` reads the latest version from npm
 
 Read before touching how `aidd update` finds a release.

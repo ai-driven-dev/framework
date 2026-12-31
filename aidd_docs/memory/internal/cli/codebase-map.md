@@ -1,3 +1,7 @@
+---
+description: CLI folders
+---
+
 # CLI Codebase Map
 
 `cli/tests/architecture/docs-do-not-lie.arch.test.ts` holds this tree, two levels deep, to `cli/src/` in both directions.

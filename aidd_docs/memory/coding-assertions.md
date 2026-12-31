@@ -1,3 +1,7 @@
+---
+description: checks to pass before work is done
+---
+
 # Coding Assertions
 
 ## Gates

@@ -1,3 +1,7 @@
+---
+description: how plugins are registered in each AI tool
+---
+
 # Host registration
 
 The hosts it drives: Claude Code, Codex, Copilot and Kimi. aidd records only what it asked a host to register: the binary, marketplaces and `<plugin>@<catalogue>` refs.

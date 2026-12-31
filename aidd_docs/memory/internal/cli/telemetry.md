@@ -1,3 +1,7 @@
+---
+description: token usage tracking
+---
+
 # Telemetry
 
 Stores sit under `AIDD_TELEMETRY_DIR`, else the user config dir's `telemetry/`: the ledger by UTC day, read offsets, seen roots, consent intervals and task bindings. Each is created private, and `ledger/` and `bindings/` each take a lock.

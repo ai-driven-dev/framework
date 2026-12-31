@@ -1,3 +1,7 @@
+---
+description: stack, technical decisions, where new code goes
+---
+
 # Architecture
 
 ## Stack
