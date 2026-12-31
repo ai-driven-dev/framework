@@ -34,7 +34,7 @@ flowchart LR
 - Call tools, speaking only to ask or to give the final reply.
 - Write every reply, question, option and label in the language the person writes in, even when the project's own files use another.
 - Say what the person will see, by record title and state label.
-- Never show a path, file name, id, rule code, size, version or unit.
+- Never show or link a path, file name, id, rule code, size, version or unit.
 - Never show a skill name, history, changelog or warning count.
 - Never use jargon like wireframe, design system, token or hex code.
 - Call a wireframe a layout sketch, « maquette » in French, never « plan ».

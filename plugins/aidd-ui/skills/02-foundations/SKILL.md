@@ -15,19 +15,19 @@ flowchart LR
   user -->|"answer to write"| write
   conclude -->|"an error is left"| conclude
   conclude --> done((done))
-  prepare -->|"no engine, no brand, or impact refused"| stop((stop))
+  prepare -->|"no engine, no brand, or change refused"| stop((stop))
 ```
 
 ## Transversal rules
 
 - Read each box's file, then do what it says.
 - The person decides: where a step asks, your question is the turn's whole result, so end on it and wait.
-- Never take a request to do it all, apply it or go up to the handoff for their answer.
+- Never take a request to do it all or go up to the handoff for their answer, only one that names the change and its value.
 - The project is the working directory the session started in, never this skill's folder: look for its files and write them there.
 - Call tools, speaking only to ask or to give the final reply.
 - Write every reply, question, option and label in the language the person writes in, even when the project's own files use another.
 - Say what the person will see, by record title and state label.
-- Never show a path, file name, id, rule code, size, version or unit.
+- Never show or link a path, file name, id, rule code, size, version or unit.
 - Never show a skill name, history, changelog or warning count.
 - Never use jargon like wireframe, design system, token or hex code.
 - Call a wireframe a layout sketch, « maquette » in French, never « plan ».

@@ -236,7 +236,23 @@ describe("aidd-ui validator entries", () => {
     it("passes when every error is outside its folders", () => {
       assert.deepEqual(only("screens,drafts"), { code: 0, out: ["VALID", "aidd-ui: 2 problems outside screens, drafts, left to others"], err: "" });
     });
+  });
 
+  describe("E17 validate narrowed to the tokens", () => {
+    const TOKENS_SCOPE = "system.md,tokens.json,themes";
+    const recolour = () => editTokens(tmp, (tokens) => Object.assign(tokens.color.brand.primary.$value, { components: [0.2, 0.2, 0.2], hex: "#333333" }));
+
+    it("names each validated record a token change reached and nothing raised", () => {
+      recolour();
+      const run = engine("validate", "--only", TOKENS_SCOPE, tmp);
+      assert.equal(run.status, 1);
+      assert.match(run.stdout, /screens\/home\.md H8 => raise its version with bump/);
+    });
+
+    it("leaves them to others in a scope without the tokens", () => {
+      recolour();
+      assert.equal(engine("validate", "--only", "journeys", tmp).status, 0);
+    });
   });
 
   describe("E9 commands", () => {

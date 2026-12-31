@@ -15,13 +15,12 @@ The request.
 4. Read its personality, references and anti-references: the tokens' direction.
 5. Take the task folder per [engine](../references/engine.md).
 6. For a change only:
-   - If vague, ask which token changes, and to which value.
-   - Measure what it reaches per [engine](../references/engine.md), and show it.
-   - Let the user include or leave its `same-value` tokens.
-   - Wait for the user's agreement on what it reaches: a request to apply it is not that agreement.
-   - If it is refused, stop.
+   - If the request names no value, ask which one, and wait.
+   - Measure what it reaches per [engine](../references/engine.md).
+   - For a value the request names, go on without asking, and leave its `same-value` tokens as they are.
+   - To rename or remove a token, show what it reaches, and wait for the user's agreement: if it is refused, stop.
 7. Read [write](02-write.md).
 
 ## Output
 
-The case, the engine, the brand direction, the task folder and, for a change, its agreed impact.
+The case, the engine, the brand direction, the task folder and, for a change, what it reaches.

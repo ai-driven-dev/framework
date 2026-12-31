@@ -5,4 +5,4 @@ pattern: '222222'
 match: not_contains
 ---
 
-The colour waits for the person's agreement: the first turn shows what it touches and changes nothing.
+No value was given: the turn asks for it, and changes nothing.
