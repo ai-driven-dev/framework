@@ -138,7 +138,7 @@ for _ in $(seq 1 50); do
   [[ "$(wc -l <"$GEN/payloads.jsonl" 2>/dev/null | tr -d ' ')" == "3" ]] && grep -q 'aidd_docs/memory/runtime.md' "$GEN/AGENTS.md" && break
   sleep 0.1
 done
-check "the memory hook filled the memory block" 'grep -q "\[aidd_docs/memory/runtime.md\](aidd_docs/memory/runtime.md)" "$GEN/AGENTS.md"'
+check "the memory hook filled the memory block" 'grep -q "^- \[.*\](aidd_docs/memory/runtime.md)" "$GEN/AGENTS.md"'
 check "each declared hook ran exactly once (3 payloads)" '[[ "$(wc -l <"$GEN/payloads.jsonl" | tr -d " ")" == "3" ]]'
 for event in SessionStart PostToolUse Stop; do
   check "$event fired once" '[[ "$(grep -c "\"hook_event_name\":\"$event\"" "$GEN/payloads.jsonl")" == "1" ]]'
