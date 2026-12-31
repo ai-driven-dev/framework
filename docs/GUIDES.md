@@ -674,7 +674,7 @@ flowchart LR
 %%{init: {"flowchart": {"wrappingWidth": 320, "rankSpacing": 34, "nodeSpacing": 22}}}%%
 flowchart LR
   prove(["<b>What do you want to prove?</b>"]):::you
-  prove -->|"the code behaves"| test["/aidd-dev:06-test<br/><i>finds what is untested, writes the tests</i>"]:::run --> green(["Tests that pass"]):::out
+  prove -->|"the code behaves"| test["/aidd-dev:06-test<br/><i>lists what is untested, tests it from its stated expectation</i>"]:::run --> green(["Tests that pass"]):::out
   prove -->|"a user can do it"| qa["/aidd-qa:01-acceptance-qa<br/><i>plays the acceptance criteria in a browser</i>"]:::run --> video(["Short videos on the pull request"]):::out
   classDef run fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
   classDef opt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
