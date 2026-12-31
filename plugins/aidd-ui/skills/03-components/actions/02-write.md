@@ -4,11 +4,11 @@ Write what the case needs, in this order.
 
 ## Input
 
-The output of [prepare](01-prepare.md).
+The case, the engine, the task folder and, for a change, its agreed impact.
 
 ## Process
 
-1. From the code, [read it](../references/extraction.md).
+1. If the case starts from the code, read it per [extraction](../references/extraction.md).
 2. For a change, raise the versions per [versions](../references/versions.md), removals included.
 3. If the user asks for variants of an element, propose and choose.
    - Follow [variants](../references/variants.md).
@@ -28,5 +28,4 @@ The output of [prepare](01-prepare.md).
 
 ## Output
 
-- The files written.
-- For a change, the raised versions and the agreed impact.
+The files written and, for a change, the versions raised.

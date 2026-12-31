@@ -12,9 +12,9 @@ The records to review.
 2. Look at each page per [look](../references/look.md).
    - Never edit a record: tell the user what reads badly.
 3. Give the home page first, then each record's page.
-   - The review panel, on every page, gathers every verdict.
-4. Ask them to give a verdict on each state in the showcase, then paste the panel's copy here.
-   - If a page fails, say it is a defect, never that the person cannot vote, and collect the verdicts in the chat instead: one record at a time, ok or what to change, short.
+4. Ask them to give a verdict on each state in the review panel, on every page, then paste its copy here.
+   - A page fails: say it is a defect, never that the person cannot vote.
+   - Then collect the verdicts in the chat, one record at a time, ok or what to change.
 5. Read [choose](03-choose.md).
 
 ## Output

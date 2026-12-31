@@ -14,12 +14,12 @@ The engine and the files written.
    - Ask for the set at once when there are few.
    - Offer two answers: agree, or change.
    - Wait for the answer.
-3. The engine publishes each journey they agree with, per [engine](../references/engine.md).
-   - If they want a change, read [write](02-write.md) first, then ask again.
+3. Publish each journey they agree with, per [engine](../references/engine.md).
+   - A change asked: read [write](02-write.md), then ask again from step 2.
    - Leave a journey with no answer as it is.
 4. Validate again as in step 1.
 5. Write the showcase per [engine](../references/engine.md).
-6. Reply, in plain words, per the transversal rules:
+6. Reply with:
    - the journeys and wireframes written or raised
    - the journeys agreed, and those still awaiting their agreement
    - how to open the showcase, once

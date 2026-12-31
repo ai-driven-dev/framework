@@ -24,6 +24,4 @@ The request.
 
 ## Output
 
-- The case and the engine.
-- The brand direction and the task folder.
-- For a change, its agreed impact.
+The case, the engine, the brand direction, the task folder and, for a change, its agreed impact.

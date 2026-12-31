@@ -16,5 +16,4 @@ The copy of each record's verdicts.
 
 ## Output
 
-- The review written.
-- The records sent back for change.
+The review written, with the records ok and those sent back.

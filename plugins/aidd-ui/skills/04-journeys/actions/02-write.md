@@ -4,7 +4,7 @@ Write the journeys, then the wireframes their steps lack.
 
 ## Input
 
-The output of [prepare](01-prepare.md).
+The case, the engine, the task folder, the persona and the journeys.
 
 ## Process
 

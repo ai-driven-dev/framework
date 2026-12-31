@@ -4,11 +4,11 @@ Write what the case needs, in this order.
 
 ## Input
 
-The output of [prepare](01-prepare.md).
+The case, the engine, the brand direction, the task folder and, for a change, its agreed impact.
 
 ## Process
 
-1. From the code, [read it](../references/extraction.md).
+1. If the case starts from the code, read it per [extraction](../references/extraction.md).
 2. If the user asks for variants, propose and choose per [variants](../references/variants.md).
    - Write the showcase per [engine](../references/engine.md).
    - Give the user the set's page, and ask them to choose, then paste the copied feedback here.
@@ -31,5 +31,4 @@ The output of [prepare](01-prepare.md).
 
 ## Output
 
-- The files written.
-- For a change, the raised versions and the agreed impact.
+The files written and, for a change, the versions raised.

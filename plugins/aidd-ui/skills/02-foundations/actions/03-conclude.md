@@ -4,7 +4,7 @@ Leave foundations that validate, and tell the user what was done.
 
 ## Input
 
-The output of [write](02-write.md).
+The engine, the files written and, for a change, the versions raised.
 
 ## Process
 

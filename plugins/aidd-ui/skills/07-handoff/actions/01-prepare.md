@@ -1,6 +1,6 @@
 # 01 - Prepare
 
-Settle the folder and the screens the work built.
+Settle the folder and the screens the code builds.
 
 ## Input
 

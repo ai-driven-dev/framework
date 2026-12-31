@@ -22,9 +22,10 @@ The set, in the showcase.
    - No verdict and no pick: not looked at, so ask before deciding.
    - Picks: each picked axis comes from its variant, and together they make the mix.
    - Several kept: ask the user which one.
-4. One kept, no revise, no picks: keep it per [engine](../references/engine.md).
-   - Then raise the brand per [engine](../references/engine.md): created for a new brand, changed for an evolution.
-   - Then read [conclude](04-conclude.md).
+4. One kept, no revise, no picks:
+   - Keep it per [engine](../references/engine.md).
+   - Raise the brand per [engine](../references/engine.md): created for a new brand, changed for an evolution.
+   - Read [conclude](04-conclude.md).
 5. Otherwise read [propose](02-propose.md) with the mix and the comments.
 
 ## Output

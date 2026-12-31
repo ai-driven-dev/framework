@@ -12,9 +12,7 @@ The request.
    - If it is missing, stop and say so.
 2. Read `aidd_docs/ui/`, then name the [case](../references/cases.md).
 3. If `aidd_docs/ui/system.md` is missing, stop and say so.
-4. Brand or system without `status` or `version`: add them.
-   - Write `status: proposed` and `version: 1` in its front matter.
-   - The showcase then lists it to review.
+4. If a brand or system lacks `status` or `version`, add `status: proposed` and `version: 1` to its front matter.
 5. Take the records the request names.
    - Else take each `proposed` one the showcase lists to review.
    - If there is none, stop and say so.
@@ -23,6 +21,4 @@ The request.
 
 ## Output
 
-- The case and the engine.
-- The records to review.
-- The task folder.
+The case, the engine, the task folder and the records to review.

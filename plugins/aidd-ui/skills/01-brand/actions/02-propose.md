@@ -14,8 +14,7 @@ The case and the engine. In a later round, the mix and comments.
      - Code never says who uses it: ask.
    - From scratch: ask what the user starts from, and let several answers combine.
      - Existing: a site address, or screenshots.
-     - References: products liked and disliked.
-       - For each, what to take or avoid.
+     - References: products liked and disliked, with what to take or avoid in each.
      - Nothing: ask for each section of the [brand](../assets/brand-template.md) template.
    - Evolution: read `aidd_docs/ui/brand.md`, and ask what changes.
 2. Read what they give.
