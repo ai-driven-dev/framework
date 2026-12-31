@@ -9,7 +9,7 @@ argument-hint: plan
 flowchart LR
   entry([plan]) --> prepare["read actions/01-prepare.md"]
   prepare --> execute["read actions/02-execute.md"]
-  execute -->|"a phase is not done"| execute
+  execute -->|"its phase done, others left"| done
   execute -->|"every phase is done"| finalize["read actions/03-finalize.md"]
   finalize --> done((done))
   prepare -->|"no plan"| stop((stop))

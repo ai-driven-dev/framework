@@ -38,6 +38,7 @@
 
 - Fan out genuinely independent subtasks to agents by responsibility when coordination costs less than serial work.
 - You stay the caller: you own scope, delegation, and final acceptance.
+- Call an agent by the exact name the host lists: `aidd-orchestrator:<agent>` (plugin) or `aidd-orchestrator-<agent>` (installed files).
 
 | Responsibility | Agent |
 | --- | --- |
@@ -45,7 +46,7 @@
 | Implement assigned work and verify it | `executor` |
 | Confirm the outcome meets its acceptance criteria | `validator` |
 | Review quality, coherence, and needless complexity | `reviewer` |
-| Any of these, its agent missing | the host's default subagent, with the same brief |
+| Any of these, its agent missing | the host's default subagent, with the same brief; name the missing agent in your reply |
 
 ## Memory Management
 

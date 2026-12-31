@@ -129,7 +129,7 @@ describe("flow graph drawing", () => {
     "a phase outside every stage": ["SKILL.md", (text) => text.replace("    review\n", ""), "unframed-phase"],
     "a phase in two stages": ["SKILL.md", (text) => text.replace("    publish\n", "    publish\n    review\n"), "unframed-phase"],
     "an end inside a stage": ["SKILL.md", (text) => text.replace("    publish\n", "    publish\n    done\n"), "framed-node"],
-    "a step inside an agent frame": ["actions/03-deliver.md", (text) => text.replace("    build\n", "    build\n    group\n"), "framed-node"],
+    "a step inside an agent frame": ["actions/03-deliver.md", (text) => text.replace("    build\n", "    build\n    join\n"), "framed-node"],
     "an agent call outside its agent frame": ["actions/03-deliver.md", (text) => text.replace("    build\n", ""), "unframed-agent-call"],
     "an agent call in another agent's frame": ["actions/03-deliver.md", (text) => text.replace('["executor agent"]', '["reviewer agent"]'), "unframed-agent-call"],
     "an agent split over two frames": ["actions/05-review.md", (text) => text.replace("    challenge\n", '  end\n  subgraph reviewer-again ["reviewer agent"]\n    challenge\n'), "unframed-agent-call"],
@@ -163,8 +163,8 @@ describe("flow graph drawing", () => {
 describe("flow graph size", () => {
   /** The cases the size check finds in a flow folder. */
   const sizeCasesOf = (flow) => casesOf(flow, require(path.join(GENERATE, "scripts/custom/graph-size.cjs")));
-  const BUILD = "executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit auto, into run.md";
-  /** The sdlc with its 20-word build label grown by `extra` words. */
+  const BUILD = "executor agent reconciles the merged phases, or fixes the findings handed back, with /aidd-dev:02-implement, committing with /aidd-vcs:01-commit auto, into run.md";
+  /** The sdlc with its 20-word reconcile label grown by `extra` words. */
   const grown = (extra) => {
     const { flow, edit } = copyOf(path.join(FLOWS, "01-sdlc"));
     edit("actions/03-deliver.md", (text) => text.replace(BUILD, `${BUILD}${" now".repeat(extra)}`));

@@ -131,7 +131,9 @@ flowchart TD
   end
   subgraph deliver ["3. Deliver"]
     direction LR
-    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agentOpt
+    deliver-finish["<b>executor agent</b><br/>reconciles the merged phases<br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-build --> deliver-finish
   end
   subgraph plan ["2. Plan"]
     direction LR
@@ -205,7 +207,9 @@ flowchart TD
   end
   subgraph deliver ["3. Deliver"]
     direction LR
-    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agentOpt
+    deliver-finish["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-build --> deliver-finish
   end
   subgraph plan ["2. Plan"]
     direction LR
@@ -340,7 +344,9 @@ flowchart TD
   end
   subgraph deliver ["4. Deliver"]
     direction LR
-    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agentOpt
+    deliver-finish["<b>executor agent</b><br/>reconciles the merged phases<br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-build --> deliver-finish
   end
   subgraph pin ["3. Pin"]
     direction LR
@@ -417,12 +423,15 @@ flowchart TD
     assert-assert["<b>validator agent</b><br/>/aidd-dev:03-assert"]:::agent
   end
   subgraph deliver ["3. Deliver"]
-    direction LR
+    direction TB
     deliver-merge["/aidd-vcs:05-resolve-conflict"]:::skillOpt
     deliver-merged["/aidd-vcs:01-commit"]:::skillOpt
-    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
+    deliver-build["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agentOpt
+    deliver-finish["<b>executor agent</b><br/>/aidd-dev:02-implement<br/>/aidd-vcs:01-commit"]:::agent
     deliver-merge --> deliver-merged
     deliver-merged --> deliver-build
+    deliver-merged --> deliver-finish
+    deliver-build --> deliver-finish
   end
   subgraph plan ["2. Plan"]
     direction LR
