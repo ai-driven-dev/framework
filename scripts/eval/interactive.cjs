@@ -48,21 +48,15 @@ const entries = (file) => lines(fs.readFileSync(file, "utf8"));
 /** The error with the last lines of the screen, which the deleted run directory no longer holds. */
 const withScreenTail = (error, view, n = SCREEN_TAIL_LINES) => `${error}\n--- screen ---\n${view.split("\n").filter(Boolean).slice(-n).join("\n")}`;
 
-/** The session transcript, found by the working directory it records. */
+/** The session transcript, in the project folder the host names after the working directory. */
 function scanTranscript(config, cwd) {
-  const projects = path.join(config, "projects");
-  if (!fs.existsSync(projects)) return null;
-  for (const dir of fs.readdirSync(projects)) {
-    for (const f of fs.readdirSync(path.join(projects, dir))) {
-      if (!f.endsWith(".jsonl")) continue;
-      const file = path.join(projects, dir, f);
-      if (fs.readFileSync(file, "utf8").includes(`"cwd":${JSON.stringify(cwd)}`)) return file;
-    }
-  }
-  return null;
+  const project = path.join(config, "projects", cwd.replace(/[^A-Za-z0-9]/gu, "-"));
+  if (!fs.existsSync(project)) return null;
+  const own = fs.readdirSync(project).filter((f) => f.endsWith(".jsonl")).map((f) => path.join(project, f));
+  return own.find((file) => fs.readFileSync(file, "utf8").includes(`"cwd":${JSON.stringify(cwd)}`)) ?? null;
 }
 
-/** The scan reads every transcript of the config: once found, the path stands for the run. */
+/** Once found, the path stands for the run. */
 function transcriptFinder(config, cwd) {
   let found = null;
   return () => (found ??= scanTranscript(config, cwd));
