@@ -621,7 +621,7 @@ flowchart LR
   have(["<b>What do you have?</b>"]):::you
   have -->|"a vague idea"| brainstorm["/aidd-refine:01-brainstorm<br/><i>asks until it is clear</i>"]:::run --> brief(["An approved brief"]):::out
   have -->|"a written spec or story"| shadow["/aidd-refine:03-shadow-areas<br/><i>looks for what it leaves unsaid</i>"]:::run --> gaps(["Questions, then your<br/>answers written in"]):::out
-  have -->|"finished work"| challenge["/aidd-refine:02-challenge<br/><i>tries to break it</i>"]:::run --> report(["What breaks it"]):::out
+  have -->|"an idea, a plan or finished work"| challenge["/aidd-refine:02-challenge<br/><i>tries to break it</i>"]:::run --> report(["What breaks it"]):::out
   have -->|"a text with facts"| fact["/aidd-refine:04-fact-check<br/><i>checks each claim</i>"]:::run --> sourced(["The text, with its sources"]):::out
   have -->|"a technical unknown"| spike["/aidd-pm:05-spike<br/><i>collects evidence</i>"]:::run --> answer(["An answer to decide on"]):::out
   have -->|"a text to picture"| mermaid["/aidd-context:09-mermaid"]:::run --> picture(["A diagram"]):::out

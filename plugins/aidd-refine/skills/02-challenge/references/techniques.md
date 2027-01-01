@@ -11,4 +11,4 @@
 | Falsify the claims | Which claim of done or tested is false? | For each claim, build the counterexample that still passes the tests. | all |
 | Assumptions check | What does it rest on? | List each assumption the work or the request takes for granted, then test whether it holds. | all |
 | Duplication and size | What is there that the aim does not need? | Find what is repeated, unused or larger than the aim requires, then name what can be deleted. | all |
-| Alternative | Is there simpler or better? | Build the strongest competing option, then compare what each one costs and gives. | plan, decision |
+| Alternative | Is there simpler or better? | Build the strongest competing option, then compare what it, the work and doing nothing each cost and give. | idea, plan, decision |
