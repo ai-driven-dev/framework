@@ -1,4 +1,5 @@
 import { InvalidAgentFrontmatterError } from "../../../contract/errors/tools.error.js";
+import { bracketedToolList } from "./agent-format.js";
 
 /** Rebuilt, never copied: a host drops an agent with an unknown `model` or bare `tools`. */
 export function portableAgentFrontmatter(
@@ -7,7 +8,7 @@ export function portableAgentFrontmatter(
 ): { name: string; description: string; model: "inherit"; tools?: string[] } {
   const description = typeof source.description === "string" ? source.description.trim() : "";
   if (description === "") throw new InvalidAgentFrontmatterError(name, "description is empty");
-  const tools = toolList(source.tools);
+  const tools = toolList(bracketedToolList(source.tools));
   return {
     name,
     description,

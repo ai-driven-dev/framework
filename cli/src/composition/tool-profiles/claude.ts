@@ -39,8 +39,11 @@ import {
 } from "../../shared/domain/materialization/flat-paths.js";
 import { SOURCE_PLUGIN_ROOT_TOKEN } from "../../shared/domain/materialization/plugin-root-path-rewrite.js";
 
-/** Claude Code reads its own keys; an agent without `tools` inherits every tool. */
-const AGENT_FRONTMATTER = agentFrontmatterOf({ keep: ["name", "description", "model", "effort"] });
+/** An agent without `tools` inherits every tool, so dropping either limit would widen it. */
+const AGENT_FRONTMATTER = agentFrontmatterOf({
+  keep: ["name", "description", "model", "effort", "tools", "disallowedTools"],
+  toolLists: ["tools", "disallowedTools"],
+});
 
 const PLUGIN_MCP = acceptedPluginMcp();
 

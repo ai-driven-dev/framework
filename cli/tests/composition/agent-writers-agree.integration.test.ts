@@ -8,7 +8,6 @@ import { parseFrontmatter } from "../../src/shared/domain/markdown.js";
 import type { AiToolId } from "../../src/shared/domain/tool.js";
 import { catalogOf, registeredAiProfile } from "../shared/testing/catalog-of.builder.js";
 import { createTestEnv } from "../shared/testing/cli-sandbox.builder.js";
-import { TOOL } from "../shared/testing/registered-tools.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
 
 const run = promisify(execFile);
@@ -26,12 +25,9 @@ const AGENTS = [
   { ...IDENTITY, effort: "high" },
   { ...IDENTITY, model: "m", effort: "high" },
   { ...IDENTITY, model: "m", effort: "high", tools: "Read, Bash" },
+  { ...IDENTITY, tools: ["Read", "WebFetch", "Task", "mcp__github__get_issue", "NotebookEdit"] },
+  { ...IDENTITY, disallowedTools: "Bash, Write" },
 ];
-
-/** Claude's own keys: the generator keeps them so an agent survives a rewrite, the CLI drops them. */
-const KEPT_BY_THE_GENERATOR_ALONE = new Map<AiToolId, readonly string[]>([
-  [TOOL.claude, ["tools"]],
-]);
 
 let project: string;
 let cleanup: () => Promise<void>;
@@ -74,11 +70,9 @@ describe("the agent generator and the CLI write the same keys for each host", ()
 
   it.each(hosts)("%s", async (tool) => {
     for (const agent of AGENTS) {
-      const own = KEPT_BY_THE_GENERATOR_ALONE.get(tool) ?? [];
-      const fromGenerator = Object.fromEntries(
-        Object.entries(await generated(tool, agent)).filter(([key]) => !own.includes(key))
+      expect(await generated(tool, agent), JSON.stringify(agent)).toStrictEqual(
+        installed(tool, agent)
       );
-      expect(fromGenerator, JSON.stringify(agent)).toStrictEqual(installed(tool, agent));
     }
   });
 });
