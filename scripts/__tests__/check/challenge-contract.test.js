@@ -95,4 +95,25 @@ describe("challenge contract", () => {
   it("CHALLENGE-05 refuses a To decide that asks no question", () => {
     refusedOnlyBy(GOOD.replace("should a reservation expire?", "add an expiry"), "CHALLENGE-05");
   });
+
+  const OPTIONS = `### Options
+
+- Keep it: a venue and food every month → members meet
+- An evening in a bar: each pays for their own → members meet, at no cost
+- Do nothing: free → nobody meets
+
+`;
+  const withOptions = (options) => ROUND_ONE.replace("### Suggestions\n", `${options}### Suggestions\n`);
+
+  it("accepts the options of an idea, in any round", () => {
+    assert.deepEqual(check(withOptions(OPTIONS)), { code: 0, out: "", err: "" });
+    assert.deepEqual(check(withOptions(OPTIONS) + ROUND_TWO), { code: 0, out: "", err: "" });
+  });
+
+  it("CHALLENGE-06 refuses options without the work, an alternative, doing nothing, or what one gives", () => {
+    refusedOnlyBy(withOptions(OPTIONS.replace("- Keep it:", "- The breakfast:")), "CHALLENGE-06");
+    refusedOnlyBy(withOptions(OPTIONS.replace(/- An evening[^\n]*\n/u, "")), "CHALLENGE-06");
+    refusedOnlyBy(withOptions(OPTIONS.replace(/- Do nothing[^\n]*\n/u, "- A survey: an hour → a known need\n")), "CHALLENGE-06");
+    refusedOnlyBy(withOptions(OPTIONS.replace(" → nobody meets", "")), "CHALLENGE-06");
+  });
 });

@@ -3,7 +3,7 @@
   "unit": "file",
   "scope": ["aidd_docs/**/challenge.md"],
   "rules": {
-    "CHALLENGE-01": { "op": "template", "in": "challenge.md", "template": "../assets/report-template.md", "why": "whoever acts on the report reads every round the same way", "fix": "follow report-template.md" },
+    "CHALLENGE-01": { "op": "template", "in": "challenge.md", "template": "../assets/report-template.md", "optional": ["Options"], "why": "whoever acts on the report reads every round the same way", "fix": "follow report-template.md" },
     "CHALLENGE-02": { "op": "custom", "in": "challenge.md", "check": "items", "why": "a section holds only findings, or None alone, so silence never reads as a pass",
       "fix": {
         "stray-outside-section": "write only the aim before the first section",
@@ -19,6 +19,14 @@
     },
     "CHALLENGE-05": { "op": "custom", "in": "challenge.md", "check": "question", "why": "a To decide goes to whoever owns the request, as a question",
       "fix": "end with the question for whoever owns the request"
+    },
+    "CHALLENGE-06": { "op": "custom", "in": "challenge.md", "check": "options", "why": "whoever decides on an idea picks between real options, doing nothing among them",
+      "fix": {
+        "keep": "weigh the idea itself as `- Keep it: `",
+        "nothing": "weigh doing nothing as `- Do nothing: `",
+        "alternative": "weigh the strongest other way",
+        "gives": "name after `→` what the option gives"
+      }
     }
   }
 }

@@ -66,7 +66,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `references` | [techniques.md](skills/02-challenge/references/techniques.md) | - |
 | `scripts` | [contract.json](skills/02-challenge/scripts/contract.json) | - |
 | `scripts` | [validate-challenge.cjs](skills/02-challenge/scripts/validate-challenge.cjs) | - |
-| `-` | [SKILL.md](skills/02-challenge/SKILL.md) | `Challenges finished work and what it was asked to do, when the user wants to know what breaks it before relying on it.` |
+| `-` | [SKILL.md](skills/02-challenge/SKILL.md) | `Challenges an idea, a plan or finished work and what it was asked to do, when the user wants to know what breaks it before relying on it.` |
 
 #### `skills/03-shadow-areas`
 

@@ -4,7 +4,7 @@ Attack the work and report what breaks its aim, so the caller knows whether it h
 
 ## Input
 
-The work, and what it was asked to do: a plan, a spec or a request, else the user's stated intent.
+The work, an idea or a need included, and what it was asked to do: a plan, a spec or a request, else the user's stated intent.
 
 ## Process
 
@@ -14,6 +14,7 @@ The work, and what it was asked to do: a plan, a spec or a request, else the use
 4. Classify each finding with the first question of [decision.md](../references/decision.md) that answers yes.
 5. Keep at most three items in To decide and three in Suggestions, those that matter most to the aim.
 6. Fill [report-template.md](../assets/report-template.md).
+   - Any work but an idea or a need: delete Options.
 7. Write it to `challenge.md` in the folder under `aidd_docs/tasks/` that the work names or whose plan or spec it follows, else in a new `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, its slug naming the work.
    - The file exists: append only its round after the last one.
 8. Run [validate-challenge.cjs](../scripts/validate-challenge.cjs) on `challenge.md`, fix, repeat until it passes.
