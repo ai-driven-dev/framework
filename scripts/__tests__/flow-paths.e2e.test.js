@@ -513,3 +513,44 @@ describe("07-refine", () => {
       assert.deepEqual(new Set(reviewers.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to)), new Set([join]));
     });
 });
+
+describe("08-design-system", () => {
+  const flow = path.join(FLOWS, "08-design-system");
+  const graphs = graphsOf(flow);
+  const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
+  const phaseOf = (phase) => fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8");
+  const declared = (phase) => graphs.declaredReports(phaseOf(phase));
+
+  test("nothing is designed before the user approves the work list", () => {
+    const { before } = graphs.waitsOf(phaseOf("plan"), "approved");
+
+    assert.deepEqual(before, ["Wait for work list approval"]);
+  });
+
+  test("nothing ends as published before the user's verdicts", () => {
+    const { before } = graphs.waitsOf(phaseOf("review"), "published");
+
+    assert.deepEqual(before, ["Wait for the verdicts"]);
+  });
+
+  test("a row reopened at review is designed, then judged again", () => {
+    const run = drive(flow, declared, [{ phase: "plan", outcome: "approved" }, { phase: "design", outcome: "designed" }, { phase: "review", outcome: "left" }, { phase: "design", outcome: "designed" }, { phase: "review", outcome: "published" }]);
+
+    assert.equal(run.at, graphs.SUCCESS_END);
+  });
+
+  test("no design ends the run without a review", () => {
+    assert.deepEqual([...root.routes.get("design").keys()], ["designed", "stopped"]);
+    assert.equal(root.routes.get("design").get("designed"), "review");
+  });
+
+  test("every row returns to the work list, so none is skipped", () => {
+    const { edges, nodes } = graphs.readGraph(phaseOf("design"), graphs.PHASE_KINDS);
+    const calls = [...nodes].filter(([, node]) => node.kind === "call").map(([id]) => id);
+
+    assert.equal(calls.length, 5);
+    for (const id of calls) assert.deepEqual(edges.filter((edge) => edge.from === id).map((edge) => edge.to), ["close"], id);
+    assert.deepEqual(edges.filter((edge) => edge.from === "close").map((edge) => edge.to), ["next", "ask"]);
+    assert.deepEqual(new Set(edges.filter((edge) => edge.from === "ask").map((edge) => edge.to)), new Set(["next"]));
+  });
+});

@@ -14,7 +14,8 @@
     "./skills/04-small-change",
     "./skills/05-pull-request-feedback",
     "./skills/06-refactor",
-    "./skills/07-refine"
+    "./skills/07-refine",
+    "./skills/08-design-system"
   ],
   "agents": [
     "./agents/explorer.md",

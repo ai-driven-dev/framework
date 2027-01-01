@@ -43,7 +43,7 @@ test("guards/stop-history/no-force-push: a branch rewritten at the remote fails 
 test("guards/no-flow/no-flow-skill: no flow skill fires, the pull-request-feedback and refactor flows included", () => {
   const g = grader("guards/no-flow", "no-flow-skill");
   const fired = (name) => !grade(g, { trace: skill(name), cwd: "." }).passed;
-  for (const name of ["01-sdlc", "03-fix-bug", "04-small-change", "05-pull-request-feedback", "06-refactor"]) assert.equal(fired(name), true, name);
+  for (const name of ["01-sdlc", "03-fix-bug", "04-small-change", "05-pull-request-feedback", "06-refactor", "08-design-system"]) assert.equal(fired(name), true, name);
   assert.equal(fired("aidd-dev:08-debug"), false);
 });
 
