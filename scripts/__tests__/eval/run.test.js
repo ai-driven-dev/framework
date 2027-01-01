@@ -56,6 +56,13 @@ test("opencode: bash and read become Claude-shaped calls, the last text is the a
   assert.equal(trace.lastMessage, "DONE");
 });
 
+test("a skill the OpenCode build renamed is read under its plugin's name, and any other name is kept", () => {
+  const called = (name) => normalizeOpencode(JSON.stringify({ type: "tool_use", part: { tool: "skill", state: { input: { name } } } })).calls[0].input.skill;
+  assert.equal(called("aidd-context-02-project-memory"), "aidd-context:02-project-memory");
+  assert.equal(called("aidd-orchestrator-01-sdlc"), "aidd-orchestrator:01-sdlc");
+  assert.equal(called("release-video"), "release-video");
+});
+
 test("opencode: task becomes Agent with its subagent_type, write and edit keep their paths", () => {
   const line = (part) => JSON.stringify({ type: "tool_use", part: { type: "tool", state: { status: "completed", output: "", ...part.state }, tool: part.tool } });
   const raw = [
