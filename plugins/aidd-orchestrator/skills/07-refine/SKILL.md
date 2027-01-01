@@ -37,7 +37,6 @@ flowchart TD
   write -->|stopped| stopped
   check -->|approved| save
   check -->|findings| write
-  check -->|questions| assess
   check -->|changed| clarify
   check -->|proposed| proposed
   check -->|stopped| stopped

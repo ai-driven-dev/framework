@@ -483,6 +483,12 @@ describe("07-refine", () => {
     assert.match(run("route", "changed").stdout, /changed => clarify/u);
   });
 
+  test("the three views run once: no later phase leads back to them", () => {
+    const back = [...root.routes].filter(([phase, drawn]) => phase !== "decide" && [...drawn.values()].includes("assess")).map(([phase]) => phase);
+
+    assert.deepEqual(back, []);
+  });
+
   test("an --auto run ends on a proposal and never saves", () => {
     assert.match(runAt("check", "auto")("route", "proposed").stdout, /proposed => proposed/u);
     const autos = [...root.phases].flatMap((phase) => graphOf(phase).edges.filter((edge) => edge.outcome === "auto").map((edge) => edge.to));

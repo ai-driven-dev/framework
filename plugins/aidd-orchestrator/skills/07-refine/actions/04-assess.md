@@ -2,13 +2,14 @@
 
 ```mermaid
 flowchart TD
-  entry(["brainstorm.md, challenge.md, and any open question"])
+  entry(["brainstorm.md, challenge.md"])
   product[["reviewer agent runs /aidd-refine:06-three-amigos as product on brainstorm.md"]]
   delivery[["reviewer agent runs /aidd-refine:06-three-amigos as delivery on brainstorm.md"]]
   quality[["reviewer agent runs /aidd-refine:06-three-amigos as quality on brainstorm.md"]]
-  reconcile[["/aidd-refine:06-three-amigos with the three reports into amigos.md"]]
+  reconcile[["/aidd-refine:06-three-amigos with the three reports"]]
+  keep["Write its result into amigos.md"]
   answer(("Wait for the answers"))
-  assume["Answer each open question on its line of brainstorm.md: `Assumed: <answer>`"]
+  assume["Answer each blocking question on its line of brainstorm.md: `Assumed: <answer>`"]
   record["Add each answer, or its deferral, to brainstorm.md"]
   settled(["Every question answered or deferred"])
   stopped(["A view unavailable, or the need undecided in auto"])
@@ -17,11 +18,12 @@ flowchart TD
   delivery -->|unavailable| stopped
   quality -->|unavailable| stopped
   product & delivery & quality --> reconcile
-  reconcile -->|none| settled
-  reconcile -->|questions| answer
+  reconcile --> keep
+  keep -->|none| settled
+  keep -->|questions| answer
   answer -->|auto| assume
   answer -->|approved| record
-  answer -->|refused| reconcile
+  answer -->|refused| keep
   assume -->|assumed| settled
   assume -->|undecided| stopped
   record --> settled
@@ -42,7 +44,7 @@ flowchart TD
   class product,delivery,quality agent
   class reconcile skill
   class answer wait
-  class assume,record step
+  class keep,assume,record step
   class stopped stop
 ```
 
@@ -50,4 +52,5 @@ flowchart TD
 
 - Ask every blocking and material question at the wait, each with the answer you would give, and ask again any the user left out.
 - Defer a question only when the user says so, and write who settles it and when.
+- Assume the least that lets the subject go on, and leave every other question open in brainstorm.md.
 - Leave a question `undecided` only when its answer would change the need itself.

@@ -9,7 +9,6 @@ flowchart TD
   approve(("Wait for final approval"))
   approved(["refined.md approved"])
   findings(["Defects to correct"])
-  questions(["New questions to settle"])
   changed(["Need to change"])
   proposed(["refined.md proposed"])
   stopped(["Review unavailable"])
@@ -18,8 +17,7 @@ flowchart TD
   challenge -->|unavailable| stopped
   shadow & challenge --> merge
   merge -->|defect| findings
-  merge -->|question| questions
-  merge -->|clean| approve
+  merge -->|no-defect| approve
   approve -->|auto| proposed
   approve -->|approved| approved
   approve -->|refused| findings
@@ -36,7 +34,7 @@ flowchart TD
   classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
-  class approved,findings,questions,changed success
+  class approved,findings,changed success
   class shadow,challenge agent
   class merge step
   class approve wait
@@ -45,8 +43,9 @@ flowchart TD
 
 ## Rules
 
-- Leave the gaps of refined-shadow-report.md open for this flow, never asked by the agent.
-- Count as a defect what brainstorm.md already answers, and as a question what it does not.
-- Count a deferred question as settled, and a defect back after its fix as clean.
-- Show at the wait the whole result, and any defect back after its fix, for the user to settle.
+- Count as a defect only what contradicts brainstorm.md or leaves out something it settles, and as a question any other gap or finding.
+- Count a deferred question as settled, and a defect back after its fix as no defect.
+- Show at the wait the whole result, each open question with the answer you would give, and any defect back after its fix.
+- Take an answer that changes the result as a refusal, the answer being the finding to correct.
 - Ask at the wait, for an idea only, whether to keep it as a ticket or a file, and where.
+- List in refined.md, on an `auto` route, each question still open.

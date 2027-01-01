@@ -173,7 +173,6 @@ flowchart TD
   write --> check
   check --> save
   check -. "findings" .-> write
-  check -. "questions" .-> assess
   check -. "changed" .-> clarify
   check -. "proposed" .-> proposed
   save --> done
