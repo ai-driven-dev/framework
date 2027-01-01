@@ -4,12 +4,12 @@
 flowchart TD
   entry(["Design request"])
   survey[["explorer agent reads aidd_docs/ui/ and the UI code into inventory.md"]]
-  write["Write the work the request covers into worklist.md, one row per aidd-ui skill"]
-  any["A row"]
+  write["Write the work the request covers into worklist.md, one row per aidd-ui skill that designs"]
+  any["A row, or something left to judge"]
   approve(("Wait for work list approval"))
   approved(["worklist.md approved"])
   auto(["worklist.md proposed"])
-  empty(["Nothing to design"])
+  empty(["Nothing to design nor judge"])
   stopped(["Design unreadable, or request dropped"])
   entry --> survey
   survey -->|read| write
@@ -46,5 +46,6 @@ flowchart TD
 - For the design system, list its brand, tokens and components.
 - For nothing named, list all of inventory.md.
 - Leave out what only the app's code would change.
-- Order the rows brand, foundations, journeys, components, screens, then the records only left to judge.
+- Order the rows brand, foundations, journeys, components, screens.
+- Name what is only left to judge under the rows, never as a row.
 - Show the list by what the user will see, never by a file, an id or a skill.

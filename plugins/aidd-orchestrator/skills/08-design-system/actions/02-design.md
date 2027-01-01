@@ -50,4 +50,3 @@ flowchart TD
 - When a skill stops on a missing piece, open a row for it before this one.
 - Keep a row open while its skill waits for an answer, and run that skill on with it.
 - Take the next row in the same turn a skill ends.
-- Leave each row only to judge to the review.

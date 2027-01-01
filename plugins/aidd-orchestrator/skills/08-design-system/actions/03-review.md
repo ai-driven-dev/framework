@@ -3,10 +3,10 @@
 ```mermaid
 flowchart TD
   entry(["worklist.md"])
-  judge[["/aidd-ui:06-review on the records of worklist.md not validated"]]
+  judge[["/aidd-ui:06-review on each record left to judge"]]
   verdict(("Wait for the verdicts"))
-  check["Read the status of each record of worklist.md"]
-  published(["Every record validated"])
+  check["List again each record left to judge"]
+  published(["No record left"])
   left(["A row reopened"])
   open(["Records left to judge"])
   entry --> judge
@@ -33,5 +33,6 @@ flowchart TD
 
 ## Rules
 
-- Count as a verdict only what the user says after seeing the pages, never an earlier OK.
+- Search `status: proposed` under `aidd_docs/ui/` for what is left to judge, setting aside past reviews, sketches a screen dresses and what the user left out.
+- Count as a verdict only what the user says of the pages they saw, never an earlier OK nor trust in your judgment.
 - Answer refused when one record is sent back.
