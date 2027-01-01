@@ -1036,6 +1036,19 @@ test.describe("what the scan costs", () => {
     assert.ok(judgedAlone(found, marked), String(found));
   });
 
+  test("an old file whose committed version git has no time to read is not answered", { skip: process.platform === "win32" }, () => {
+    const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+    const bin = tempDir("artifact-slow-read-");
+    fs.writeFileSync(path.join(bin, "git"), `#!/bin/sh\ncase "$*" in *ls-tree*) exec sleep 10 ;; esac\nexec "${real}" "$@"\n`, { mode: 0o755 });
+    const s = committedSession("aidd-dev", { files: { [PLAN]: HELD_PLAN, [PHASE]: GOOD_PHASE }, env: { PATH: `${bin}${path.delimiter}${process.env.PATH}` } });
+    s.put(PLAN, `${HELD_PLAN}\n`);
+    s.wrote(PLAN);
+
+    const answer = s.stop();
+
+    assert.equal(answer, "");
+  });
+
   test("a shell turn in a project holding none of the plugin's scope roots runs no git", { skip: process.platform === "win32" }, () => {
     const git = loggingGit();
     const s = session("aidd-pm", "claude", { "src/a.md": "x" }, { env: git.env });

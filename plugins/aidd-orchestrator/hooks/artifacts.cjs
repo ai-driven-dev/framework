@@ -446,6 +446,8 @@ function judge(cwd, entries, written, base = () => null) {
           const findings = entry.engine.check(entry.contract, target, cwd).filter((found) => written.has(found.path));
           const commit = findings.length === 0 || entry.contract.inherited === false ? null : base();
           const counts = commit === null ? new Map() : baseFindings(entry, cwd, commit, posix(path.relative(cwd, target)), existingRoots(cwd, entries));
+          // out of time, what the base held is unknown: silence, never an old finding told as new
+          if (commit !== null && gitTimeLeft() === 0) continue;
           for (const found of addedSince(findings, cwd, counts)) {
             const foundRel = posix(path.relative(cwd, found.path));
             add(say("finding", { file: foundRel, line: found.line, rule: found.id, fix: found.message }));
