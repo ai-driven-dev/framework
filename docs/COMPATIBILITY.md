@@ -21,7 +21,7 @@ What each AI tool receives from the framework.
 | Cell | Meaning |
 | --- | --- |
 | ✅ | Supported |
-| ❌ | Not delivered: a host limit, or not built by AIDD yet; the reason is in [Limits](#limits) |
+| ❌ | Not delivered, see [Limits](#limits) |
 | Some events | Through a generated bridge; events in [Hook events](#hook-events) |
 
 ## Hook events
@@ -46,20 +46,20 @@ Sources: [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://d
 
 ## Limits
 
-Each row: the surface, the host's limit or what AIDD does not build yet, what it means for you, and its source (a host doc, `probed` when observed on the real host, `unverified`, or `—`).
+Each row: the surface, the limit, what it means for you, and its source (a host doc, `probed` when observed on the real host, `unverified`, or `—`).
 
 ### Claude Code
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
-| Rules | A plugin's `rules/` is not loaded | Put the rule in the project's `.claude/rules/`, or the instruction in a skill | probed |
-| Rules | Flat files: not built by AIDD yet | Put the rule in the project's `.claude/rules/` | [memory](https://code.claude.com/docs/en/memory) |
+| Rules | A plugin loads no `rules/` | Use `.claude/rules/` or a skill | probed |
+| Rules | Flat files: AIDD does not build them yet | Use `.claude/rules/` | [memory](https://code.claude.com/docs/en/memory) |
 
 ### Cursor
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
-| Rules | Not built by AIDD yet, though a plugin can carry `rules/` | Put the rule in the project's `.cursor/rules/`; `aidd plugin install` from a local folder writes it | [plugins](https://cursor.com/docs/plugins) |
+| Rules | AIDD does not build them yet | Use `.cursor/rules/` | [plugins](https://cursor.com/docs/plugins) |
 | Install | A catalog needs a manual review; no command registers one | Install from the release ZIP, see [Install](INSTALL.md#cursor) | [plugins](https://cursor.com/docs/plugins) |
 | Hooks | Only a project `.cursor/hooks.json` fires | A plugin-scope hooks file does nothing | — |
 | Hooks | `postToolUse` takes `additional_context` only | A `PostToolUse` block does not stop Cursor | [hooks](https://cursor.com/docs/hooks) |
@@ -70,8 +70,8 @@ Each row: the surface, the host's limit or what AIDD does not build yet, what it
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
-| Rules | Not built by AIDD yet | Put the rule in the project's `.github/instructions/` | [instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) |
-| Commands | Flat files: not built by AIDD yet | Install from the marketplace, or write the command as a skill | — |
+| Rules | AIDD does not build them yet | Use `.github/instructions/` | [instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) |
+| Commands | Flat files: AIDD does not build them yet | Use the marketplace or a skill | — |
 | Hooks | A person message is a `progress` line, text mode only | `--silent` hides it | [hooks](https://docs.github.com/en/copilot/reference/hooks-configuration) |
 
 ### OpenCode and Kilo Code
@@ -98,7 +98,7 @@ Each row: the surface, the host's limit or what AIDD does not build yet, what it
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
-| Rules | A plugin is not documented to load rules; flat files list them in `AGENTS.md` | Use flat files | [plugins](https://developers.openai.com/codex/plugins/build) |
+| Rules | No plugin `rules/` documented | Use flat files, listed in `AGENTS.md` | [plugins](https://developers.openai.com/codex/plugins/build) |
 | Agents | A plugin installed from a marketplace registers no agent | Use `aidd setup --global` or a flat build | — |
 | Hooks | A hook is skipped until a person trusts it | Approve once, or `codex exec --dangerously-bypass-hook-trust` | — |
 | Hooks | A person message shows as a warning | — | [hooks](https://developers.openai.com/codex/hooks) |
@@ -108,7 +108,7 @@ Each row: the surface, the host's limit or what AIDD does not build yet, what it
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
-| Rules | Plugin directory: not built by AIDD yet, though a plugin can carry `rules/` | Use flat files; `aidd plugin install` from a local folder writes it | [plugins](https://antigravity.google/docs/plugins) |
+| Rules | Plugin directory: AIDD does not build them yet | Use flat files | [plugins](https://antigravity.google/docs/plugins) |
 | Install | No third-party marketplace or ref pinning; `plugin.json` sits at the repository root | Install from the release ZIP into `.agents/plugins/` | [marketplace](https://antigravity.google/docs/marketplace/), [build plugins](https://antigravity.google/docs/build-plugins/) |
 | Agents | A subagent's `tools` keeps only tools named on the host | A Claude tool with no host name is dropped | — |
 | Hooks | A matcher takes only Write, Edit and Bash | Other tool names are dropped | — |
@@ -131,7 +131,7 @@ Each row: the surface, the host's limit or what AIDD does not build yet, what it
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
-| Rules | A plugin is not documented to load rules; flat files list them in `AGENTS.md` | Use flat files | [plugins](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html) |
+| Rules | No plugin `rules/` documented | Use flat files, listed in `AGENTS.md` | [plugins](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html) |
 | Install | A catalog is a JSON file or URL, added in the TUI only | Install from the release ZIP, or `aidd setup --global --ide kimi` | [plugins](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/plugins.html) |
 | Agents | A subagent's `tools` keeps only tools named on the host | A Claude tool with no host name is dropped | — |
 | Hooks | Only `SessionStart` and `UserPromptSubmit` run | `PreToolUse`, `PostToolUse` and `Stop` hooks do not | — |
