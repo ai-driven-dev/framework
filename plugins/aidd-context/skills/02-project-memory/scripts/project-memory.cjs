@@ -76,7 +76,7 @@ function changes(root) {
     const changed = git(root, ["diff-index", "--name-only", "--no-renames", "--relative", base]) ?? "";
     const added = git(root, ["ls-files", "--others", "--exclude-standard"]) ?? "";
     const files = `${changed}\n${added}`.split("\n").filter(Boolean);
-    lines.push(files.length === 0 ? "changed since: nothing" : "changed since:", ...files.map((file) => `- ${file}`));
+    lines.push(files.length === 0 ? "changed since: nothing, which does not prove the bank right: check its lines against the code" : "changed since:", ...files.map((file) => `- ${file}`));
   }
   for (const folder of misplacedFolders(root)) lines.push(`misplaced folder: ${folder}`);
   for (const file of undescribed(root)) lines.push(`no description: ${file}`);

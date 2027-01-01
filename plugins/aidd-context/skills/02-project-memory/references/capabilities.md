@@ -29,6 +29,7 @@
 | Case | Do |
 | --- | --- |
 | A template line in `{{…}}` | a question the writer answers; with no answer it is dropped |
+| A signal that holds something else, such as `controllers/` in a command-line tool | not detected: neither an item nor a question |
 | A capability answered no | no file, and no other file names it |
 | A row's file the team keeps in `internal/`, `external/` or under an Accepted name | its facts are written there |
 | A conditional row with no answer at all | writes no file; an always row is written whatever |
