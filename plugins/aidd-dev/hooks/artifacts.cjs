@@ -286,20 +286,16 @@ function mark(event) {
 
 /**
  * The session's marks, merged and removed: each one is read once. With `agent`, that subagent's alone, and they stay
- * for the session's own end. The marks of a `running` subagent stay too, their files listed as `held`.
+ * for the session's own end.
  */
-function takeMarks(folder, id, { agent = null, running = [] } = {}) {
-  const turn = { files: [], shell: false, commands: [], held: [] };
+function takeMarks(folder, id, { agent = null } = {}) {
+  const turn = { files: [], shell: false, commands: [] };
   let found = false;
   for (const name of listOf(folder)) {
     if (!name.startsWith(`${id}.`) || !name.endsWith(MARK_SUFFIX)) continue;
     const file = path.join(folder, name);
     const mark = readJson(file);
     const files = Array.isArray(mark?.files) ? mark.files.filter((f) => typeof f === "string") : [];
-    if (agent === null && running.includes(mark?.agent)) {
-      turn.held.push(...files);
-      continue;
-    }
     if (agent === null) attempt(() => fs.rmSync(file, { force: true }));
     if (mark === null || (agent !== null && mark.agent !== agent)) continue;
     found = true;
@@ -472,7 +468,6 @@ function findingsOf(event, folder, id, turn, onlyNamed = false) {
   const since = Number(attempt(() => fs.readFileSync(path.join(folder, `${id}${REF_SUFFIX}`), "utf8"), Number.NaN));
   // a shell scan that fails must not lose the files the model's own writes marked
   if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands, startCommitOf(folder, id), onlyNamed), [])) written.add(file);
-  for (const file of turn.held) written.delete(path.resolve(file));
   let commit;
   const base = () => (commit === undefined ? (commit = attempt(() => baseOf(project, folder, id), null)) : commit);
   return judge(project, entries, written, base);
@@ -480,20 +475,20 @@ function findingsOf(event, folder, id, turn, onlyNamed = false) {
 
 /**
  * Consumes the mark, never creates state, renews the reference time; a continued turn is mute. While a subagent still
- * runs, its marks and the reference time stay: what it wrote so far is judged at its own end.
+ * runs the turn is only paused: every mark and the reference time stay for the end that follows.
  */
 function atStop(event) {
+  if (event.runningAgents?.length > 0) return [];
   const id = sessionOf(event);
   const folder = id && stateFolder(false);
   if (!folder) return [];
-  const running = event.runningAgents ?? [];
   try {
     sweepState(folder);
-    const turn = takeMarks(folder, id, { running });
+    const turn = takeMarks(folder, id);
     return turn === null ? [] : findingsOf(event, folder, id, turn);
   } finally {
     try {
-      if (running.length === 0) writeAtomic(path.join(folder, `${id}${REF_SUFFIX}`), String(Date.now()));
+      writeAtomic(path.join(folder, `${id}${REF_SUFFIX}`), String(Date.now()));
     } catch {
       // the reference is only an optimisation of the next turn
     }

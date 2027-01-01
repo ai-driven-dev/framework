@@ -196,7 +196,7 @@ function lines(stdout) {
   assert.equal(text.split("\n").length, 1, "one answer per turn");
   const [hint, ...found] = (answer.reason ?? answer.followup_message).split("\n");
   assert.match(hint, /^These files break their AIDD contract\. /u, "the answer opens with the fix hint");
-  assert.match(hint, /repeat\w* .*question/u, "a question asked before the fix stays the turn's last message");
+  assert.match(hint, /last message again, whole/u, "what the user had to read before the fix stays the turn's last message");
   return found.filter((line) => !TEMPLATE_LINE.test(line));
 }
 
@@ -329,6 +329,14 @@ test.describe("the end of a subagent", () => {
       assert.ok(judgedAlone(lines(s.stop()), REVIEW));
     });
   }
+
+  test("what the main session wrote while a subagent ran is judged once none runs", () => {
+    const s = started();
+    s.wrote(REVIEW);
+
+    assert.equal(s.stop({ running: [A] }), "");
+    assert.ok(judgedAlone(lines(s.stop()), REVIEW));
+  });
 
   test("the main session's shell call does not bring it a running subagent's report", () => {
     const s = started();
@@ -1276,6 +1284,13 @@ function runSession(record, rel = RUN) {
 }
 
 test.describe("a flow's run open when the turn ends", () => {
+  test("a turn paused on a running subagent is not asked to end its phase, the turn after it is", () => {
+    const s = runSession(runRecord());
+
+    assert.equal(s.stop({ running: ["a0000000000000001"] }), "");
+    assert.match(lines(s.stop()).join("\n"), /RUN-01 .*deliver/u);
+  });
+
   test("a turn that ends with its run between two phases is answered with the phase it holds", () => {
     const found = lines(runSession(runRecord()).stop());
     assert.equal(found.length, 1);
