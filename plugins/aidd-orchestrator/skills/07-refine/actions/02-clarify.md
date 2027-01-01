@@ -29,5 +29,5 @@ flowchart TD
 
 ## Rules
 
-- Ask only what original.md and source.md leave open, so a subject already precise needs nothing but the approval.
+- Show the brief from the first message, each point original.md and source.md leave open carrying the answer you would take, and hold only on a shown brief.
 - Take the brief's own approval as this wait, never asked twice.
