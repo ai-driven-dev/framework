@@ -64,7 +64,7 @@ describe("aidd-ui design link", () => {
   });
 
   it("belongs to components and screens alone", () => {
-    link(`${PAGE}@1`, ICON);
+    link(PAGE, ICON);
     assert.deepEqual(records.check(load(tmp)).map(({ file, message }) => `${file}: ${message}`), [`${ICON}: design is for components and screens, never an asset`]);
     assert.deepEqual(problems(), []);
   });
