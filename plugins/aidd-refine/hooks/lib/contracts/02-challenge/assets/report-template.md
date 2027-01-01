@@ -12,6 +12,12 @@ Aim: {{what the work serves, one line}}
 
 - {{what was asked misses the aim when ...}}, evidence {{where}} → {{question for whoever owns the request}}?
 
+### Options
+
+- Keep it: {{what the idea costs}} → {{what it gives}}
+- {{strongest other way}}: {{what it costs}} → {{what it gives}}
+- Do nothing: {{what it costs}} → {{what it gives}}
+
 ### Suggestions
 
 - {{what would be better}} → {{change}}
