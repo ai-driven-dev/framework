@@ -127,7 +127,11 @@ function start(ctx, args) {
   const found = ownRun(ctx);
   if (found && !root.ends.has(found.at)) {
     if (!root.routes.has(found.at)) refuse("run-lost-phase", { phase: found.at });
-    return [worded("run-resumed", { phase: found.at, mode: found.mode }), ...phaseBrief(root, found, ctx.task)];
+    // The flag a start forgot is taken while nothing is held, answered or routed: later, it would skip a wait the user was promised.
+    const fresh = !found.route.length && !found.waiting && !found.answer;
+    const run = fresh && mode === "auto" ? { ...found, mode } : found;
+    if (run !== found) writeRun(ctx.file, run);
+    return [worded("run-resumed", { phase: run.at, mode: run.mode }), ...phaseBrief(root, run, ctx.task)];
   }
   // A restart after a stop keeps the route, so the phase entry cap counts across attempts; a finished run leaves nothing to count.
   const run = { flow: OWN, mode, at: root.first, route: found && found.at !== SUCCESS_END ? found.route : [] };

@@ -185,6 +185,24 @@ describe("flow state", () => {
       assert.match(resumed.out, /03-assert on the project into inspect\.md/u);
     }));
 
+  it("takes the auto flag a start forgot until the run held or routed, never after", () =>
+    withFlow(({ run, state, task }) => {
+      run("start");
+      assert.equal(run("start", "--auto").status, 0);
+      assert.equal(state().mode, "auto");
+      run("start");
+      assert.equal(state().mode, "auto");
+
+      const held = { ...state(), mode: "interactive", waiting: "Wait for approval" };
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify(held));
+      run("start", "--auto");
+      assert.equal(state().mode, "interactive");
+
+      fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ ...held, waiting: undefined, route: [{ phase: "inspect", outcome: "broken" }] }));
+      run("start", "--auto");
+      assert.equal(state().mode, "interactive");
+    }));
+
   it("refuses repeated on a phase's first entry, naming why, and takes it once the phase was entered before", () =>
     withFlow(({ flow, run, state, report }) => {
       fs.writeFileSync(path.join(flow, "SKILL.md"), ROOT.replace("inspect -->|broken| repair", "inspect -->|broken| repair\n  inspect -->|repeated| publish"));
