@@ -97,7 +97,7 @@ test("a permission prompt is the dialog, not a model writing the same question",
 
 test("the transcript is searched for once: a later call returns the path found", () => {
   const config = fs.mkdtempSync(path.join(os.tmpdir(), "eval-config-"));
-  const project = path.join(config, "projects", "p");
+  const project = path.join(config, "projects", "-work-cwd");
   fs.mkdirSync(project, { recursive: true });
   const file = path.join(project, "s.jsonl");
   const find = transcriptFinder(config, "/work/cwd");
@@ -106,6 +106,18 @@ test("the transcript is searched for once: a later call returns the path found",
   assert.equal(find(), file);
   fs.rmSync(path.join(config, "projects"), { recursive: true });
   assert.equal(find(), file);
+  fs.rmSync(config, { recursive: true, force: true });
+});
+
+test("the transcript is looked for in the run's own project folder, never read from another", () => {
+  const config = fs.mkdtempSync(path.join(os.tmpdir(), "config-"));
+  // Read as a file, a folder throws, as a transcript too long for a string does.
+  fs.mkdirSync(path.join(config, "projects", "-other-cwd", "huge.jsonl"), { recursive: true });
+  assert.equal(transcriptFinder(config, "/work/my_cwd")(), null);
+  const file = path.join(config, "projects", "-work-my-cwd", "s.jsonl");
+  fs.mkdirSync(path.dirname(file));
+  fs.writeFileSync(file, `${JSON.stringify({ type: "user", cwd: "/work/my_cwd" })}\n`);
+  assert.equal(transcriptFinder(config, "/work/my_cwd")(), file);
   fs.rmSync(config, { recursive: true, force: true });
 });
 
