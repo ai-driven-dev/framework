@@ -135,7 +135,7 @@ flowchart TD
     assess-product["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as product"]:::agent
     assess-delivery["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as delivery"]:::agent
     assess-quality["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as quality"]:::agent
-    assess-reconcile["/aidd-refine:06-three-amigos"]:::skill
+    assess-reconcile["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos"]:::agent
     assess-answer(["Wait for the blocking questions, each shown with the answer you would take or who settles it and when"]):::you
     assess-product --> assess-reconcile
     assess-delivery --> assess-reconcile
@@ -150,7 +150,7 @@ flowchart TD
   end
   subgraph clarify ["2. Clarify"]
     direction LR
-    clarify-brainstorm["/aidd-refine:01-brainstorm"]:::skill
+    clarify-brainstorm["<b>executor agent</b><br/>/aidd-refine:01-brainstorm"]:::agent
     clarify-approve(["Wait for approval of the whole brief, shown with each answer you took"]):::you
     clarify-brainstorm --> clarify-approve
   end

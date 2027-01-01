@@ -506,7 +506,7 @@ describe("07-refine", () => {
   for (const [phase, count, join] of [["assess", 3, "reconcile"], ["check", 2, "merge"]])
     test(`${phase} starts its ${count} reviewers at once and joins them before ${join}`, () => {
       const graph = graphOf(phase);
-      const reviewers = [...graph.nodes].filter(([, node]) => node.kind === "call" && node.value.startsWith("reviewer agent")).map(([id]) => id);
+      const reviewers = [...graph.nodes].filter(([id, node]) => id !== join && node.kind === "call" && node.value.startsWith("reviewer agent")).map(([id]) => id);
 
       assert.equal(reviewers.length, count);
       assert.deepEqual(graph.edges.filter((edge) => edge.from === "entry" && edge.fan).map((edge) => edge.to), reviewers);
