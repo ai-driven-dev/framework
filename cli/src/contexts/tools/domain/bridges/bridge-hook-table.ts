@@ -10,6 +10,7 @@ export const BRIDGE_EVENTS = [
   "Stop",
   "PreToolUse",
   "UserPromptSubmit",
+  "SubagentStop",
 ] as const;
 
 export type BridgeEvent = (typeof BRIDGE_EVENTS)[number];

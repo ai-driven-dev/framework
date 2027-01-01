@@ -27,6 +27,7 @@ export async function setupV2(
     return { dispose: async () => undefined };
   };
   const sessions = await capturedPayloads<{ id: string }>(V2_HOST, "session.get", ws.project);
+  const requested: Synthetic[] = [];
   const admitted: Synthetic[] = [];
   const ctx = {
     location: { directory: ws.project },
@@ -35,6 +36,7 @@ export async function setupV2(
       hook: register("session"),
       get: async ({ sessionID }: { sessionID: string }) => sessions.find((s) => s.id === sessionID),
       synthetic: async (input: Synthetic) => {
+        requested.push(input);
         await delay(admitAfter);
         if (refusal !== undefined) throw refusal;
         admitted.push(input);
@@ -51,5 +53,5 @@ export async function setupV2(
     await hook(payload);
     return payload;
   };
-  return { call, admitted };
+  return { call, requested, admitted };
 }

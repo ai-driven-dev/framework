@@ -3,6 +3,7 @@
 import {
   BRIDGE_HOOKS_SOURCE,
   SESSION_START_SOURCE,
+  SUBAGENT_END_SOURCE,
   TOOL_USE_SOURCE,
   TURN_END_SOURCE,
   USER_PROMPT_SOURCE,
@@ -30,6 +31,7 @@ function sharedRuntimeSource(label: string): string {
     USER_PROMPT_SOURCE,
     SESSION_START_SOURCE,
     TURN_END_SOURCE,
+    SUBAGENT_END_SOURCE,
     BRIDGE_HOOKS_SOURCE,
   ]
     .join("\n\n")
@@ -56,6 +58,7 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = ${DEFAULT_HOOK_LI
     Stop: STOP = [],
     PreToolUse: PRE_TOOL_USE = [],
     UserPromptSubmit: USER_PROMPT_SUBMIT = [],
+    SubagentStop: SUBAGENT_STOP = [],
   } = calls;
 
 ${sharedRuntimeSource(host.label)}

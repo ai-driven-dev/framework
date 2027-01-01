@@ -35,8 +35,8 @@ describe("the shared bridge generator", () => {
 
     expect([
       generate(hooks, "aidd-test").unrelayed,
-      generate(hooksOf("SubagentStop"), "aidd-test").unrelayed,
-    ]).toStrictEqual([["SessionEnd"], ["SubagentStop"]]);
+      generate(hooksOf("SessionEnd"), "aidd-test").unrelayed,
+    ]).toStrictEqual([["SessionEnd"], ["SessionEnd"]]);
   });
 });
 

@@ -125,7 +125,16 @@ export async function open(
   inputDirectory: (directory: string) => string = (directory) => directory,
   hookLimitMs?: number,
   /** Another plugin's name, and the folder of a plugin already opened, to share its runtime. */
-  { plugin = "probe", into }: { readonly plugin?: string; readonly into?: string } = {}
+  {
+    plugin = "probe",
+    into,
+    input = {},
+  }: {
+    readonly plugin?: string;
+    readonly into?: string;
+    /** What this host hands a server beside its folder and client. */
+    readonly input?: Record<string, unknown>;
+  } = {}
 ) {
   const recording = Object.entries(SCRIPTS).map(([name, tail]) => [name, recordingScript(tail)]);
   const { dir: directory, module } = await placeBridge({
@@ -150,6 +159,7 @@ export async function open(
   const server = await descriptor.server({
     directory: inputDirectory(directory),
     client: { session },
+    ...input,
   });
   const emit = async (...events: unknown[]) => {
     for (const event of events) {

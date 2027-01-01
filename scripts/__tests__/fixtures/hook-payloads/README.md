@@ -16,7 +16,8 @@ the event spelled as the host spells it. Read by the CLI converter tests and the
   reads it; `deny`, a refusal of the write to a locked spec at PreToolUse; `allow`, Antigravity's
   explicit allow of every other call; `continue`, Cursor's `followup_message` once at the first
   `stop`; `follow-up`, OpenCode's and Kilo's `chat.message` for a message a bridge sent itself at
-  Stop, carrying the mark that tells it from the user's own; `person`, a message a plugin asked the
+  Stop, carrying the mark that tells it from the user's own; `task`, a call of OpenCode's or Kilo's `task`
+  tool once its subagent ended, whose `metadata.sessionId` is the subagent's session; `person`, a message a plugin asked the
   host to show the person; `child`, a subagent's child session, which names its parent.
 - `hookAnswer` is what the logging hook printed for that call, `null` when it printed nothing:
   JSON on most hosts. Kiro's SessionStart sample holds the bare text, since Kiro hands that
