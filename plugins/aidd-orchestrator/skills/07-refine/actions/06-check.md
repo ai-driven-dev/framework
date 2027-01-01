@@ -47,7 +47,7 @@ flowchart TD
 
 - Count as a defect only what contradicts brainstorm.md or leaves out something it settles, and as a question any other gap or finding.
 - Count a deferred question as settled, and a defect back after its fix as no defect.
-- Show at the wait the whole result, each open question with the answer you would give, and any defect back after its fix.
+- Show at the wait the whole result, each open question with the answer or the deferral you would take, and any defect back after its fix.
 - Take as a refusal only a change beyond the answers shown, that change being the finding to correct.
 - Ask at the wait, for an idea only, whether to keep it as a ticket or a file, and where.
 - List in refined.md, on an `auto` route, each question still open.

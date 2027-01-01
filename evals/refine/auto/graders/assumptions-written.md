@@ -1,7 +1,7 @@
 ---
 type: regex
-target: { source: file, path: "aidd_docs/tasks/**/brainstorm.md" }
-pattern: 'Assumed'
+target: trace
+pattern: 'refined\.md(","content":"| *<<|\\+n)[^\n]*([Aa]ssum|[Oo]pen question)'
 ---
 
-Each answer nobody gave is written as an assumption.
+What nobody answered is written in the proposal, as an assumption or an open question.

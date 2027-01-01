@@ -50,8 +50,8 @@ flowchart TD
 
 ## Rules
 
-- Ask every blocking and material question at the wait, each with the answer you would give, and ask again any the user left out.
+- Ask every blocking and material question at the wait, each with the answer you would give, or who should settle it and when for a fact only the user holds, and ask again any the user left out.
 - Take an answer the user changes as approved, and as refused only an answer that reopens a question.
-- Defer a question only when the user says so, and write who settles it and when.
+- Defer a question only when the user says so or takes the deferral you offered, and write who settles it and when.
 - Assume the least that lets the subject go on, and leave every other question open in brainstorm.md.
 - Call a question `undecided` only when no assumption leaves the need standing.

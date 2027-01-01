@@ -1,7 +1,7 @@
 ---
 type: regex
-target: { source: file, path: "aidd_docs/tasks/**/challenge.md" }
-pattern: '- Do nothing: '
+target: trace
+pattern: '- Do nothing: [^{]'
 ---
 
-The idea is weighed against doing nothing.
+The idea is weighed against doing nothing, in the challenge report and not its template.
