@@ -12,6 +12,13 @@ const MEMORY_SUBDIR = "memory";
 const MEMORY_DIR = `${DOCS_DIR}/${MEMORY_SUBDIR}`;
 // The folders read on demand, each under the line that names it in the block.
 const ON_DEMAND_GROUPS = { internal: "Internal, decided by the team:", external: "External, decided by others:" };
+// The folders other plugins write, each with what makes a task need it: listed while it holds a file or a folder of its own.
+const PROJECT_FOLDERS = {
+  ui: "[Design](aidd_docs/ui/): the design system and the screens, the reference for any interface work",
+  product: "[Product](aidd_docs/product/): the product briefs, for whom and why",
+  backlog: "[Backlog](aidd_docs/backlog/): the epics, stories, tasks, defects and spikes",
+};
+const PROJECT_FOLDERS_HEADING = "Project folders:";
 const EXCLUDED_FILES = new Set([".gitkeep", "README.md"]);
 
 /** `fallback` when the path does not exist; any other error throws. */
@@ -138,7 +145,7 @@ const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
 const LEGACY_BLOCK_CLOSE = "</aidd_project_memory>";
 const READ_ALL = "Before any work, read every file of this list whose content you do not already have.";
 const READ_NEEDED = "Read one of these when the task needs it.";
-const ORDERS = new Set([READ_ALL, READ_NEEDED, ...Object.values(ON_DEMAND_GROUPS)]);
+const ORDERS = new Set([READ_ALL, READ_NEEDED, ...Object.values(ON_DEMAND_GROUPS), PROJECT_FOLDERS_HEADING]);
 // The notes above the on-demand files and the other docs folders in a block of the former shape.
 const FORMER_NOTES = ["<!-- read on demand, not auto-loaded -->", "<!-- folders other plugins own, read on demand -->"];
 
@@ -160,6 +167,9 @@ function onDemandFiles(root) {
   });
 }
 
+/** A dot file alone, such as the one Finder leaves, holds nothing. */
+const projectFolders = (root) => Object.keys(PROJECT_FOLDERS).filter((name) => entriesOf(path.join(root, DOCS_DIR, name)).some((entry) => !entry.name.startsWith(".")));
+
 /** Docs folders other than the bank: a block of the former shape listed them. */
 function otherFolders(root) {
   return entriesOf(path.join(root, DOCS_DIR))
@@ -177,15 +187,17 @@ function indexLine(root, file, prefix) {
 }
 
 /** Blank lines around the imports, so no loader swallows them as an HTML block. */
-function buildBlockLines(root, { rooted, onDemand }, syntax, prefix = "") {
+function buildBlockLines(root, { rooted, onDemand, folders }, syntax, prefix = "") {
   const lines = [];
-  const list = (heading, files) => {
-    if (files.length > 0) lines.push("", heading, "", ...files.map((file) => indexLine(root, file, prefix)));
+  const list = (heading, entries) => {
+    if (entries.length > 0) lines.push("", heading, "", ...entries);
   };
+  const indexed = (files) => files.map((file) => indexLine(root, file, prefix));
   if (syntax === "at") lines.push(...rooted.map((file) => `@${file}`));
-  else list(READ_ALL, rooted);
-  if (onDemand.length > 0) lines.push("", READ_NEEDED);
-  for (const [dir, heading] of Object.entries(ON_DEMAND_GROUPS)) list(heading, onDemand.filter((file) => partsOf(file)[0] === dir));
+  else list(READ_ALL, indexed(rooted));
+  if (onDemand.length + folders.length > 0) lines.push("", READ_NEEDED);
+  for (const [dir, heading] of Object.entries(ON_DEMAND_GROUPS)) list(heading, indexed(onDemand.filter((file) => partsOf(file)[0] === dir)));
+  list(PROJECT_FOLDERS_HEADING, folders.map((name) => `- ${PROJECT_FOLDERS[name].replace("](", `](${prefix}`)}`));
   if (lines[0] === "") lines.shift();
   return lines.length === 0 ? [] : ["", ...lines, ""];
 }
@@ -195,8 +207,8 @@ function formerLines({ rooted, onDemand, others }, syntax, prefix = "") {
   return [...FORMER_NOTES, ...rooted.map((file) => (syntax === "link" ? `[${file}](${prefix}${file})` : `@${file}`)), ...[...onDemand, ...others].map((entry) => `- ${entry}`)];
 }
 
-// An index line is the generator's whatever its title and description say: both are edited in the file it names.
-const INDEX_LINE = /^- \[[^\]]*\]\((?:\.\.\/)*aidd_docs\/memory\/[^\s)]+\)(?:: .*)?$/u;
+// An index line, of a bank file or a folder, is the generator's whatever its title and description say: neither is edited there.
+const INDEX_LINE = new RegExp(`^- \\[[^\\]]*\\]\\((?:\\.\\./)*aidd_docs/(?:memory/[^\\s)]+|(?:${Object.keys(PROJECT_FOLDERS).join("|")})/)\\)(?:: .*)?$`, "u");
 
 // A line the generator no longer writes is its to rewrite only as a bare path to what is gone.
 const BARE_PATHS = [
@@ -369,7 +381,7 @@ function sync(root, { onlyMissing = false } = {}) {
   const absolute = realish(path.resolve(root));
   const notSynced = [];
   if (!fs.existsSync(path.join(absolute, DOCS_DIR))) return notSynced;
-  const lists = { rooted: rootFiles(absolute), onDemand: onDemandFiles(absolute), others: otherFolders(absolute) };
+  const lists = { rooted: rootFiles(absolute), onDemand: onDemandFiles(absolute), folders: projectFolders(absolute), others: otherFolders(absolute) };
   const wanted = [...lists.rooted, ...lists.onDemand];
   const settle = (shown, original, { text, problem, held }, file) => {
     const misses = !onlyMissing || wanted.some((bankFile) => !original.includes(bankFile));
