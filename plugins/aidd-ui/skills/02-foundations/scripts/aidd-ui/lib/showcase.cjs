@@ -7,7 +7,7 @@ const { cited } = require("./graph.cjs");
 const { parseLink } = require("./code.cjs");
 const { text, UI_DIR } = require("./project.cjs");
 const { escaped, documentOf, inlined, otherStates } = require("./html.cjs");
-const { catalog, citations, resolvedValues } = require("./tokens.cjs");
+const { BASE_CONTEXT, catalog, citations, resolvedValues } = require("./tokens.cjs");
 const { charteOf } = require("./charte.cjs");
 const { charteSectionsOf, identitySectionsOf, columnsNamed, sectionsHtml, subNavigationOf, CHARTE_STYLE } = require("./charte-page.cjs");
 const variants = require("./variants.cjs");
@@ -19,7 +19,6 @@ const PERCENT = 100;
 
 const DEFAULT_LANGUAGE = "en";
 const UNRESOLVED = ["none", "pending"]; // a state still to review
-const BASE_CONTEXT = ""; // the key of `resolvedValues` for the base
 const FEW_ITEMS = 3; // a drawer holding this many records or fewer opens every group
 const SET_CURRENT = "set:"; // what a page of a set passes the navigation as its current page
 const AGREE_MARK = "\u25CF"; // the mark of a step that only awaits the agreement of the assistant

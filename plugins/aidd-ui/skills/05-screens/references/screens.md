@@ -27,5 +27,4 @@
 | touch target | at least 24px high and wide, and the platform's floor when `system.md` raises it |
 | meaning | never by colour alone: an error, a status or a selection also has a text, an icon or a shape |
 | field | a label that stays visible. A placeholder is not one |
-| control holding an icon alone | an `aria-label` saying what it does |
 | component look | each component in `uses` drawn as its render in `components/` draws it: same markup, same style. Never a look of the screen's own |
