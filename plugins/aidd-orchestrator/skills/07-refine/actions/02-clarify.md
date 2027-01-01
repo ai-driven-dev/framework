@@ -3,8 +3,8 @@
 ```mermaid
 flowchart TD
   entry(["source.md, and any reason to change the need"])
-  brainstorm[["/aidd-refine:01-brainstorm on original.md and source.md, and any reason to change, into brainstorm.md"]]
-  approve(("Wait for need approval"))
+  brainstorm[["/aidd-refine:01-brainstorm on original.md, source.md and any reason to change, its questions answered by you, into brainstorm.md"]]
+  approve(("Wait for approval of the whole brief, shown with each answer you took"))
   clear(["brainstorm.md approved"])
   stopped(["No need found"])
   entry --> brainstorm
@@ -29,5 +29,4 @@ flowchart TD
 
 ## Rules
 
-- Show the brief from the first message, each point original.md and source.md leave open carrying the answer you would take, and hold only on a shown brief.
 - Take the brief's own approval as this wait, never asked twice.

@@ -114,7 +114,7 @@ flowchart TD
   entry(["Idea, ticket or file"]):::ends
   subgraph save ["7. Save"]
     direction LR
-    save-save["<b>executor agent</b><br/>saves refined.md over the source"]:::agent
+    save-save["<b>executor agent</b><br/>writes refined.md over the source"]:::agent
   end
   subgraph check ["6. Check"]
     direction LR
@@ -136,7 +136,7 @@ flowchart TD
     assess-delivery["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as delivery"]:::agent
     assess-quality["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as quality"]:::agent
     assess-reconcile["/aidd-refine:06-three-amigos"]:::skill
-    assess-answer(["Wait for the answers"]):::you
+    assess-answer(["Wait for the blocking questions, each shown with the answer you would take or who settles it and when"]):::you
     assess-product --> assess-reconcile
     assess-delivery --> assess-reconcile
     assess-quality --> assess-reconcile
@@ -151,7 +151,7 @@ flowchart TD
   subgraph clarify ["2. Clarify"]
     direction LR
     clarify-brainstorm["/aidd-refine:01-brainstorm"]:::skill
-    clarify-approve(["You approve the need"]):::you
+    clarify-approve(["Wait for approval of the whole brief, shown with each answer you took"]):::you
     clarify-brainstorm --> clarify-approve
   end
   subgraph frame ["1. Frame"]

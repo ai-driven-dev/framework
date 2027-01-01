@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["refined.md approved"])
-  save[["executor agent saves refined.md over the source, or where the user chose, into saved.md"]]
+  save[["executor agent writes refined.md over the source, or where the user chose for an idea told in words, into saved.md"]]
   saved(["Source updated or item created"])
   refused(["Write refused, with its reason"])
   stopped(["Destination unwritable"])
@@ -31,4 +31,4 @@ flowchart TD
 
 - Write a ticket through the aidd-pm skill that owns its type, and a file in place.
 - Create an Epic before its Stories, and link each Story to it.
-- Write into saved.md each item written, with its path or link.
+- Write into saved.md each item written outside the task folder, with its path or link.

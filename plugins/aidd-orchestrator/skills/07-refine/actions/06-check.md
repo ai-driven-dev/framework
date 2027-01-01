@@ -49,6 +49,6 @@ flowchart TD
 - Count a deferred question as settled, and a defect back after its fix as no defect.
 - Show at the wait the whole result, each open question with the answer or the deferral you would take, and any defect back after its fix.
 - Take as a refusal only a change beyond the answers shown, that change being the finding to correct.
-- Ask at the wait, for an idea only, whether to keep it as a ticket or a file, and where.
+- Ask where to keep the result only for an idea told in words, never for a file or a ticket.
 - List in refined.md, on an `auto` route, each question still open.
 - Keep the challenge of the idea in challenge.md, this one added as its next round.
