@@ -449,3 +449,67 @@ describe("02-backlog", () => {
     assert.deepEqual(new Set(joined), new Set(["reconcile"]));
   });
 });
+
+describe("07-refine", () => {
+  const flow = path.join(FLOWS, "07-refine");
+  const graphs = graphsOf(flow);
+  const root = graphs.readRoot(fs.readFileSync(path.join(flow, "SKILL.md"), "utf8"));
+  const graphOf = (phase) => graphs.readGraph(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"), graphs.PHASE_KINDS);
+  /** A run at `at`, every report of the flow in its folder, and the runtime bound to it. */
+  const runAt = (at, mode = "interactive") => {
+    const task = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "flow-paths-")));
+    made.push(task);
+    for (const phase of root.phases) for (const report of graphs.declaredReports(fs.readFileSync(path.join(flow, root.files.get(phase)), "utf8"))) fs.writeFileSync(path.join(task, report), "# report\n");
+    fs.writeFileSync(path.join(task, "flow.json"), JSON.stringify({ flow: "07-refine", mode, at, route: shortestRoutes(root).get(at) }));
+    return (...args) => spawnSync(process.execPath, [path.join(flow, "scripts/flow-state.cjs"), task, ...args], { encoding: "utf8", env: ENV, cwd: task });
+  };
+
+  for (const [phase, outcome] of [["clarify", "clear"], ["decide", "kept"], ["decide", "dropped"], ["check", "approved"]])
+    test(`${phase} leaves by ${outcome} only once the user answered`, () => {
+      const run = runAt(phase);
+
+      assert.match(run("route", outcome).stderr, /needs the user's answer/u);
+      assert.equal(run("wait").status, 0);
+      assert.equal(run("answer", outcome === "dropped" ? "refused" : "approved").status, 0);
+      assert.equal(run("route", outcome).status, 0);
+    });
+
+  test("a refused decision goes back to clarify the need", () => {
+    const run = runAt("decide");
+
+    run("wait");
+    run("answer", "refused");
+
+    assert.match(run("route", "changed").stdout, /changed => clarify/u);
+  });
+
+  test("the answers accepted at the final approval are written without another check", () => {
+    const { edges } = graphOf("check");
+    const accepted = edges.find((edge) => edge.from === "approve" && edge.outcome === "approved").to;
+
+    assert.equal(graphOf("check").nodes.get(accepted).kind, "step");
+    assert.deepEqual(edges.filter((edge) => edge.from === accepted).map((edge) => edge.to), ["approved"]);
+  });
+
+  test("the three views run once: no later phase leads back to them", () => {
+    const back = [...root.routes].filter(([phase, drawn]) => phase !== "decide" && [...drawn.values()].includes("assess")).map(([phase]) => phase);
+
+    assert.deepEqual(back, []);
+  });
+
+  test("an --auto run ends on a proposal and never saves", () => {
+    assert.match(runAt("check", "auto")("route", "proposed").stdout, /proposed => proposed/u);
+    const autos = [...root.phases].flatMap((phase) => graphOf(phase).edges.filter((edge) => edge.outcome === "auto").map((edge) => edge.to));
+    assert.ok(!autos.includes("approved"), `auto leads to: ${autos}`);
+  });
+
+  for (const [phase, count, join] of [["assess", 3, "reconcile"], ["check", 2, "merge"]])
+    test(`${phase} starts its ${count} reviewers at once and joins them before ${join}`, () => {
+      const graph = graphOf(phase);
+      const reviewers = [...graph.nodes].filter(([id, node]) => id !== join && node.kind === "call" && node.value.startsWith("reviewer agent")).map(([id]) => id);
+
+      assert.equal(reviewers.length, count);
+      assert.deepEqual(graph.edges.filter((edge) => edge.from === "entry" && edge.fan).map((edge) => edge.to), reviewers);
+      assert.deepEqual(new Set(reviewers.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to)), new Set([join]));
+    });
+});
