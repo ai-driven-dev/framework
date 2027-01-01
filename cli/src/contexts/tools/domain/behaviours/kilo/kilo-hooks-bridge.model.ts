@@ -2,26 +2,17 @@
 /** Limit: a plugin's toast was never seen rendered. */
 
 import {
+  BRIDGE_NATIVES,
   BRIDGE_RUNTIME_FILE,
   type BridgeHost,
-  type BridgeNativeEvents,
   type BridgeParts,
   hostBridge,
 } from "../../bridges/event-bridge.js";
 
-/** Kilo, OpenCode's fork, keeps its plugin hooks. */
-export const KILO_BRIDGE_NATIVES: BridgeNativeEvents = [
-  "session.created",
-  "tool.execute.after",
-  "session.idle",
-  "tool.execute.before",
-  "chat.message",
-];
-
 const KILO_HOST: BridgeHost = {
   identifierSuffix: "KiloHooks",
   label: "Kilo",
-  natives: KILO_BRIDGE_NATIVES,
+  natives: BRIDGE_NATIVES,
   serverSource: `/** A plugin's Kilo server, over the hooks its \`pluginBridge\` call made. */
 export function kiloServer(bridgeHooks) {
   return async ({ directory, client }) => bridgeHooks({ directory, client, followUp: "promptAsync" });

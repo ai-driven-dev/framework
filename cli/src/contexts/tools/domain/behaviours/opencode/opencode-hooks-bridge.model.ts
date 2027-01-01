@@ -4,27 +4,18 @@
 /** Limit: a child session's prompt reaches UserPromptSubmit. */
 
 import {
+  BRIDGE_NATIVES,
   BRIDGE_RUNTIME_FILE,
   type BridgeHost,
-  type BridgeNativeEvents,
   type BridgeParts,
   hostBridge,
 } from "../../bridges/event-bridge.js";
-
-/** SessionStart runs on the first event naming a session; `session.created` marks a new one. */
-export const OPENCODE_BRIDGE_NATIVES: BridgeNativeEvents = [
-  "session.created",
-  "tool.execute.after",
-  "session.idle",
-  "tool.execute.before",
-  "chat.message",
-];
 
 // Plugin names already start with "aidd-", so an "Aidd" prefix would stutter.
 const OPENCODE_HOST: BridgeHost = {
   identifierSuffix: "Hooks",
   label: "OpenCode",
-  natives: OPENCODE_BRIDGE_NATIVES,
+  natives: BRIDGE_NATIVES,
   serverSource: `/** The person's message goes to the TUI's toast. Never awaited: the call comes back only once the
  * server is up, and a toast the TUI cannot show is not worth holding a hook for. */
 function showToast(client, person) {

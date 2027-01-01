@@ -15,6 +15,7 @@ const EVENTS = new Map([
   ["PreToolUse", "PreToolUse"],
   ["PostToolUse", "PostToolUse"],
   ["Stop", "Stop"],
+  ["SubagentStop", "SubagentStop"],
 ]);
 // The host names its tools in lowercase.
 const WRITES = new Set(["write", "edit"]);
@@ -174,7 +175,7 @@ function continueTurn(text, person) {
  * With no `text`, only `person` is handed to the bridge, at any event. */
 function answer({ text, person } = {}) {
   if (current === undefined) return;
-  if (typeof text !== "string" || text === "" || current.event === "Stop")
+  if (typeof text !== "string" || text === "" || TURN_ENDS.has(current.event))
     return showPerson(person);
   print({ additionalContext: text });
 }

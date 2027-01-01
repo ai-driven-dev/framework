@@ -34,8 +34,8 @@ What the CLI delivers for a plugin's hooks per host. The event map is in `cli/sr
 | Codex | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | GitHub Copilot | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cursor | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
-| OpenCode | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ |
-| Kilo Code | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
+| OpenCode | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
+| Kilo Code | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |
 | Antigravity CLI | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ |
 | Kiro | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ❌ |
 | Kimi Code CLI | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -69,7 +69,8 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
 | Install | `opencode plugin` and `kilo plugin` install only npm modules | Use flat files | probed |
-| Hooks | A subagent's child session runs neither `SessionStart` nor `Stop` | Hooks fire once per task, not per subagent | — |
+| Hooks | A subagent's child session runs neither `SessionStart` nor `Stop` | Its end runs `SubagentStop`, and its tool calls name it in `agent_id`; one sent to the background is checked at the next `Stop` only | probed |
+| Hooks | OpenCode 2: a `task` call was not seen naming its subagent | `SubagentStop` does not run there | unverified |
 | Hooks | Only one `Stop` hook per plugin can continue a turn | After one blocks, the next stay silent | — |
 | Hooks | The first bridge reached for a tool call starts every bridge's `PostToolUse` scripts together | A `PostToolUse` script cannot rely on another's side effect; each answer still comes in list order | — |
 | Hooks | A `Stop` script runs inside the host's event hook | The host waits for it, up to 5 s on every idle | — |
@@ -107,6 +108,7 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
+| Hooks | A subagent's `PostToolUse` does not name it, only its `SubagentStop` does | A subagent's files are checked at `Stop`, not at its own end | probed |
 | Install | A power installs from the curated marketplace or a GitHub URL only | Use flat files | [powers](https://kiro.dev/docs/powers/) |
 | Hooks | A matcher becomes tool tags, one hook per tag, `PostToolUse` only | `Write`, `Edit`, `Delete` map to `write`; shell tools to `shell` | — |
 | Hooks | `PostToolUse` output was not seen reaching the model | Do not use it to feed the model | probed |

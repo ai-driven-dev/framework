@@ -149,6 +149,33 @@
           "output": "Success. Updated the following files:\nM notes.md\nA added.md\nD old.md"
         }
       }
+    },
+    {
+      "run": "task",
+      "payload": {
+        "call": {
+          "tool": "task",
+          "sessionID": "00000000-0000-4000-8000-000000000000",
+          "args": {
+            "description": "Write a.md",
+            "prompt": "You are a coding agent. Use the write tool to create the file a.md in the workspace root (/Users/user/project/a.md) containing exactly the line: hello\nDo not create any other files. When done, reply with a single word: done",
+            "subagent_type": "general"
+          }
+        },
+        "output": {
+          "output": "<task id=\"00000000-0000-4000-8000-000000000001\" state=\"completed\">\n<task_result>\ndone\n</task_result>\n</task>",
+          "metadata": {
+            "parentSessionId": "00000000-0000-4000-8000-000000000000",
+            "sessionId": "00000000-0000-4000-8000-000000000001",
+            "model": {
+              "modelID": "mistral-large-4",
+              "providerID": "mistral"
+            },
+            "truncated": false
+          }
+        }
+      },
+      "hookAnswer": null
     }
   ]
 }

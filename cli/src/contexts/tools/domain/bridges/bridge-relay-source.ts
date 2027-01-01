@@ -19,7 +19,7 @@ function toolUseCallsFor(event, hooks, call, args, directory) {
     args: hook.args,
     payload: {
       hook_event_name: event,
-      session_id: call.sessionID,
+      ...whoseCall(call.sessionID),
       cwd: directory,
       tool_name: tool,
       tool_input: toolInput,
@@ -137,13 +137,23 @@ async function addPromptContext(input, output, directory) {
 /** `sessions` lives as long as the plugin's module, as the host re-creates the plugin: SessionStart runs once each. */
 /** Limit: a SessionStart exit 2 lands in the system prompt; a session's entry is never cleared. */
 export const SESSION_START_SOURCE = `const sessions = new Map();
-const childSessions = new Set();
+// A subagent's session to the one that started it.
+const childSessions = new Map();
+const runningSubagents = new Set();
+
+/** As Claude Code names it: the main session, and the subagent when one made the call. */
+function whoseCall(sessionId) {
+  let main = sessionId;
+  while (childSessions.has(main)) main = childSessions.get(main);
+  return { session_id: main, ...(main === sessionId ? {} : { agent_id: sessionId }) };
+}
 
 function runSessionStart(event, fallbackDirectory) {
   const named = event.properties.sessionID;
   if (typeof named !== "string" || sessions.has(named) || childSessions.has(named)) return;
   if (typeof event.properties.info?.parentID === "string") {
-    childSessions.add(named);
+    childSessions.set(named, event.properties.info.parentID);
+    runningSubagents.add(named);
     return;
   }
   const directory = event.properties.info?.directory ?? fallbackDirectory;
@@ -180,12 +190,19 @@ async function addSessionContext(input, output, show) {
 /** Limit: one Stop hook per plugin blocks; the ones after it are told the turn continues. */
 export const TURN_END_SOURCE = `const continuedTurns = new Set();
 
+/** The subagents of a session still at work, as Claude Code lists them. */
+function subagentsOf(sessionId) {
+  return [...runningSubagents]
+    .filter((subagent) => whoseCall(subagent).session_id === sessionId)
+    .map((id) => ({ id, type: "subagent", status: "running" }));
+}
+
 /** An idle session's Stop calls; \`runStop\` adds \`stop_hook_active\` to each payload. */
 function stopCallsFor(sessionId, directory) {
   return STOP.map((hook) => ({
     script: hook.script,
     args: hook.args,
-    payload: { hook_event_name: "Stop", session_id: sessionId, cwd: directory },
+    payload: { hook_event_name: "Stop", session_id: sessionId, cwd: directory, background_tasks: subagentsOf(sessionId) },
   }));
 }
 
@@ -212,6 +229,27 @@ function runStop(sessionId, directory, { client, method, show }) {
   return sends;
 }`;
 
+/** Limit: OpenCode 2 hands its plugins no subagent's session with a `task` call, so none is sent back. */
+/** Limit: a subagent sent to the background is checked at its main session's Stop, not at its own end. */
+/** Limit: a subagent resumed in a later process is not known as one; its writes count as no one's. */
+export const SUBAGENT_END_SOURCE = `/** A \`task\` call comes back once its subagent ended: each SubagentStop script may send that
+ * subagent back once, in its own session, and what it answers then joins the result its parent
+ * reads. The parent waits. */
+async function endSubagent(call, output, directory, { client, show }) {
+  const subagent = output.metadata?.sessionId;
+  if (call.tool !== "task" || typeof subagent !== "string") return;
+  const { session_id } = whoseCall(call.sessionID);
+  for (const { script, args } of SUBAGENT_STOP) {
+    const payload = { hook_event_name: "SubagentStop", session_id, agent_id: subagent, cwd: directory };
+    const { reason, person } = reasonFrom(await settledRun(script, args, payload, directory));
+    show?.(person);
+    if (!reason) continue;
+    const answer = await sendPrompt(client, "prompt", subagent, reason, FOLLOW_UP, script, "follow-up not delivered: ");
+    const text = (answer?.data?.parts ?? []).filter((part) => part.type === "text").map((part) => part.text).join("\\n");
+    if (text) output.output = output.output + "\\n\\n" + text;
+  }
+}`;
+
 /** Limit: a hook throws only on input no capture shows; every idle is a turn end. */
 export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, followUp, show, track }) {
   const folderOf = (sessionId) => sessionDirectory(sessionId, directory);
@@ -228,7 +266,9 @@ export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, fo
     event: async ({ event }) => {
       runSessionStart(event, directory);
       const sessionId = event.properties.sessionID;
-      if (typeof sessionId !== "string" || event.type !== "session.idle" || childSessions.has(sessionId)) return;
+      if (typeof sessionId !== "string" || event.type !== "session.idle") return;
+      runningSubagents.delete(sessionId);
+      if (childSessions.has(sessionId)) return;
       const sends = runStop(sessionId, folderOf(sessionId), { client, method: followUp, show });
       track?.(Promise.all(sends));
     },
@@ -238,6 +278,9 @@ export const BRIDGE_HOOKS_SOURCE = `function bridgeHooks({ directory, client, fo
       await addPromptContext(input, output, folderOf(input.sessionID));
     },
     "tool.execute.before": (call, output) => refuseToolUse(call, output, folderOf(call.sessionID)),
-    "tool.execute.after": (call, output) => addToolAnswers(call, output, ownAnswers, show),
+    "tool.execute.after": async (call, output) => {
+      await endSubagent(call, output, folderOf(call.sessionID), { client, show });
+      await addToolAnswers(call, output, ownAnswers, show);
+    },
   };
 }`;

@@ -2,11 +2,9 @@ import kiloJson from "../../../assets/configs/kilo/kilo.json" with { type: "json
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
 import { buildKiloFlatContract } from "../../contexts/tools/domain/behaviours/kilo/kilo-build.model.js";
+import { kiloBridge } from "../../contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
 import {
-  KILO_BRIDGE_NATIVES,
-  kiloBridge,
-} from "../../contexts/tools/domain/behaviours/kilo/kilo-hooks-bridge.model.js";
-import {
+  BRIDGE_NATIVES,
   BRIDGE_RUNTIME_FILE,
   declareBridgeHooks,
 } from "../../contexts/tools/domain/bridges/event-bridge.js";
@@ -76,7 +74,7 @@ const BRIDGE_RUNTIME = {
 
 const hooks = declareBridgeHooks(
   { toolId: "kilo", directory: KILO_DIRECTORY, adapter },
-  KILO_BRIDGE_NATIVES,
+  BRIDGE_NATIVES,
   {
     loaderEntry: { dir: `${KILO_DIRECTORY}plugin/`, baseName: "kilo-plugin.js" },
     bridgeRuntimes: [BRIDGE_RUNTIME],

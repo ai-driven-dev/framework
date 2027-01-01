@@ -19,6 +19,7 @@ describe("the source of the events relayed around a tool", () => {
       postToolUseCallsFor: (call: unknown, directory: string) => { payload: unknown }[];
     }>(TOOL_USE_SOURCE, "{ postToolUseCallsFor }", {
       POST_TOOL_USE: [{ script: "b.cjs", args: [], tools: ["write"] }],
+      whoseCall: (sessionId: string) => ({ session_id: sessionId }),
     });
 
   it("matches a tool name ignoring case, any tool when no matcher is given", () => {
