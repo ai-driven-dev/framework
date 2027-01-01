@@ -125,13 +125,14 @@ test("a nested fence does not close the example that documents the old shape", (
   assert.match(content, /@aidd_docs\/memory\/architecture\.md/u);
 });
 
-test("the block lists the bank only: the other aidd_docs/ folders a former block held are gone", () => {
+test("a former block's bare folders are gone: the block lists the bank and the folders it describes", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "memory-sync-"));
   try {
     for (const dir of ["memory/internal", "ui", "pm", "tasks"]) fs.mkdirSync(path.join(root, "aidd_docs", dir), { recursive: true });
     fs.writeFileSync(path.join(root, "aidd_docs/memory/architecture.md"), "# x\n");
     fs.writeFileSync(path.join(root, "aidd_docs/memory/internal/d.md"), "# x\n");
     fs.writeFileSync(path.join(root, "aidd_docs/notes.md"), "# a file, not a folder\n");
+    fs.writeFileSync(path.join(root, "aidd_docs/tasks/t.md"), "# x\n");
     const former = ["", "@aidd_docs/memory/architecture.md", "", "<!-- read on demand, not auto-loaded -->", "- aidd_docs/memory/internal/d.md", "", "<!-- folders other plugins own, read on demand -->", "- aidd_docs/pm/", "- aidd_docs/tasks/", "- aidd_docs/ui/", ""];
     fs.writeFileSync(path.join(root, "CLAUDE.md"), [OPEN, ...former, CLOSE, ""].join("\n"));
     assert.deepEqual(sync(root), []);
@@ -313,10 +314,10 @@ test("CLAUDE.md linked to AGENTS.md is written once, in the @ form Claude Code l
 });
 
 test("a link climbs from the real file, not from the name that reaches it", () => {
-  const root = sandbox({ "docs/agents.md": EMPTY }, { "AGENTS.md": "docs/agents.md" });
+  const root = sandbox({ "docs/agents.md": EMPTY, "aidd_docs/ui/system.md": "# S\n" }, { "AGENTS.md": "docs/agents.md" });
   try {
     assert.deepEqual(sync(root), []);
-    assert.equal(read(root, "docs/agents.md"), `# P\n\n${OPEN}\n\n${READ_ALL}\n\n- [x](../aidd_docs/memory/architecture.md)\n\n${CLOSE}\n`);
+    assert.equal(read(root, "docs/agents.md"), `# P\n\n${OPEN}\n\n${READ_ALL}\n\n- [x](../aidd_docs/memory/architecture.md)\n\nRead one of these when the task needs it.\n\nProject folders:\n\n${FOLDERS[0][1].replace("](", "](../")}\n\n${CLOSE}\n`);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -557,6 +558,58 @@ test("a group goes with its last file, and the order with the last group", () =>
     fs.rmSync(path.join(root, "aidd_docs/memory/external/b.md"));
     assert.deepEqual(sync(root), []);
     assert.equal(read(root, "AGENTS.md"), `# P\n\n${FILLED_LINK}\n`);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+const FOLDERS = [
+  ["ui", "- [Design](aidd_docs/ui/): the design system and the screens, the reference for any interface work"],
+  ["product", "- [Product](aidd_docs/product/): the product briefs, for whom and why"],
+  ["backlog", "- [Backlog](aidd_docs/backlog/): the epics, stories, tasks, defects and spikes"],
+];
+
+for (const target of ["AGENTS.md", "CLAUDE.md"]) {
+  for (const [folder, line] of FOLDERS) {
+    test(`${target} describes aidd_docs/${folder}/ from the sync after it appears to the one after it goes`, () => {
+      const root = sandbox({ [target]: EMPTY, "aidd_docs/memory/a.md": "# A\n" });
+      try {
+        sync(root);
+        const before = read(root, target);
+        assert.ok(!before.includes(`aidd_docs/${folder}/`));
+        const file = path.join(root, `aidd_docs/${folder}/x.md`);
+        fs.mkdirSync(path.dirname(file));
+        fs.writeFileSync(file, "# X\n");
+        assert.deepEqual(sync(root, { onlyMissing: true }), []);
+        assert.ok(read(root, target).includes(`\nRead one of these when the task needs it.\n\nProject folders:\n\n${line}\n\n${CLOSE}`));
+        fs.rmSync(file);
+        fs.writeFileSync(path.join(path.dirname(file), ".DS_Store"), "");
+        assert.deepEqual(sync(root, { onlyMissing: true }), []);
+        assert.equal(read(root, target), before, "an emptied folder is gone for git, so for the block");
+        fs.writeFileSync(file, "# X\n");
+        sync(root);
+        fs.rmSync(path.dirname(file), { recursive: true });
+        assert.deepEqual(sync(root, { onlyMissing: true }), []);
+        assert.equal(read(root, target), before);
+      } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+      }
+    });
+  }
+}
+
+test("a folder line whose description changed is copied again, and a team line on a folder is still held", () => {
+  const files = { "aidd_docs/memory/a.md": "# A\n", "aidd_docs/ui/system.md": "# S\n" };
+  const root = sandbox({ ...files, "AGENTS.md": `${OPEN}\n- [Old](aidd_docs/ui/): former words\n${CLOSE}\n` });
+  try {
+    assert.deepEqual(sync(root), []);
+    assert.doesNotMatch(read(root, "AGENTS.md"), /former words/u);
+    for (const line of ["- aidd_docs/ui/: ask Ana", "- [Notes](aidd_docs/notes/): ask Ana"]) {
+      const team = `${OPEN}\n${line}\n${CLOSE}\n`;
+      fs.writeFileSync(path.join(root, "AGENTS.md"), team);
+      assert.equal(sync(root)[0]?.case, "foreign-line", line);
+      assert.equal(read(root, "AGENTS.md"), team);
+    }
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
