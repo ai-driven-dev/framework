@@ -5,7 +5,7 @@ const { placed, fm, BREAKPOINTS_SECTION, breakpointRows, STEPS_SECTION, PERSONA_
 const { renderOf } = require("./renders.cjs");
 const { cited } = require("./graph.cjs");
 const { parseLink } = require("./code.cjs");
-const { designsOf } = require("./design.cjs");
+const { designOf } = require("./design.cjs");
 const { text, UI_DIR } = require("./project.cjs");
 const { escaped, documentOf, inlined, otherStates } = require("./html.cjs");
 const { catalog, citations, resolvedValues } = require("./tokens.cjs");
@@ -1746,10 +1746,13 @@ function assetImageOf({ project, record, labels }) {
 }
 
 /** Clear of the review button at the top right. */
-/** The pages of a design tool showing a record, each naming the version it shows once behind. */
-const designLinksOf = (record, labels) => designsOf(record).map(({ address, version, behind }) => `<a class="design" href="${escaped(address)}" target="_blank" rel="noopener noreferrer">${labels.openDesign}${behind ? `, v${version}` : ""}</a>`).join("");
+/** Opens the page of a design tool showing a record, naming the version it shows once behind. */
+function designLinkOf(record, labels) {
+  const page = designOf(record);
+  return page ? `<a class="design" href="${escaped(page.address)}" target="_blank" rel="noopener noreferrer">${labels.openDesign}${page.behind ? `, v${page.version}` : ""}</a>` : "";
+}
 
-const headOf = ({ record, title, description, persona, labels }) => `<header class="head"><p class="crumb">${labels.stepNames[stepOf(record)]}</p><h1>${escaped(title)}</h1>${stampOf(record, labels)}${designLinksOf(record, labels)}${description ? `<p class="lede">${escaped(description)}</p>` : ""}${persona}</header>`;
+const headOf = ({ record, title, description, persona, labels }) => `<header class="head"><p class="crumb">${labels.stepNames[stepOf(record)]}</p><h1>${escaped(title)}</h1>${stampOf(record, labels)}${designLinkOf(record, labels)}${description ? `<p class="lede">${escaped(description)}</p>` : ""}${persona}</header>`;
 
 const PALETTE_SHOWN = 10;
 

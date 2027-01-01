@@ -36,7 +36,7 @@ describe("aidd-ui design link", () => {
 
   it("passes a page at the record's version, on a component and on a screen", () => {
     link(`${PAGE}@${version(BUTTON)}`);
-    link(`[${PAGE}@${version(HOME)}, http://localhost:6006/?path=/docs/home@${version(HOME)}]`, HOME);
+    link(`http://localhost:6006/?path=/docs/home,a@${version(HOME)}`, HOME);
     assert.deepEqual(problems(), []);
   });
 
@@ -56,6 +56,11 @@ describe("aidd-ui design link", () => {
     assert.deepEqual(problems(), [`error ${BUTTON}: design "${PAGE}" lacks its version, @<version>`]);
     edit(tmp, BUTTON, PAGE, `${PAGE}@two`);
     assert.deepEqual(problems(), [`error ${BUTTON}: design "${PAGE}@two": version "two" must be an integer from 1`]);
+  });
+
+  it("refuses a list: a record has one page", () => {
+    link(`[${PAGE}@1, ${PAGE}@1]`);
+    assert.deepEqual(problems(), [`error ${BUTTON}: design "${PAGE}@1,${PAGE}@1" must be ${FORM}`]);
   });
 
   for (const value of ["javascript:alert(1)@1", "kit/button.fig@1", "https://@1"]) it(`refuses "${value}": no web address`, () => {
@@ -107,6 +112,7 @@ describe("aidd-ui design link in the showcase", () => {
 });
 
 const FIXES = [
+  "D1 | design \"https://www.figma.com/design/abc/Kit?node-id=12-34@1,https://www.figma.com/design/abc/Kit?node-id=12-34@1\" must be https://<address>@<version> | \"https://www.figma.com/design/abc/Kit?node-id=12-34@1,https://www.figma.com/design/abc/Kit?node-id=12-34@1\" | write the link as https://<address>@<version>",
   "D1 | design \"https://@1\" must be https://<address>@<version> | \"https://@1\" | write the link as https://<address>@<version>",
   "D1 | design \"https://www.figma.com/design/abc/Kit?node-id=12-34\" lacks its version, @<version> | \"https://www.figma.com/design/abc/Kit?node-id=12-34\" | add @<version> to the link",
   "D1 | design \"https://www.figma.com/design/abc/Kit?node-id=12-34@9\": version 9 is ahead of version 1 | \"9\" | set the link's version to 1 or lower",

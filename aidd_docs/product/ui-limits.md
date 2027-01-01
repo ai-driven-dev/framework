@@ -21,7 +21,6 @@
 ## Design tools
 
 - A `design` link is read from the record, never opened: a page changed or deleted in its tool is not seen. Its version is what the person said it shows.
-- An address holding a comma is cut in a list: write it `%2C`.
 
 ## Hook
 
