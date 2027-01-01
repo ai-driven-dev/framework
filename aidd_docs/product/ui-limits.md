@@ -11,6 +11,12 @@
 - `look` reads only pages under `aidd_docs/ui/`. No test runs it on Windows, nor `compare`.
 - `compare` draws the base theme at the capture's pixel size: a capture taken at a device scale above 1, or in another theme, is compared to another layout.
 
+## Accessibility
+
+- The focus colour is the tokens named `color.focus…`: one named otherwise, such as `ring`, is not judged. Several are one ring, which passes a ground when one of them shows on it. A pale border is never an error, as it may be decoration: the showcase grades it.
+- A target is read from the height and width of its own rule: a side left undeclared, set by its padding or by two rules, is not checked. The exceptions of the standard, such as a link in a sentence, are not read.
+- A name is looked for on `<button>` and on `<a href>`: an element given a `role`, and a field without a label, are not checked.
+
 ## Records
 
 - A journey step may name an existing screen without a wireframe, and a screen without a `wireframe` key only warns. A wireframe or screen stays `proposed` until its review.
