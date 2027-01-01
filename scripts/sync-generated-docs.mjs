@@ -72,6 +72,24 @@ function supportTables() {
   );
 }
 
+const EVERY_PROJECT = { yes: "✅", "no-hooks": "No hooks", "skills-agents": "Skills and agents only", no: "❌" };
+
+function scopeTable() {
+  const record = JSON.parse(readFileSync(SUPPORT_RECORD, "utf8"));
+  const recorded = (tool, field, value) => {
+    if (!value) throw new Error(`${tool.name} has no ${field} in the support record`);
+    return value;
+  };
+  return table(
+    ["Tool", "Memory files", "Every project"],
+    record.map((tool) => [
+      tool.name,
+      recorded(tool, "memoryFiles", tool.memoryFiles?.map((file) => `\`${file}\``).join(", ")),
+      recorded(tool, "everyProject", EVERY_PROJECT[tool.everyProject]),
+    ])
+  );
+}
+
 /** GitHub ignores a table's width but honors header cells': the numbers are proportions. */
 function wideTable(header, rows, widths) {
   const cell = (tag, width) => (text, index) =>
@@ -103,6 +121,7 @@ function toolsTable() {
 const targets = [
   [README, "tools", toolsTable],
   [COMPATIBILITY, "support", supportTables],
+  [COMPATIBILITY, "scope", scopeTable],
 ];
 
 const check = process.argv.includes("--check");

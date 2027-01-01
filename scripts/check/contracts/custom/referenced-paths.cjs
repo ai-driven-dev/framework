@@ -9,8 +9,8 @@ const path = require("node:path");
 /** A finished task plan is a record: holding it true would forbid ever moving a file. */
 const SCANNED = ["docs", "aidd_docs/memory"];
 
-/** Paths the prose names as created by the reader: `.aidd/config.json`, `.agents/hooks.json`. */
-const READER_CREATED = new Set([".aidd/config.json", ".agents/hooks.json"]);
+/** Paths the prose names as created in the reader's project. */
+const READER_CREATED = new Set([".aidd/config.json", ".agents/hooks.json", ".github/copilot-instructions.md"]);
 
 const BACKTICKED = /`([^`\n]+)`/gu;
 
