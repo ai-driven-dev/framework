@@ -11,6 +11,8 @@
 | `breakpoints` | each one `system.md` declares that the screen adapts to |
 | `route` | the path it answers |
 | `code` | the route's file, as `path#Export@version`. Only when the app shows it today |
+| `design` | the web address of its page in a design tool, as `<address>@<version>`. Only when the person gives it |
+| `design` version | the version the page shows: the current one unless the person says otherwise. A page never decides the design: what differs in it is a change to ask for |
 | `## Capture` | one bullet per state: the route, data or click that puts the app in it |
 | deprecating | `status: deprecated` and `replaced-by: <id>`, or `none` with a `## Deprecation` section saying why |
 | route file | file router: search it, the route mirrors the path. Else ask |

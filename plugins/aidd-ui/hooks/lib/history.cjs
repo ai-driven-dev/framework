@@ -11,7 +11,7 @@ const { renderOf } = require("./renders.cjs");
 const TASKS_DIR = "aidd_docs/tasks/";
 const VALIDATED = "validated";
 const HELD_STATUSES = [VALIDATED, STATUS_DEPRECATED]; // a proposed element is still being designed
-const UNVERSIONED_KEYS = ["status", "code"]; // a review, a code catch-up: no new version
+const UNVERSIONED_KEYS = ["status", "code", "design"]; // a review, a code or design tool catch-up: no new version
 const FINGERPRINT_LENGTH = 12;
 const WIREFRAME = "wireframe";
 const REMOVED = "removed"; // the Change of the row that takes an id out of the design system
@@ -125,7 +125,7 @@ function deprecationProblems(project) {
     .map((record) => problem(record, "deprecated, yet its last history row is not breaking", `raise its version as a breaking change with bump --task <folder> --change <text> --breaking ${fm(record).id}`));
 }
 
-/** A record's text without what a version never covers: the status and the code links. */
+/** A record's text without what a version never covers: the status, the code and design links. */
 function substance(content) {
   const lines = content.split(LINE_BREAK);
   const close = frontMatterEnd(lines);

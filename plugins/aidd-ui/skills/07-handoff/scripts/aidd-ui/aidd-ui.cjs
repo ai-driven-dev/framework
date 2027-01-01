@@ -10,6 +10,7 @@ const tokens = require("./lib/tokens.cjs");
 const { writeResolver } = require("./lib/resolver.cjs");
 const renders = require("./lib/renders.cjs");
 const code = require("./lib/code.cjs");
+const design = require("./lib/design.cjs");
 const { usages } = require("./lib/graph.cjs");
 const extraction = require("./lib/extract.cjs");
 const drafts = require("./lib/drafts.cjs");
@@ -22,7 +23,7 @@ const { review } = require("./lib/review.cjs");
 const { look } = require("./lib/look.cjs");
 const { compare } = require("./lib/compare.cjs");
 
-const CHECKS = { records, history, tokens, renders, code, extraction };
+const CHECKS = { records, history, tokens, renders, code, design, extraction };
 const VERDICT_VALID = "VALID";
 const EXIT_VALID = 0;
 const EXIT_INVALID = 1;

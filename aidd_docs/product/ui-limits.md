@@ -24,6 +24,10 @@
 - `bump` migrates no history table from before its Fingerprint column: such a table gets rows one cell longer than its header.
 - A validated element's fingerprint covers its record, render, asset file and the resolved value of each token it uses: adding or removing a theme, platform or breakpoint changes it for every element using a token, and so does a checkout that changes an asset's line ends.
 
+## Design tools
+
+- A `design` link is read from the record, never opened: a page changed or deleted in its tool is not seen. Its version is what the person said it shows.
+
 ## Hook
 
 - The hook never holds the turn on an error the turn did not produce. A write only notes the lines it added or changed and reports nothing; an error in another file waits for `validate`. Stop asks once for the errors on the lines the turn changed, never one with no line (a missing section, a token): `validate` holds those.

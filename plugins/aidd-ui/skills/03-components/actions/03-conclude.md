@@ -19,6 +19,7 @@ The engine, the files written and, for a change, the versions raised.
    - the ones the raise left, for a change
    - an error left, in plain words
    - for a change, the parts of the app still holding old values, by their plain names
+   - the page of a design tool linked, or now behind its element, by element title
    - that the code is untouched
    - that each element created or raised is `proposed` until its review
 
