@@ -13,7 +13,7 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
+        "rules": "no",
         "commands": "yes"
       },
       "flat": {
@@ -21,7 +21,7 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
+        "rules": "no",
         "commands": "yes"
       }
     }
@@ -40,7 +40,7 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
+        "rules": "no",
         "commands": "yes"
       },
       "flat": {
@@ -48,7 +48,7 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
+        "rules": "no",
         "commands": "yes"
       }
     }
@@ -67,7 +67,7 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
+        "rules": "no",
         "commands": "yes"
       },
       "flat": {
@@ -75,8 +75,8 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
-        "commands": "yes"
+        "rules": "no",
+        "commands": "no"
       }
     }
   },
@@ -159,7 +159,7 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
+        "rules": "no",
         "commands": "no"
       },
       "flat": {
@@ -205,7 +205,7 @@
         "agents": "yes",
         "mcp": "yes",
         "hooks": "yes",
-        "rules": "yes",
+        "rules": "no",
         "commands": "yes"
       },
       "flat": {
