@@ -17,7 +17,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/05-spike`](#skills05-spike)
   - [`skills/06-product-brief`](#skills06-product-brief)
   - [`skills/07-epic`](#skills07-epic)
-  - [`skills/08-three-amigos`](#skills08-three-amigos)
   - [`skills/09-defect`](#skills09-defect)
   - [`skills/10-task`](#skills10-task)
 
@@ -161,16 +160,6 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [contract.json](skills/07-epic/scripts/contract.json) | - |
 | `scripts` | [validate-epic.cjs](skills/07-epic/scripts/validate-epic.cjs) | - |
 | `-` | [SKILL.md](skills/07-epic/SKILL.md) | `Produces or refines an outcome-based Epic for a product backlog. Use when the user wants to frame, review, resume, or persist an Epic. Not for Product Briefs, User Stories, or implementation.` |
-
-#### `skills/08-three-amigos`
-
-| Group | File | Description |
-|-------|------|---|
-| `actions` | [01-assess.md](skills/08-three-amigos/actions/01-assess.md) | - |
-| `actions` | [02-reconcile.md](skills/08-three-amigos/actions/02-reconcile.md) | - |
-| `references` | [assessment.md](skills/08-three-amigos/references/assessment.md) | - |
-| `references` | [reconciliation.md](skills/08-three-amigos/references/reconciliation.md) | - |
-| `-` | [SKILL.md](skills/08-three-amigos/SKILL.md) | `Assesses an Epic or Story through one product, delivery, or quality lens, then reconciles three caller-supplied reports. Use when the user wants to refine one before a backlog change. Not for spawning or writing.` |
 
 #### `skills/09-defect`
 

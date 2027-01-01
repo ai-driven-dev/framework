@@ -499,10 +499,10 @@ flowchart TD
   end
   subgraph refine ["3. Refine"]
     direction LR
-    refine-product["<b>reviewer agent</b><br/>/aidd-pm:08-three-amigos<br/>as product"]:::agentOpt
-    refine-delivery["<b>reviewer agent</b><br/>/aidd-pm:08-three-amigos<br/>as delivery"]:::agentOpt
-    refine-quality["<b>reviewer agent</b><br/>/aidd-pm:08-three-amigos<br/>as quality"]:::agentOpt
-    refine-reconcile["/aidd-pm:08-three-amigos"]:::skillOpt
+    refine-product["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as product"]:::agentOpt
+    refine-delivery["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as delivery"]:::agentOpt
+    refine-quality["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as quality"]:::agentOpt
+    refine-reconcile["/aidd-refine:06-three-amigos"]:::skillOpt
     refine-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agentOpt
     refine-product --> refine-reconcile
     refine-delivery --> refine-reconcile
@@ -563,7 +563,7 @@ flowchart TD
   subgraph define["Define"]
     direction TB
     brief["/aidd-pm:06-product-brief"] --> epic["/aidd-pm:07-epic"] --> stories["/aidd-pm:02-user-stories"]
-    amigos["/aidd-pm:08-three-amigos<br/>refines an Epic or a Story"] -.-> epic
+    amigos["/aidd-refine:06-three-amigos<br/>worth it, feasible, provable?"] -.-> epic
     amigos -.-> stories
   end
   subgraph specify["Specify"]
@@ -620,6 +620,7 @@ flowchart LR
 flowchart LR
   have(["<b>What do you have?</b>"]):::you
   have -->|"a vague idea"| brainstorm["/aidd-refine:01-brainstorm<br/><i>asks until it is clear</i>"]:::run --> brief(["An approved brief"]):::out
+  have -->|"an idea or a ticket to commit to"| amigos["/aidd-refine:06-three-amigos<br/><i>is it worth it, feasible, provable?</i>"]:::run --> views(["What to settle first"]):::out
   have -->|"a written spec or story"| shadow["/aidd-refine:03-shadow-areas<br/><i>looks for what it leaves unsaid</i>"]:::run --> gaps(["Questions, then your<br/>answers written in"]):::out
   have -->|"finished work"| challenge["/aidd-refine:02-challenge<br/><i>tries to break it</i>"]:::run --> report(["What breaks it"]):::out
   have -->|"a text with facts"| fact["/aidd-refine:04-fact-check<br/><i>checks each claim</i>"]:::run --> sourced(["The text, with its sources"]):::out

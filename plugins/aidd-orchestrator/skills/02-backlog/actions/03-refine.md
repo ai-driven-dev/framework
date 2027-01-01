@@ -4,10 +4,10 @@
 flowchart TD
   entry(["snapshot.md and proposals.md"])
   pick["Take the items proposals.md keeps for this sprint"]
-  product[["reviewer agent runs /aidd-pm:08-three-amigos as product on the kept items"]]
-  delivery[["reviewer agent runs /aidd-pm:08-three-amigos as delivery on the kept items"]]
-  quality[["reviewer agent runs /aidd-pm:08-three-amigos as quality on the kept items"]]
-  reconcile[["/aidd-pm:08-three-amigos with the three reports"]]
+  product[["reviewer agent runs /aidd-refine:06-three-amigos as product on the kept items"]]
+  delivery[["reviewer agent runs /aidd-refine:06-three-amigos as delivery on the kept items"]]
+  quality[["reviewer agent runs /aidd-refine:06-three-amigos as quality on the kept items"]]
+  reconcile[["/aidd-refine:06-three-amigos with the three reports"]]
   challenge[["reviewer agent runs /aidd-refine:02-challenge on the reconciled findings"]]
   write["Write each kept item's acceptance criteria, estimate, split and any blocking Spike, or none, into refinement.md"]
   refined(["refinement.md ready"])

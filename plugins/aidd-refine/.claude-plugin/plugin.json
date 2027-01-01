@@ -12,12 +12,14 @@
     "./skills/02-challenge",
     "./skills/03-shadow-areas",
     "./skills/04-fact-check",
-    "./skills/05-review-conversation"
+    "./skills/05-review-conversation",
+    "./skills/06-three-amigos"
   ],
   "keywords": [
     "brainstorm",
     "challenge",
     "fact-check",
+    "three-amigos",
     "review-conversation",
     "meta-cognition",
     "refinement"

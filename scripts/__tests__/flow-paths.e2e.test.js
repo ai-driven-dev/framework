@@ -439,7 +439,7 @@ describe("02-backlog", () => {
 
   test("refine starts its three amigos at once and joins them before reconciling their reports", () => {
     const graph = graphOf("refine");
-    const amigos = [...graph.nodes].filter(([, node]) => node.kind === "call" && /08-three-amigos as /u.test(node.value)).map(([id]) => id);
+    const amigos = [...graph.nodes].filter(([, node]) => node.kind === "call" && /06-three-amigos as /u.test(node.value)).map(([id]) => id);
 
     const started = graph.edges.filter((edge) => edge.from === "pick" && edge.fan).map((edge) => edge.to);
     const joined = amigos.map((id) => graph.edges.find((edge) => edge.from === id && !edge.outcome)?.to);

@@ -90,7 +90,6 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 | `05-spike`                | Record or investigate a decision-blocking uncertainty      | `01-create`, `02-investigate`, `03-conclude` |
 | `06-product-brief`        | Produce a Product Brief before requirements                | `01-frame` to `05-finalize`      |
 | `07-epic`                 | Frame and manage one outcome-based Epic                    | `01-shape`, `02-review`, `03-finalize` |
-| `08-three-amigos`         | Reconcile product, delivery, and quality refinement        | `01-assess`, `02-reconcile`      |
 | `09-defect`               | Record and manage an observed product mismatch             | `01-capture`, `02-assess`, `03-finalize` |
 | `10-task`                 | Record and manage bounded delivery work                    | `01-frame`, `02-review`, `03-finalize` |
 
@@ -109,7 +108,7 @@ Product backlog artifacts, refinement, Product Briefs, Epics, User Stories, Task
 
 ## 🪞 aidd-refine
 
-Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation review.
+Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation review, three amigos.
 
 | Skill              | Role                                                        | Actions                                                                                       |
 | ------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -118,6 +117,7 @@ Meta-cognition: brainstorm, challenge, blind-spot scan, fact-check, conversation
 | `03-shadow-areas`  | Find what a written artifact leaves unsaid, as questions   | `01-scan`, `02-report`                                                                        |
 | `04-fact-check`    | Verify factual claims against sources and cite them        | `01-identify-claims`, `02-verify`, `03-report`                                                |
 | `05-review-conversation` | Review a finished conversation and attribute each cost to its owner | `01-read-conversation`, `02-recommend`, `03-target-edits` |
+| `06-three-amigos`  | Judge whether an idea or a ticket is worth it, feasible and provable | `01-assess`, `02-reconcile` |
 
 <!--extras-aidd-refine:start-->
 
