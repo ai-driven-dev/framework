@@ -14,9 +14,9 @@ The request.
 3. Run `validate`: each problem it names is a gap, source `validate`, told in plain words.
    - A rule that fires in many design files is one gap, at its first file and line.
    - In the code, the errors of a file are one gap, at its first line.
-   - Each warning line is one gap, its count kept.
+   - The warnings of a rule are one gap, at its first file.
 4. Read the `## Glossary` of `aidd_docs/ui/brand.md`.
-5. Open every file under the code roots `system.md` names, one by one.
+5. Open every file under the code roots `system.md` names, and every file a record's `code` links, one by one.
    - Name each file left unread in Coverage.
 6. Note in them these three gaps and no other, which `validate` cannot see, source `judgment`:
    - a word the glossary forbids, in text a person reads
