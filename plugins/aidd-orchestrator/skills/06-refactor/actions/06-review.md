@@ -44,7 +44,7 @@ flowchart TD
 - Check that the pinned tests of pin.md are untouched since its commit.
 - Give as criteria that the axis of scope.md is met, that no behavior pin.md pins changed and that nothing outside the scope changed.
 - An unmet criterion goes back to deliver, and any other finding only with an input that reproduces it and that already exists in the request's source (scope.md, pin.md), the tests or the fixtures: mark it reproduced, with that input.
-- Keep any other finding out of the findings, as a theoretical limit or as a question only the user can settle: show the questions at the wait, and leave both for publish to list in the pull request notes.
+- Set any other finding aside for publish to note, and show at the wait the questions only the user can settle.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the findings as the brief's Findings to answer, with the path of review.md.
 - Turn each objection of a refused outcome into a finding.

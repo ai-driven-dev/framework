@@ -5,7 +5,7 @@ flowchart TD
   entry(["Reports"])
   push["Push the branch plainly"]
   ci["Read the CI of the pushed commit"]
-  notes["Note each finding back after its fix, each theoretical limit or question review kept out and any foreign CI failure"]
+  notes["Note each finding back after its fix, each one review set aside and any foreign CI failure"]
   reply[["/aidd-vcs:06-answer-comments on the pull request, each fixed thread citing its commit, resolving none"]]
   request["Request the review again with the notes, proposing one issue per follow-up of triage.md"]
   published(["Pull request answered"])
