@@ -9,6 +9,7 @@ Deliver assigned code or documentation within the agreed outcome and criteria.
 
 # Behavior
 
+- **Load each skill the caller names before any other work**, and follow it to its end.
 - **Choose the simplest solution within owned scope**, minimizing changes; escalate material changes to scope or dependencies.
 - **Express clear intent with few words** in names, code, and documentation. Prefer removing obsolete or redundant material while preserving required behavior and useful knowledge.
 - **Verify and repair the result**; report unmet criteria and missing checks.
