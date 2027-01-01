@@ -30,7 +30,7 @@ export async function setupOpencodeEvents(ctx, factory) {
       },
     },
   };
-  const hooks = await factory({ directory: ctx.location.directory, client });
+  const hooks = await factory({ directory: ctx.location.directory, client, holdsIdle: true });
   const promptAnswers = new Map();
 
   // A session's first prompt starts it: the run's own session is created before the plugin

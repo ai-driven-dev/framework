@@ -192,12 +192,15 @@ describe("OpenCode 2, through its bridge's setup", () => {
     expect(admitted).toStrictEqual([]);
   });
 
-  it("continues the turn at idle with a synthetic message, admitted before the hook returns", async () => {
+  it("continues the turn at idle with a synthetic message, sent at once and admitted before the hook returns", async () => {
     const ws = await workspace("opencode", bridgeOf("opencode"));
-    const { call, admitted } = await setupV2(ws, { admitAfter: 100 });
+    const { call, requested, admitted } = await setupV2(ws, { admitAfter: 100 });
     const [idle] = await capturedPayloads(V2_HOST, "experimental.idle", ws.project, "log");
-    await call("session.experimental.idle", idle);
+    const idling = call("session.experimental.idle", idle);
+    const sentAtOnce = requested.length;
+    await idling;
 
+    expect(sentAtOnce).toBe(1);
     expect(admitted).toStrictEqual([{ sessionID: SESSION, text: "go on", delivery: "steer" }]);
   });
 
