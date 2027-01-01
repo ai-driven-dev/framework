@@ -27,6 +27,8 @@
 
 ## Descriptions
 
-- Keep the `description` a template opens with, unless the file departs from it.
-- Add an approved `description` to the file's front matter, keeping its other keys.
-- Write it on one short line no other file could carry.
+| Case | Do |
+| --- | --- |
+| A template's `description` | keep it, unless the file departs from it |
+| An approved `description` | add it to the file's front matter, keeping its other keys |
+| Any | one short line no other file could carry |

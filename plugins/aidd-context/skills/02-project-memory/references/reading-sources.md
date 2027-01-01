@@ -2,27 +2,34 @@
 
 ## Read in this order
 
-1. Manifests, workspace file, lockfile: stack, packages by name, published name.
-2. Root README, then any `docs/`: what it does, for whom, domain words.
-3. Top-level directories: the shape, who owns what.
-4. Entry points the manifests declare: where execution starts.
-5. Every file under the VCS platform's own directory: how it ships, what runs on a schedule.
-6. What runs before a commit or push, and the task commands: the gate commands.
-7. Commit rules, contribution guide, AI instructions and rules outside the memory and its synced block: commit types, conventions already covered.
-8. Test configuration, one test file: layers, tools, conventions.
-9. The code, area by area: what the docs above got wrong.
+| # | Source | Tells |
+| --- | --- | --- |
+| 1 | Manifests, workspace file, lockfile | stack, packages by name, published name |
+| 2 | Root README, then any `docs/` | what it does, for whom, domain words |
+| 3 | Top-level directories | the shape, who owns what |
+| 4 | Entry points the manifests declare | where execution starts |
+| 5 | Every file under the VCS platform's own directory | how it ships, what runs on a schedule |
+| 6 | What runs before a commit or push, the task commands | the gate commands |
+| 7 | Commit rules, contribution guide, AI instructions and rules outside the memory and its synced block | commit types, conventions already covered |
+| 8 | Test configuration, one test file | layers, tools, conventions |
+| 9 | The code, area by area | what the docs above got wrong |
 
-## Reading rules
+## How to read
 
-- Take a command or convention from the file that defines it; check prose naming one against that file.
-- Read the root README whole, and the other docs a section needs.
-- In a monorepo, read every workspace, never the root manifest alone.
-- Read a directory name repeated across areas once.
-- Read nothing under a dependency directory, a build output, or a path the VCS ignores.
-- Keep a fact only if the reader rules of [memory-rules](memory-rules.md) keep it.
+| Source | Read |
+| --- | --- |
+| The root README | whole |
+| Another doc | when a section needs it |
+| A monorepo | every workspace, never the root manifest alone |
+| A directory name repeated across areas | once |
+| A dependency directory, a build output, a path the VCS ignores | never |
+| A command or convention | in the file that defines it, and check prose naming one against that file |
 
-## Keeping facts
+## What to keep
 
-- Skip a fact the bank already holds.
-- Take the brief's `Users`, `Main journey` and `Business rules` only from the repository, else ask, never invent.
-- A setup collects them; a refresh never adds them.
+| Fact | Keep |
+| --- | --- |
+| Any | only if the reader rules of [memory-rules](memory-rules.md) keep it |
+| Already in the bank | no |
+| The brief's `Users`, `Main journey`, `Business rules`, on a setup | only from the repository, else ask, never invent |
+| The same three, on a refresh | never offer or ask them, but write what the user says of them |

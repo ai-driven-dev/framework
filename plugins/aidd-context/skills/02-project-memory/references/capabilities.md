@@ -32,7 +32,6 @@
 | A capability answered no | no file, and no other file names it |
 | A row's file the team keeps in `internal/`, `external/` or under an Accepted name | its facts are written there |
 | A conditional row with no answer at all | writes no file; an always row is written whatever |
-
-- What a file holds: the `description` and the sections of its template in `assets/templates/memory/`.
-- Detect from the table and a concrete repo fact, never the domain; `browsing` also counts a tool available on the machine.
-- A file present means its capability held when the bank was written.
+| A file already present | its capability held when the bank was written |
+| What a file holds | the `description` and the sections of its template in `assets/templates/memory/` |
+| Detecting a capability | the table and a concrete repo fact, never the domain |

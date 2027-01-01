@@ -3,29 +3,32 @@
 ## Scope
 
 - Review yourself, never with a subagent.
-- Review every line of the files a row produces or lists under Accepted names, against its source and the code.
-- Review a line outside the change set too.
+- Review every line of each file a row produces or lists under Accepted names, changed or not, against its source and the code.
 
 ## Content
 
-Flag, with a reason and a location, when:
+Flag each case with its reason and location.
 
-- a path is missing from the tree;
-- a command or commit type disagrees with its defining file, per [reading-sources.md](reading-sources.md), or would not run;
-- a count or named tool disagrees with the manifests or workspace file;
-- a claim is contradicted by the code or stale;
-- the code shows a decision, convention or gotcha the file omits;
-- its `description` no longer says what the file holds, or could name another file;
-- a detected capability has no file;
-- a fact belongs in another file, for write to dedup;
-- the reader rules of [memory-rules.md](memory-rules.md) are breached; the machine rules are the script's check, never yours.
-
-Never flag a line the code is silent on: memory holds what the code cannot show.
+| Look at | Flag when |
+| --- | --- |
+| A path | it is missing from the tree |
+| A command or a commit type | its defining file, per [reading-sources.md](reading-sources.md), says otherwise, or it would not run |
+| A count or a named tool | the manifests or the workspace file say otherwise |
+| A claim | the code contradicts it, or it is stale |
+| A decision, convention or gotcha in the code | the file omits it |
+| A `description` | it no longer says what the file holds, or could name another file |
+| A detected capability | it has no file |
+| A fact | it belongs in another file |
+| A reader rule of [memory-rules.md](memory-rules.md) | a line breaks it |
+| A machine rule | never, the script checks it |
+| A line the code is silent on | never, memory holds what the code cannot show |
 
 ## Structure
 
-- Propose a `description` for each file the script's `changes` lists without one, the team's own included.
-- Keep a root file no row produces: it is the team's.
-- Offer no move or new name for a root file in a row's Accepted names column: it is that row's file.
-- Keep a file a row produces in `internal/` or `external/`: the team reads it on demand.
-- Report a folder under `memory/` other than `internal/` and `external/` as `move <path> to <path>`; move nothing.
+| Found | Do |
+| --- | --- |
+| A file `changes` lists without a `description`, the team's own included | propose one |
+| A root file no row produces | keep it, it is the team's |
+| A root file under an Accepted name | keep its place and name, it is that row's file |
+| A row's file in `internal/` or `external/` | keep it there, the team reads it on demand |
+| A folder under `memory/` other than `internal/` and `external/` | list `move <path> to <path>`, move nothing |
