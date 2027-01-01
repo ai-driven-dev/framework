@@ -17,7 +17,6 @@ flowchart LR
 ## Transversal rules
 
 - Ground each finding and question in cited evidence.
-- Treat a role as a way of looking, never as a human authority.
 - Leave every decision to the user.
 - Change no file or ticket.
 - Start no agent.

@@ -8,8 +8,6 @@
 | delivery | Can it be done, and with what? | feasibility, means, people, cost, dependencies, constraints, unknowns; for software also interfaces and operability |
 | quality | How will anyone know it worked? | observable success, edge cases, ways to fail, what nobody can verify; for software also states and acceptance criteria |
 
-Leave priority, solution, scope, estimate and acceptance to the user.
-
 ## Report
 
 Return `target`, `snapshot`, `role`, `verdict`, `sources`, `findings`, and `questions`.
