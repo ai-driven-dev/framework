@@ -1,3 +1,7 @@
+---
+description: decision on sending telemetry outside
+---
+
 # Measurement may reach a hosted destination, and the destination is never ours to fix
 
 Read before sending measurement off the machine, or growing what the local report answers.

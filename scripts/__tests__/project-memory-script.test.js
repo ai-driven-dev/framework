@@ -85,6 +85,14 @@ test("changes names the bank's last commit and lists only the files changed sinc
   });
 });
 
+test("changes says that no changed file is no proof the bank is right", () => {
+  within({ [`${MEMORY}/architecture.md`]: "# A\n" }, (root) => {
+    git(root, "init", "-q");
+    commitAll(root, "bank");
+    assert.match(run(root, "changes").stdout, /^changed since: nothing, .*check its lines against the code$/mu);
+  });
+});
+
 test("changes lists a file added since the bank's commit and not yet committed, never an ignored one", () => {
   within({ [`${MEMORY}/architecture.md`]: "# A\n", ".gitignore": "build/\n" }, (root) => {
     git(root, "init", "-q");
@@ -101,7 +109,7 @@ test("changes names a folder misplaced in the bank, once however many files it h
   within({ [`${MEMORY}/design/a.md`]: "# A\n", [`${MEMORY}/design/b.md`]: "# B\n", [`${MEMORY}/internal/c.md`]: "# C\n" }, (root) => {
     const result = run(root, "changes");
     assert.equal(result.stdout.match(/^misplaced folder: aidd_docs\/memory\/design\/$/gmu)?.length, 1, result.stdout);
-    assert.doesNotMatch(result.stdout, /internal/u);
+    assert.doesNotMatch(result.stdout, /^misplaced folder: .*internal/mu);
   });
 });
 
@@ -192,7 +200,7 @@ test("wire creates an absent context file from the template, which carries the m
 
 test("wire adds the marker pair once to a context file holding none, and keeps its content", () => {
   within({ "AGENTS.md": "# Team rules\n\n- Keep this.\n" }, (root) => {
-    const shared = run(root, "wire", "kilo", "codex", "cursor");
+    const shared = run(root, "wire", "kiro", "codex", "cursor");
     assert.equal(shared.status, 0, shared.stderr);
     assert.equal(shared.stdout.trim().split("\n").length, 1);
     assert.equal(run(root, "wire", "opencode").status, 0);
@@ -271,7 +279,72 @@ test("a context file wire created is one the hook's sync fills", () => {
   within({ [`${MEMORY}/architecture.md`]: "# A\n" }, (root) => {
     run(root, "wire", "codex");
     assert.deepEqual(require(HOOK).sync(root), []);
-    assert.match(read(root, "AGENTS.md"), /^\[aidd_docs\/memory\/architecture\.md\]\(aidd_docs\/memory\/architecture\.md\)$/mu);
+    assert.match(read(root, "AGENTS.md"), /^- \[A\]\(aidd_docs\/memory\/architecture\.md\)$/mu);
+  });
+});
+
+// ---- the config that loads the memory ----
+
+const ENTRY = '"aidd_docs/memory/*.md"';
+const CONFIG = `{\n  "instructions": [${ENTRY}]\n}\n`;
+const WIRED = { "AGENTS.md": `# A\n\n${OPEN}\n${CLOSE}\n` };
+
+test("wire makes OpenCode and Kilo load the memory through their config", () => {
+  for (const [tool, file] of [["opencode", "opencode.json"], ["kilo", ".kilo/kilo.jsonc"]]) {
+    within(WIRED, (root) => {
+      const result = run(root, "wire", tool);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(read(root, file), CONFIG);
+      assert.match(result.stdout, new RegExp(`^${file.replaceAll(".", "\\.")}: created$`, "mu"));
+    });
+  }
+});
+
+test("wire adds its entry to an existing config, keeping every comment and entry", () => {
+  within({ ...WIRED, "opencode.jsonc": '{\n  // team\n  "model": "x",\n  "instructions": ["docs/a.md"]\n}\n' }, (root) => {
+    run(root, "wire", "opencode");
+    run(root, "wire", "opencode");
+    assert.equal(read(root, "opencode.jsonc"), `{\n  // team\n  "model": "x",\n  "instructions": ["docs/a.md", ${ENTRY}]\n}\n`);
+    assert.equal(exists(root, "opencode.json"), false);
+  });
+});
+
+test("wire writes one entry for OpenCode and Kilo, since Kilo reads the OpenCode config too", () => {
+  for (const tools of [["opencode", "kilo"], ["kilo", "opencode"]]) {
+    within(WIRED, (root) => {
+      run(root, "wire", ...tools);
+      assert.equal(read(root, "opencode.json"), CONFIG);
+      assert.equal(exists(root, ".kilo/kilo.jsonc"), false);
+    });
+  }
+});
+
+test("wire leaves a config it cannot edit as it is and names the entry to add", () => {
+  for (const text of ["{ broken", '{ "instructions": "docs/a.md" }']) {
+    within({ ...WIRED, "opencode.json": text }, (root) => {
+      const result = run(root, "wire", "opencode");
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(read(root, "opencode.json"), text);
+      assert.match(result.stdout, /^opencode\.json: not edited, .*add "aidd_docs\/memory\/\*\.md" to its "instructions" list$/mu);
+    });
+  }
+});
+
+test("detect names OpenCode and Kilo unwired until a config they read loads the memory", () => {
+  const unwired = (files) => within({ ...WIRED, ...files }, (root) => JSON.parse(run(root, "detect").stdout).unwired);
+  assert.deepEqual(unwired({ "opencode.json": "{}\n", "kilo.json": "{}\n" }), ["opencode", "kilo"]);
+  assert.deepEqual(unwired({ "opencode.json": "{}\n", "kilo.json": CONFIG }), ["opencode"]);
+  assert.deepEqual(unwired({ "opencode.json": CONFIG, "kilo.json": "{}\n" }), []);
+  assert.deepEqual(unwired({ "opencode.json": CONFIG, "AGENTS.md": "# A\n" }), ["opencode"]);
+});
+
+// ---- description ----
+
+test("changes names each bank file with no description", () => {
+  const files = { "a.md": "# A\n", "b.md": "---\ndescription: b\n---\n\n# B\n", "internal/c.md": "# C\n", "README.md": "# R\n" };
+  within(Object.fromEntries(Object.entries(files).map(([name, text]) => [`${MEMORY}/${name}`, text])), (root) => {
+    const lines = run(root, "changes").stdout.split("\n").filter((line) => line.startsWith("no description: "));
+    assert.deepEqual(lines, [`no description: ${MEMORY}/a.md`, `no description: ${MEMORY}/internal/c.md`]);
   });
 });
 
@@ -345,6 +418,37 @@ test("check answers nothing for an old-shape coding-assertions.md that a change 
   });
 });
 
+test("check answers nothing for a file the team wrote that only gained a description", () => {
+  const long = `# Team notes\n\n${"- one more note of the team\n".repeat(90)}`;
+  const files = { "coding-assertions.md": "# Coding Assertions\n\n- Run the tests.\n", "notes.md": long };
+  within(Object.fromEntries(Object.entries(files).map(([name, text]) => [`${MEMORY}/${name}`, text])), (root) => {
+    git(root, "init", "-q");
+    commitAll(root, "bank");
+    for (const [name, text] of Object.entries(files)) write(root, `${MEMORY}/${name}`, `---\ndescription: what it holds\n---\n\n${text}`);
+    const result = run(root, "check");
+    assert.equal(result.stdout, "check: nothing to fix\n");
+    assert.equal(result.status, 0);
+  });
+});
+
+test("changes passes over a bank folder named as a markdown file", () => {
+  within({ [`${MEMORY}/external/next.md/page.md`]: "# P\n" }, (root) => {
+    const result = run(root, "changes");
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /^no description: aidd_docs\/memory\/external\/next\.md\/page\.md$/mu);
+    assert.doesNotMatch(result.stdout, /next\.md$/mu);
+  });
+});
+
+test("changes passes over a bank link to nothing", { skip: process.platform === "win32" }, () => {
+  within({ [`${MEMORY}/architecture.md`]: "---\ndescription: x\n---\n\n# A\n" }, (root) => {
+    fs.symlinkSync("gone.md", path.join(root, MEMORY, "link.md"));
+    const result = run(root, "changes");
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout, /link\.md/u);
+  });
+});
+
 test("check refuses a newly written coding-assertions.md without an Agent table, and accepts the template's shape", () => {
   within({ [`${MEMORY}/coding-assertions.md`]: OLD_GATES }, (root) => {
     const result = run(root, "check");
@@ -373,6 +477,41 @@ test("check keeps a file over the word limit that a change made longer, though i
   });
 });
 
+test("every command run from the skill's own folder is refused, and writes nothing", () => {
+  within({}, (root) => {
+    fs.cpSync(SKILL, path.join(root, "skill"), { recursive: true });
+    const script = path.join(root, "skill/scripts/project-memory.cjs");
+    for (const folder of ["skill", "skill/references"]) {
+      for (const args of [["changes"], ["detect"], ["scaffold"], ["wire", "claude"], ["check"]]) {
+        const result = spawnSync(process.execPath, [script, ...args], { cwd: path.join(root, folder), encoding: "utf8", env: GIT_ENV });
+        assert.equal(result.status, 1, `${folder} ${args[0]}`);
+        assert.equal(result.stderr, `project-memory.cjs ${args[0]}: this is the skill's folder; run it from the project root\n`);
+      }
+      assert.ok(!exists(root, `${folder}/aidd_docs`) && !exists(root, `${folder}/CLAUDE.md`));
+    }
+  });
+});
+
+test("every command run from inside aidd_docs/ is refused, so none answers for a bank it cannot see", () => {
+  within({ [`${MEMORY}/vcs.md`]: `# VCS\n\n${PLACEHOLDER}\n` }, (root) => {
+    for (const folder of ["aidd_docs", MEMORY]) {
+      for (const args of [["changes"], ["detect"], ["scaffold"], ["wire", "claude"], ["check"]]) {
+        const result = run(path.join(root, folder), ...args);
+        assert.equal(result.status, 1, `${folder} ${args[0]}`);
+        assert.equal(result.stderr, `project-memory.cjs ${args[0]}: this folder is inside aidd_docs/; run it from the project root\n`);
+      }
+    }
+  });
+});
+
+test("check is refused where there is no bank, never answered as clean", () => {
+  within({ "src/main.js": "" }, (root) => {
+    const result = run(path.join(root, "src"), "check");
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, `project-memory.cjs check: no ${MEMORY}/ here; run it from the project root\n`);
+  });
+});
+
 test("an unknown subcommand prints the usage and fails", () => {
   within({}, (root) => {
     const result = run(root, "nope");
@@ -393,10 +532,10 @@ const namesIn = (cell) => [...cell.matchAll(/`([^`]+\.md)`/gu)].map((match) => m
 
 test("the script's row files, always files and accepted names are the capability table's", () => {
   const { ROW_FILES, ALWAYS_WRITTEN, ACCEPTED_NAMES } = require(SCRIPT);
-  const rows = tableRows("capabilities.md").filter((cells) => cells.length === 8);
+  const rows = tableRows("capabilities.md").filter((cells) => cells.length === 6);
   assert.deepEqual([...ROW_FILES].sort(), rows.flatMap((cells) => namesIn(cells[2])).sort());
-  assert.deepEqual([...ALWAYS_WRITTEN].sort(), rows.filter((cells) => cells[5] === "yes").flatMap((cells) => namesIn(cells[2])).sort());
-  const accepted = Object.fromEntries(rows.filter((cells) => namesIn(cells[6]).length > 0).map((cells) => [namesIn(cells[2])[0], namesIn(cells[6])]));
+  assert.deepEqual([...ALWAYS_WRITTEN].sort(), rows.filter((cells) => cells[3] === "always").flatMap((cells) => namesIn(cells[2])).sort());
+  const accepted = Object.fromEntries(rows.filter((cells) => namesIn(cells[4]).length > 0).map((cells) => [namesIn(cells[2])[0], namesIn(cells[4])]));
   assert.deepEqual(ACCEPTED_NAMES, accepted);
   for (const name of Object.values(accepted).flat()) assert.ok(!ROW_FILES.includes(name), `${name} is accepted and also a row file`);
 });

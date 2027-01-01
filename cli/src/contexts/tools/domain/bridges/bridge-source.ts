@@ -119,7 +119,10 @@ function answerOf(script, args, payload, directory) {
 /** A host's `run` drains the session as soon as nothing holds it. */
 export const STOP_REASON_OF_SOURCE = `/** A Stop script's {"decision":"block","reason"} on stdout: the reason to keep working on. */
 function stopReasonOf(script, args, payload, directory) {
-  const run = settled(script, runCaptureSync(script, args, payload, directory));
+  return reasonFrom(settled(script, runCaptureSync(script, args, payload, directory)));
+}
+
+function reasonFrom(run) {
   if (run === null || run.code !== 0) return { reason: "", person: "" };
   const output = stdoutJson(run.stdout);
   const reason = output?.decision === "block" ? String(output.reason ?? "").trim() : "";

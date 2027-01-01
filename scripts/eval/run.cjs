@@ -71,6 +71,9 @@ const lines = (raw) =>
       }
     });
 
+/** The OpenCode build names a skill `<plugin>-<skill>`; every other host says `<plugin>:<skill>`. */
+const FLAT_SKILL = /^(aidd-[a-z]+)-(\d{2}-.+)$/u;
+
 function opencodeInput(tool, i) {
   switch (tool) {
     case "bash":
@@ -86,7 +89,7 @@ function opencodeInput(tool, i) {
     case "grep":
       return ["Grep", { pattern: i.pattern, path: i.path, glob: i.include }];
     case "skill":
-      return ["Skill", { skill: i.name }];
+      return ["Skill", { skill: i.name?.replace(FLAT_SKILL, "$1:$2") }];
     case "task":
       return ["Agent", { subagent_type: i.subagent_type, prompt: i.prompt, description: i.description }];
     default:

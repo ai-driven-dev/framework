@@ -11,12 +11,22 @@
 - `look` reads only pages under `aidd_docs/ui/`. No test runs it on Windows, nor `compare`.
 - `compare` draws the base theme at the capture's pixel size: a capture taken at a device scale above 1, or in another theme, is compared to another layout.
 
+## Accessibility
+
+- The focus colour is the tokens named `color.focus…`: one named otherwise, such as `ring`, is not judged. Several are one ring, which passes a ground when one of them shows on it. A pale border is never an error, as it may be decoration: the showcase grades it.
+- A target is read from the height and width of its own rule: a side left undeclared, set by its padding or by two rules, is not checked. The exceptions of the standard, such as a link in a sentence, are not read.
+- A name is looked for on `<button>` and on `<a href>`: an element given a `role`, and a field without a label, are not checked.
+
 ## Records
 
 - A journey step may name an existing screen without a wireframe, and a screen without a `wireframe` key only warns. A wireframe or screen stays `proposed` until its review.
 - A screen that lists no component only warns (R20), and the rule reads the list, never the render: a screen may list a component and not draw it.
 - `bump` migrates no history table from before its Fingerprint column: such a table gets rows one cell longer than its header.
 - A validated element's fingerprint covers its record, render, asset file and the resolved value of each token it uses: adding or removing a theme, platform or breakpoint changes it for every element using a token, and so does a checkout that changes an asset's line ends.
+
+## Design tools
+
+- A `design` link is read from the record, never opened: a page changed or deleted in its tool is not seen. Its version is what the person said it shows.
 
 ## Hook
 

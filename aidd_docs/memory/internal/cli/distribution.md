@@ -1,3 +1,7 @@
+---
+description: how plugins are fetched and versioned
+---
+
 # Distribution
 
 Callers ask `distribution` where content comes from; it asks back no one but `auth`, for the token a private source needs.

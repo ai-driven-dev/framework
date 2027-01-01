@@ -1,28 +1,50 @@
 # Ecosystem signals
 
-## What earns an entry
+`ecosystem.md` is always a Mermaid graph, built from the scan, not from the template's example.
 
-- Never an entry: a service the project builds, or an [AI host](tools.md).
-- An entry: anything holding state or doing work outside the repo past a single CI run; a build step is not.
-- A platform that is also the tracker gets one entry per role.
-- The VCS platform is always an entry, so the graph is never empty.
-- Evidence is service config, repo integration or a badge; the user's word fills what the repo cannot prove.
-- An `Agent` edge's evidence is also on the machine: a signed-in CLI, a declared MCP server, a credential variable's name, an installed plugin's source repository.
-- A node's middle-dot part names the memory file holding its details.
-- Rebuild the graph from the scan, not the template's example.
+## Entries
+
+| Found | Entry |
+| --- | --- |
+| The VCS platform | always, even with no remote, so the graph is never empty |
+| A tool holding state or working outside the repo past a single CI run | yes |
+| A platform that is also the tracker | one per role |
+| A build step | no |
+| A service the project builds | no |
+| An [AI host](tools.md) | no |
+
+An entry's middle-dot part names the memory file holding its details.
+
+## Evidence
+
+| For | Evidence |
+| --- | --- |
+| Any entry | service config, a repo integration, a badge, else the user's word |
+| An `Agent` edge | the same, or on the machine: a signed-in CLI, a declared MCP server, a credential variable's name, an installed plugin's source repository |
 
 ## Actors
 
-`Human` is a person, `Agent` an AI assistant, `App` the running code.
+| Actor | Is |
+| --- | --- |
+| `Human` | a person |
+| `Agent` | an AI assistant |
+| `App` | the running code |
 
 ## Access modes
 
-`mcp` is an MCP server, `cli` a terminal command, `http` a direct API call, `web` a browser interface only.
+| Mode | Is |
+| --- | --- |
+| `mcp` | an MCP server |
+| `cli` | a terminal command |
+| `http` | a direct API call |
+| `web` | a browser interface only |
 
-## What earns an edge
+## Edges
 
-- Keep `Agent` or `App` reaching a tool.
-- Drop `Human` reaching a tool by `web`.
-- Keep `Human` where no agent can follow, as `human only` in the label.
-- Keep a hand-off between tools (CI config, webhook, or integration naming both), naming the trigger the repo proves.
-- Keep a tool nobody drives, for its hand-off alone.
+| Edge | Keep |
+| --- | --- |
+| `Agent` or `App` to a tool | yes |
+| `Human` to a tool by `web` | no |
+| `Human` where no agent can follow | yes, labelled `human only` |
+| Tool to tool: CI config, webhook, or an integration naming both | yes, labelled with the trigger the repo proves |
+| A tool nobody drives | its hand-off alone |

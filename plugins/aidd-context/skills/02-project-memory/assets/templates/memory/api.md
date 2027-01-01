@@ -1,3 +1,7 @@
+---
+description: what the API exposes, its conventions, breaking changes
+---
+
 # API
 
 ## Surface

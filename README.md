@@ -154,7 +154,7 @@ Project memory, context generation, learning
 <a href="plugins/aidd-dev/README.md">
 <img align="right" alt="stable" src="https://img.shields.io/badge/stable-2da44e?style=flat-square" />
 <h3>⚙️ aidd-dev</h3>
-8 skills · 3 hooks<br />
+8 skills · 4 hooks<br />
 Plan, build, review, test, debug
 </a>
 </td>

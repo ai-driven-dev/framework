@@ -1,8 +1,10 @@
+/** The events that end a turn: the session's, or a subagent's where the host reports it. */
+const TURN_ENDS = new Set(["Stop", "SubagentStop"]);
 /** Asks the model to go on before the turn ends, with `text` as what it must do, and shows the
  * person `person` where the host allows it. Asks once: a turn end that is already a continuation
  * is never continued again. */
 function continueTurn(text, person) {
-  if (current?.event !== "Stop" || typeof text !== "string" || text === "") return;
+  if (!TURN_ENDS.has(current?.event) || typeof text !== "string" || text === "") return;
   if (current.stopActive === true) return;
   print({
     decision: "block",

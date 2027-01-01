@@ -1,3 +1,7 @@
+---
+description: decision on prices in telemetry
+---
+
 # A price table is the destination's; the framework records no amount
 
 Read before adding a cost, a price or a currency amount to telemetry.

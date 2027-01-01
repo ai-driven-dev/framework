@@ -1,3 +1,7 @@
+---
+description: where work items live, their types, statuses and priority
+---
+
 # Backlog
 
 - Tool: {{which tracker holds the work items, and how does an agent reach it?}}

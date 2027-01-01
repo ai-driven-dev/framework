@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TD
   entry(["Reports"])
-  notes["Note each finding back after its fix and each theoretical limit review kept out"]
+  notes["Note each finding back after its fix and each one review set aside"]
   commit[["/aidd-vcs:01-commit auto the task folder"]]
   push["Push the branch"]
   pr[["/aidd-vcs:02-pull-request opens the draft with the notes, the assumptions of spec.md and each report by path"]]

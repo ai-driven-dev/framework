@@ -1,3 +1,7 @@
+---
+description: decision on identifying a marketplace
+---
+
 # A marketplace's identity is its declared name plus its plugin set
 
 Read before touching marketplace registration, its source check or `nativeRegistrations.marketplaces`.

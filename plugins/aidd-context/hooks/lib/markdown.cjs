@@ -6,6 +6,7 @@ const FENCE_CLOSER = /^(`{3,}|~{3,})\s*$/u;
 const INDENTED = /^(?: {4}|\t)/u;
 const LIST_ITEM_START = /^\s*(?:[-*+]|\d+[.)])\s/u;
 const FRONT_MATTER_FENCE = /^---\s*$/u;
+const DESCRIPTION = /^description:\s*(\S.*?)\s*$/u;
 const HARD_BREAK = /(?: {2,}|\\)$/u;
 
 /** A line's fence marker, or null; a backtick fence's info string holds no backtick. */
@@ -37,6 +38,13 @@ function withoutComments(line, open) {
 function frontMatterEnd(lines) {
   if (!FRONT_MATTER_FENCE.test(lines[0] ?? "")) return -1;
   return lines.findIndex((line, index) => index > 0 && FRONT_MATTER_FENCE.test(line));
+}
+
+/** The `description` of the text's front matter, out of its quotes, or null. Limit: one line, never a YAML block. */
+function descriptionOf(content) {
+  const lines = content.split(/\r?\n/u);
+  const line = lines.slice(1, Math.max(1, frontMatterEnd(lines))).find((candidate) => DESCRIPTION.test(candidate));
+  return line === undefined ? null : DESCRIPTION.exec(line)[1].replace(/^(["'])(.*)\1$/u, "$2");
 }
 
 /** Each line with its kind; `text` drops comments, `hardBreak` marks a trailing break. */
@@ -101,4 +109,4 @@ function proseLines(source) {
   return markdownLines(source).filter(({ kind, text }) => kind === "text" && text !== "");
 }
 
-module.exports = { markdownLines, proseLines };
+module.exports = { descriptionOf, markdownLines, proseLines };

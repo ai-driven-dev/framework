@@ -49,6 +49,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | [common-rules.cjs](hooks/lib/common-rules.cjs) |
 | [compare.cjs](hooks/lib/compare.cjs) |
 | [css.cjs](hooks/lib/css.cjs) |
+| [design.cjs](hooks/lib/design.cjs) |
 | [drafts.cjs](hooks/lib/drafts.cjs) |
 | [extract.cjs](hooks/lib/extract.cjs) |
 | [graph.cjs](hooks/lib/graph.cjs) |

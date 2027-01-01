@@ -3,11 +3,9 @@ import opencodeEvents from "../../../assets/configs/opencode/opencode-events.js.
 // biome-ignore lint/correctness/noUnresolvedImports: a source text the bundler inlines, never run here
 import adapter from "../../../assets/hooks-runtime/host-bridge.cjs";
 import { buildOpencodeFlatContract } from "../../contexts/tools/domain/behaviours/opencode/opencode-build.model.js";
+import { opencodeBridge } from "../../contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
 import {
-  OPENCODE_BRIDGE_NATIVES,
-  opencodeBridge,
-} from "../../contexts/tools/domain/behaviours/opencode/opencode-hooks-bridge.model.js";
-import {
+  BRIDGE_NATIVES,
   BRIDGE_RUNTIME_FILE,
   declareBridgeHooks,
 } from "../../contexts/tools/domain/bridges/event-bridge.js";
@@ -79,7 +77,7 @@ const FLAT_PLACEMENT = flatPlacement({
 // OpenCode scans no "hooks" family: scripts land under `hooks/` per plugin and are never imported.
 const hooks = declareBridgeHooks(
   { toolId: "opencode", directory: DIRECTORY, adapter },
-  OPENCODE_BRIDGE_NATIVES,
+  BRIDGE_NATIVES,
   {
     // The loader scans `{plugin,plugins}/*.{ts,js}` one level: only a plugin module or bridge fits.
     loaderEntry: {

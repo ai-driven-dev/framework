@@ -1,3 +1,7 @@
+---
+description: external services and how to access them
+---
+
 # Ecosystem
 
 ```mermaid

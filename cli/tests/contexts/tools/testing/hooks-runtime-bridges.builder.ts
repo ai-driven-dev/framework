@@ -52,6 +52,8 @@ export interface Recorded {
   readonly command?: string;
   readonly stopActive: boolean;
   readonly sessionId: string | null;
+  readonly agentId?: string;
+  readonly runningAgents?: readonly string[];
   readonly cwd: string;
 }
 
@@ -174,7 +176,7 @@ export async function start(
       ? Promise.resolve({ data: true })
       : Promise.reject(toastRefusal);
   };
-  const client = { session: recorder.session, tui: { showToast } };
+  const client = { session: input.session ?? recorder.session, tui: { showToast } };
   const { server } = await descriptorOf<{ server: (input: unknown) => Promise<Plugin> }>(ws.module);
   const plugin = await server({ ...input, client });
   return { plugin, prompts: recorder.prompts, toasts };

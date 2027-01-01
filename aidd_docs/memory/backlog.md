@@ -1,3 +1,7 @@
+---
+description: where work items live, their types, statuses and priority
+---
+
 # Backlog
 
 - Tool: GitHub Issues, reached with `gh`; GitHub Discussions weigh ideas before they become issues.

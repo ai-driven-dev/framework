@@ -11,6 +11,7 @@ import {
   HOSTS,
   load,
   NOTES,
+  notYet,
   output,
   printed,
   printedErr,
@@ -141,6 +142,28 @@ describe("Antigravity CLI", () => {
   });
 });
 
+describe("a stdin that does not wait for the host", () => {
+  const { payload } = sample("claude-Stop.json", 0);
+
+  it("is read whole when the payload comes late and in pieces", () => {
+    const text = JSON.stringify(payload);
+    const adapter = load("claude");
+    given(notYet(), text.slice(0, 20), notYet(), text.slice(20));
+
+    expect(adapter.readEvent()?.raw).toStrictEqual(payload);
+  });
+
+  it("is given up on when the payload never comes", () => {
+    const adapter = load("claude");
+    given();
+    vi.spyOn(fs, "readSync").mockImplementation(() => {
+      throw notYet();
+    });
+
+    expect(adapter.readEvent()).toBe(undefined);
+  });
+});
+
 describe.each(HOSTS)("%s's adapter on what is no event", (host) => {
   const garbage = ["", "not json", "[]", "null", "42", '"text"'];
   const unknown = [{}, { hook_event_name: "Nope" }, { hook_event_name: "constructor" }];
@@ -158,9 +181,7 @@ describe.each(HOSTS)("%s's adapter on what is no event", (host) => {
 
   it("reads nothing when stdin cannot be read", () => {
     const adapter = load(host);
-    vi.spyOn(fs, "readFileSync").mockImplementation(() => {
-      throw new Error("EAGAIN");
-    });
+    given(new Error("closed"));
 
     expect(adapter.readEvent()).toBe(undefined);
   });

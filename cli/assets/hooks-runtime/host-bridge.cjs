@@ -15,6 +15,7 @@ const EVENTS = new Map([
   ["PreToolUse", "PreToolUse"],
   ["PostToolUse", "PostToolUse"],
   ["Stop", "Stop"],
+  ["SubagentStop", "SubagentStop"],
 ]);
 // The host names its tools in lowercase.
 const WRITES = new Set(["write", "edit"]);
@@ -24,9 +25,32 @@ const SHELLS = new Set(["bash"]);
 /** The event `readEvent` last returned: an answer is printed in its terms. */
 let current;
 
+const READ_BYTES = 65536;
+const INPUT_WAIT_MS = 1000;
+const RETRY_MS = 10;
+const NEVER_WOKEN = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
+
+/** The host's whole stdin. One that does not wait says EAGAIN until the host writes: asked again
+ * for INPUT_WAIT_MS, with what was read kept, as giving up would skip the hook without a word. */
+function readInput() {
+  const chunks = [];
+  const buffer = Buffer.alloc(READ_BYTES);
+  const giveUpAt = Date.now() + INPUT_WAIT_MS;
+  for (;;) {
+    try {
+      const size = fs.readSync(0, buffer);
+      if (size === 0) return Buffer.concat(chunks).toString("utf8");
+      chunks.push(Buffer.from(buffer.subarray(0, size)));
+    } catch (error) {
+      if (error.code !== "EAGAIN" || Date.now() > giveUpAt) throw error;
+      Atomics.wait(NEVER_WOKEN, 0, 0, RETRY_MS);
+    }
+  }
+}
+
 function readPayload() {
   try {
-    return JSON.parse(fs.readFileSync(0, "utf8")) ?? undefined;
+    return JSON.parse(readInput()) ?? undefined;
   } catch {
     return undefined;
   }
@@ -102,6 +126,16 @@ function readEvent() {
     ...(event === "SessionStart" && typeof raw.source === "string" ? { source: raw.source } : {}),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
+    // The subagent the event comes from; the main session's own events name none.
+    ...(typeof raw.agent_id === "string" ? { agentId: raw.agent_id } : {}),
+    // At a turn end, the background subagents the host lists as still at work.
+    ...(Array.isArray(raw.background_tasks)
+      ? {
+          runningAgents: raw.background_tasks
+            .filter((task) => task?.type === "subagent" && task.status === "running")
+            .map((task) => task.id),
+        }
+      : {}),
     cwd,
     raw,
   };
@@ -121,11 +155,13 @@ function showPerson(person) {
   if (hasPerson(person)) print({ systemMessage: person });
 }
 
+/** The events that end a turn: the session's, or a subagent's where the host reports it. */
+const TURN_ENDS = new Set(["Stop", "SubagentStop"]);
 /** Asks the model to go on before the turn ends, with `text` as what it must do, and shows the
  * person `person` where the host allows it. Asks once: a turn end that is already a continuation
  * is never continued again. */
 function continueTurn(text, person) {
-  if (current?.event !== "Stop" || typeof text !== "string" || text === "") return;
+  if (!TURN_ENDS.has(current?.event) || typeof text !== "string" || text === "") return;
   if (current.stopActive === true) return;
   print({
     decision: "block",
@@ -139,7 +175,7 @@ function continueTurn(text, person) {
  * With no `text`, only `person` is handed to the bridge, at any event. */
 function answer({ text, person } = {}) {
   if (current === undefined) return;
-  if (typeof text !== "string" || text === "" || current.event === "Stop")
+  if (typeof text !== "string" || text === "" || TURN_ENDS.has(current.event))
     return showPerson(person);
   print({ additionalContext: text });
 }

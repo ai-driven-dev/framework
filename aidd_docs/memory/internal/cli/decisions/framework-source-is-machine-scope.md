@@ -1,3 +1,7 @@
+---
+description: decision on where the framework is registered
+---
+
 # The framework source is machine-scope
 
 One `aidd-framework` registration per machine, shared by every project, under the user config dir.

@@ -16,6 +16,7 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
     Stop: STOP = [],
     PreToolUse: PRE_TOOL_USE = [],
     UserPromptSubmit: USER_PROMPT_SUBMIT = [],
+    SubagentStop: SUBAGENT_STOP = [],
   } = calls;
 
   function reportHookFailure(script, error) {
@@ -128,7 +129,10 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
 
   /** A Stop script's {"decision":"block","reason"} on stdout: the reason to keep working on. */
   function stopReasonOf(script, args, payload, directory) {
-    const run = settled(script, runCaptureSync(script, args, payload, directory));
+    return reasonFrom(settled(script, runCaptureSync(script, args, payload, directory)));
+  }
+
+  function reasonFrom(run) {
     if (run === null || run.code !== 0) return { reason: "", person: "" };
     const output = stdoutJson(run.stdout);
     const reason = output?.decision === "block" ? String(output.reason ?? "").trim() : "";
@@ -159,7 +163,7 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
       args: hook.args,
       payload: {
         hook_event_name: event,
-        session_id: call.sessionID,
+        ...whoseCall(call.sessionID),
         cwd: directory,
         tool_name: tool,
         tool_input: toolInput,
@@ -274,13 +278,23 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
   }
 
   const sessions = new Map();
-  const childSessions = new Set();
+  // A subagent's session to the one that started it.
+  const childSessions = new Map();
+  const runningSubagents = new Set();
+
+  /** As Claude Code names it: the main session, and the subagent when one made the call. */
+  function whoseCall(sessionId) {
+    let main = sessionId;
+    while (childSessions.has(main)) main = childSessions.get(main);
+    return { session_id: main, ...(main === sessionId ? {} : { agent_id: sessionId }) };
+  }
 
   function runSessionStart(event, fallbackDirectory) {
     const named = event.properties.sessionID;
     if (typeof named !== "string" || sessions.has(named) || childSessions.has(named)) return;
     if (typeof event.properties.info?.parentID === "string") {
-      childSessions.add(named);
+      childSessions.set(named, event.properties.info.parentID);
+      runningSubagents.add(named);
       return;
     }
     const directory = event.properties.info?.directory ?? fallbackDirectory;
@@ -315,12 +329,19 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
 
   const continuedTurns = new Set();
 
+  /** The subagents of a session still at work, as Claude Code lists them. */
+  function subagentsOf(sessionId) {
+    return [...runningSubagents]
+      .filter((subagent) => whoseCall(subagent).session_id === sessionId)
+      .map((id) => ({ id, type: "subagent", status: "running" }));
+  }
+
   /** An idle session's Stop calls; `runStop` adds `stop_hook_active` to each payload. */
   function stopCallsFor(sessionId, directory) {
     return STOP.map((hook) => ({
       script: hook.script,
       args: hook.args,
-      payload: { hook_event_name: "Stop", session_id: sessionId, cwd: directory },
+      payload: { hook_event_name: "Stop", session_id: sessionId, cwd: directory, background_tasks: subagentsOf(sessionId) },
     }));
   }
 
@@ -347,6 +368,24 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
     return sends;
   }
 
+  /** A `task` call comes back once its subagent ended: each SubagentStop script may send that
+   * subagent back once, in its own session, and what it answers then joins the result its parent
+   * reads. The parent waits. */
+  async function endSubagent(call, output, directory, { client, show }) {
+    const subagent = output.metadata?.sessionId;
+    if (call.tool !== "task" || typeof subagent !== "string") return;
+    const { session_id } = whoseCall(call.sessionID);
+    for (const { script, args } of SUBAGENT_STOP) {
+      const payload = { hook_event_name: "SubagentStop", session_id, agent_id: subagent, cwd: directory };
+      const { reason, person } = reasonFrom(await settledRun(script, args, payload, directory));
+      show?.(person);
+      if (!reason) continue;
+      const answer = await sendPrompt(client, "prompt", subagent, reason, FOLLOW_UP, script, "follow-up not delivered: ");
+      const text = (answer?.data?.parts ?? []).filter((part) => part.type === "text").map((part) => part.text).join("\n");
+      if (text) output.output = output.output + "\n\n" + text;
+    }
+  }
+
   function bridgeHooks({ directory, client, followUp, show, track }) {
     const folderOf = (sessionId) => sessionDirectory(sessionId, directory);
     // Never rejects: another bridge may start it, and nothing would await a failure.
@@ -362,7 +401,9 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
       event: async ({ event }) => {
         runSessionStart(event, directory);
         const sessionId = event.properties.sessionID;
-        if (typeof sessionId !== "string" || event.type !== "session.idle" || childSessions.has(sessionId)) return;
+        if (typeof sessionId !== "string" || event.type !== "session.idle") return;
+        runningSubagents.delete(sessionId);
+        if (childSessions.has(sessionId)) return;
         const sends = runStop(sessionId, folderOf(sessionId), { client, method: followUp, show });
         track?.(Promise.all(sends));
       },
@@ -372,7 +413,10 @@ export function pluginBridge({ plugin, hooksDir, hookLimitMs = 5000, calls }) {
         await addPromptContext(input, output, folderOf(input.sessionID));
       },
       "tool.execute.before": (call, output) => refuseToolUse(call, output, folderOf(call.sessionID)),
-      "tool.execute.after": (call, output) => addToolAnswers(call, output, ownAnswers, show),
+      "tool.execute.after": async (call, output) => {
+        await endSubagent(call, output, folderOf(call.sessionID), { client, show });
+        await addToolAnswers(call, output, ownAnswers, show);
+      },
     };
   }
 
@@ -388,6 +432,12 @@ function showToast(client, person) {
     .catch(() => {});
 }
 
+/** `opencode run` shuts down right after its turn ends, 20 ms observed, and cancels the turns under
+ * way as it disposes its plugins: a follow-up sent from then on is run.
+ * Limit: a shutdown that starts later than this still loses the follow-up.
+ * Limit: a prompt the person sends within this wait has Stop judge a turn under way. */
+const SHUTDOWN_WAIT_MS = 500;
+
 /** A plugin's OpenCode server, over the hooks its `pluginBridge` call made. */
 export function opencodeServer(bridgeHooks) {
   return async (input) => {
@@ -396,23 +446,37 @@ export function opencodeServer(bridgeHooks) {
     // Limit: an event reaching an instance after its dispose was never captured; a disposed
     // instance relays none, so a Stop is never run by two instances at once.
     let disposed = false;
+    let shutDown;
+    const shuttingDown = new Promise((resolve) => {
+      shutDown = resolve;
+    });
+    const track = (handling) => {
+      pending = Promise.all([pending, handling]).then(() => {});
+    };
     const hooks = bridgeHooks({
       directory: input.directory,
       client: input.client,
       followUp: "prompt",
       show: (person) => showToast(input.client, person),
-      track: (handling) => {
-        pending = Promise.all([pending, handling]).then(() => {});
-      },
+      track,
     });
     return {
       ...hooks,
       dispose: async () => {
         disposed = true;
+        shutDown();
+        // A turn end tracks its follow-ups once handled: the second wait is theirs.
+        await pending;
         await pending;
       },
       event: async (payload) => {
-        if (!disposed) await hooks.event(payload);
+        if (disposed) return;
+        // OpenCode 2 holds the turn open for its idle hook, and never disposes.
+        if (input.holdsIdle || payload.event.type !== "session.idle") return hooks.event(payload);
+        const settled = new Promise((resolve) => setTimeout(resolve, SHUTDOWN_WAIT_MS));
+        const handling = Promise.race([shuttingDown, settled]).then(() => hooks.event(payload));
+        track(handling);
+        await handling;
       },
     };
   };
@@ -783,7 +847,7 @@ export async function setupOpencodeEvents(ctx, factory) {
       },
     },
   };
-  const hooks = await factory({ directory: ctx.location.directory, client });
+  const hooks = await factory({ directory: ctx.location.directory, client, holdsIdle: true });
   const promptAnswers = new Map();
 
   // A session's first prompt starts it: the run's own session is created before the plugin

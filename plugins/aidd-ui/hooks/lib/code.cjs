@@ -170,12 +170,13 @@ function searchable(project, file) {
 }
 
 /** What is wrong with a link's version, as `{message, fix, excerpt}`, or null. */
-function versionProblem(record, value, link) {
-  if (link.version === null) return { message: `code "${value}" lacks its version, @<version>`, fix: "add @<version> to the link", excerpt: value };
-  if (!INTEGER_VERSION.test(link.version)) return { message: `code "${value}": version "${link.version}" must be an integer from 1`, fix: "write the version as an integer from 1", excerpt: link.version };
+/** A link under `key` whose version is missing, no integer, or ahead of its record. */
+function versionProblem(record, key, value, link) {
+  if (link.version === null) return { message: `${key} "${value}" lacks its version, @<version>`, fix: "add @<version> to the link", excerpt: value };
+  if (!INTEGER_VERSION.test(link.version)) return { message: `${key} "${value}": version "${link.version}" must be an integer from 1`, fix: "write the version as an integer from 1", excerpt: link.version };
   const current = fm(record).version;
   return INTEGER_VERSION.test(current) && Number(link.version) > Number(current)
-    ? { message: `code "${value}": version ${link.version} is ahead of version ${current}`, fix: `set the link's version to ${current} or lower`, excerpt: link.version }
+    ? { message: `${key} "${value}": version ${link.version} is ahead of version ${current}`, fix: `set the link's version to ${current} or lower`, excerpt: link.version }
     : null;
 }
 
@@ -183,7 +184,7 @@ function linkProblems(project) {
   return linked(project).flatMap(({ record, value, link }) => {
     const at = (message, fix, excerpt) => ({ file: record.file, message, fix, excerpt });
     if (!link) return [at(`code "${value}" must be ${LINK_FORM}`, `write the link as ${LINK_FORM}`, value)];
-    const version = versionProblem(record, value, link);
+    const version = versionProblem(record, "code", value, link);
     const found = version ? [at(version.message, version.fix, version.excerpt)] : [];
     if (link.library !== null) return found;
     const full = path.join(project.root, link.target);
@@ -335,4 +336,4 @@ const RULES = {
 /** Every broken code rule, in rule order. */
 const check = checkOf(RULES);
 
-module.exports = { check, colourDebt, parseLink, platformsOf, platformEntries, codeRoots, codeFilesOf, codeTokens, tokenEntries, platformOfFile };
+module.exports = { check, versionProblem, colourDebt, parseLink, platformsOf, platformEntries, codeRoots, codeFilesOf, codeTokens, tokenEntries, platformOfFile };

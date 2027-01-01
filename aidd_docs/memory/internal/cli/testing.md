@@ -1,3 +1,7 @@
+---
+description: CLI tests
+---
+
 # CLI Testing
 
 ## Projects

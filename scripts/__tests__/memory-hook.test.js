@@ -145,10 +145,11 @@ test("a turn end that removed or wrote bank lines answers nothing: the skill rep
 });
 
 for (const host of HOSTS) {
-  test(`${host}: a session start lists the ui and pm folders in the block, stages nothing and prints nothing`, () => {
+  test(`${host}: a session start lists the bank, the folders it describes and no other, stages nothing and prints nothing`, () => {
     const root = project({
+      [VCS]: BANK,
       "aidd_docs/ui/x.md": "# UI\n",
-      "aidd_docs/pm/x.md": "# PM\n",
+      "aidd_docs/notes/x.md": "# Notes\n",
       "CLAUDE.md": PAIR,
       "AGENTS.md": PAIR,
     });
@@ -159,8 +160,9 @@ for (const host of HOSTS) {
     assert.deepEqual({ status, stdout }, { status: 0, stdout: "" });
     for (const file of ["CLAUDE.md", "AGENTS.md"]) {
       const text = fs.readFileSync(path.join(root, file), "utf8");
-      assert.match(text, /^- aidd_docs\/pm\/$/mu, file);
-      assert.match(text, /^- aidd_docs\/ui\/$/mu, file);
+      assert.match(text, /aidd_docs\/memory\/vcs\.md/u, file);
+      assert.match(text, /^- \[Design\]\(aidd_docs\/ui\/\): /mu, file);
+      assert.doesNotMatch(text, /aidd_docs\/notes/u, file);
     }
     assert.equal(git("diff", "--cached", "--name-only").stdout, "", "the session start staged a file");
   });
@@ -172,7 +174,7 @@ test("Stop runs the sync: a new on-demand file reaches the context block, silent
   const root = project({ "AGENTS.md": PAIR });
   write(root, `${MEMORY}/internal/new.md`, "# New\n");
   assert.equal(stopped(root), null);
-  assert.match(fs.readFileSync(path.join(root, "AGENTS.md"), "utf8"), /^- aidd_docs\/memory\/internal\/new\.md$/mu);
+  assert.match(fs.readFileSync(path.join(root, "AGENTS.md"), "utf8"), /^- \[New\]\(aidd_docs\/memory\/internal\/new\.md\)$/mu);
 });
 
 test("Stop fills a marker pair added to a context file, and answers nothing", () => {

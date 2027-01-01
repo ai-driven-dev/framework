@@ -553,7 +553,7 @@ describe("aidd-ui showcase", () => {
       it("shows each pair in its own colours, rows for the text, columns for the grounds, in a table with a caption", () => {
         withRoles();
         const roles = sectionOf(systemPage({ lang: "fr" }), "roles");
-        assert.match(roles, /<table class="contrast"><caption>Contraste des couleurs de texte sur leurs fonds<\/caption>/);
+        assert.match(roles, /<table class="contrast"><caption>Contraste des couleurs sur leurs fonds, selon WCAG 2\.2 AA<\/caption>/);
         assert.match(cellOf(systemPage(), "text-on-accent", "accent"), /style="color: #1f1a17; background: #e4572e"[^>]*>Aa</);
         assert.match(roles, /<th scope="row">color\.text-soft<\/th>/);
         assert.match(roles, /<th scope="col">color\.accent<\/th>/);

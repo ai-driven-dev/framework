@@ -1,3 +1,7 @@
+---
+description: decision on manifest versions
+---
+
 # The manifest reads v9 and splits a v8 document on its first save
 
 Read before touching the manifest version, `ManifestFile` or `splitV8Manifest`.

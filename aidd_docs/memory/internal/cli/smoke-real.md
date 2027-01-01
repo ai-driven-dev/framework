@@ -1,3 +1,7 @@
+---
+description: CLI tests on real AI tools
+---
+
 # `smoke:real`
 
 `pnpm smoke:real` drives the real AI tools in the real `HOME`: opt-in, local, never in CI or lefthook.

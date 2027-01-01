@@ -1,3 +1,7 @@
+---
+description: how others install and import the published package
+---
+
 # Package
 
 ## Distribution

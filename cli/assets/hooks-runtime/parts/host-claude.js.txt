@@ -13,6 +13,7 @@ const EVENTS = new Map([
   ["PreToolUse", "PreToolUse"],
   ["PostToolUse", "PostToolUse"],
   ["Stop", "Stop"],
+  ["SubagentStop", "SubagentStop"],
 ]);
 const WRITES = new Set(["Write", "Edit"]);
 const SHELLS = new Set(["Bash", "PowerShell"]);
@@ -58,7 +59,7 @@ function writtenFiles(tool, input, cwd, response) {
  * `person` and the turn ends. With no `text`, only `person` is shown, at any event. */
 function answer({ text, person } = {}) {
   if (current === undefined) return;
-  if (typeof text !== "string" || text === "" || current.event === "Stop")
+  if (typeof text !== "string" || text === "" || TURN_ENDS.has(current.event))
     return showPerson(person);
   print({ hookSpecificOutput: { hookEventName: current.event, additionalContext: text } });
 }

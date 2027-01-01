@@ -24,3 +24,11 @@
 | Name, never count or date | the packages by name | `four packages`, a date, `currently` | exempt |
 | Current state only | - | an unused section, a placeholder, a plan, a wish, a thing not shipped, a work item, a live value, a technical id, a secret or credential value | exempt |
 | A diagram stands alone | - | a note or a caption under it | bound |
+
+## Descriptions
+
+| Case | Do |
+| --- | --- |
+| A template's `description` | keep it, unless the file departs from it |
+| An approved `description` | add it to the file's front matter, keeping its other keys |
+| Any | one short line no other file could carry |

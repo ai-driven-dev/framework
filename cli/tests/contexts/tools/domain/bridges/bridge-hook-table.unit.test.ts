@@ -88,15 +88,12 @@ describe("when no event has a replayable command", () => {
 });
 
 describe("telling which events of a hooks file a bridge leaves out", () => {
-  it("names each event outside the five a bridge replays, replayable command or not", () => {
+  it("names each event no bridge replays, replayable command or not", () => {
     const hooksJson = JSON.stringify({
       hooks: { Stop: [], SessionEnd: [], PreToolUse: [], SubagentStop: [], UserPromptSubmit: [] },
     });
 
-    expect(parseHooksJsonForBridge(hooksJson).unrelayed).toStrictEqual([
-      "SessionEnd",
-      "SubagentStop",
-    ]);
+    expect(parseHooksJsonForBridge(hooksJson).unrelayed).toStrictEqual(["SessionEnd"]);
   });
 
   it("names none when the file has no hooks", () => {

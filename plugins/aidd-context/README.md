@@ -15,7 +15,7 @@ Project knowledge: memory, context files and generators.
 
 | Event | When | Does |
 | --- | --- | --- |
-| `SessionStart` | a session opens | refreshes the memory block of each context file, so a new memory file is loaded; names a context file it could not refresh, as `Stop` does |
+| `SessionStart` | a session opens | refreshes the memory block of each context file, so a new memory file is loaded, listed in `AGENTS.md` by its title and its `description`; names a context file it could not refresh, as `Stop` does |
 | `Stop` | the model ends its turn | refreshes the same blocks; names a context file it could not refresh while that file misses a memory file, once per change where the tool shows the person a hook's message |
 
 `SessionStart` runs `hooks/memory.cjs load`, `Stop` runs `hooks/memory.cjs sync`. Which tools run them, per event, is in [Compatibility](../../docs/COMPATIBILITY.md#hook-events). A missing always-written file is the skill's: its script creates it from the template.

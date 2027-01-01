@@ -55,6 +55,14 @@
       },
       "why": "a template no capability names is never written, and a name with no template is written from nothing"
     },
+    "MEMORY-08": {
+      "op": "pattern",
+      "in": "assets/templates/memory/*.md",
+      "field": "description",
+      "regex": "\\S",
+      "why": "the hook copies the description into the index the host reads, and a file without one is listed by its title alone",
+      "fix": "open the template with a front matter holding `description: <what the file holds>`"
+    },
     "MEMORY-07": {
       "op": "forbidden",
       "in": "**/*.md",

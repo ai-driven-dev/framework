@@ -31,6 +31,8 @@ interface NeutralEvent {
   readonly command?: string;
   readonly stopActive: boolean;
   readonly sessionId: string | null;
+  readonly agentId?: string;
+  readonly runningAgents?: readonly string[];
   readonly cwd: string;
   readonly raw: unknown;
 }
@@ -79,13 +81,17 @@ export function restoreHostIo(): void {
   process.exitCode = exitCodeBefore;
 }
 
-/** Hands the adapter `stdin` as the host would, and collects what it prints. */
-export function given(stdin: string): void {
-  const original = fs.readFileSync;
-  vi.spyOn(fs, "readFileSync").mockImplementation(((file: unknown, ...rest: unknown[]) =>
-    file === 0
-      ? stdin
-      : (original as (...args: unknown[]) => unknown)(file, ...rest)) as typeof fs.readFileSync);
+/** What one read of a stdin that does not wait throws while the host has written nothing more. */
+export const notYet = (): Error => Object.assign(new Error("not ready"), { code: "EAGAIN" });
+
+/** Hands the adapter the host's stdin, one read per item, and collects what it prints. */
+export function given(...reads: readonly (string | Error)[]): void {
+  const left = [...reads];
+  vi.spyOn(fs, "readSync").mockImplementation(((_file: number, buffer: Buffer) => {
+    const next = left.shift() ?? "";
+    if (next instanceof Error) throw next;
+    return buffer.write(next);
+  }) as typeof fs.readSync);
   vi.spyOn(process.stdout, "write").mockImplementation((chunk: unknown) => {
     printed.push(String(chunk));
     return true;
