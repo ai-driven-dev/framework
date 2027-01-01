@@ -108,6 +108,18 @@ export type BridgeNativeEvents = readonly [
   stop: string,
   preToolUse: string,
   userPromptSubmit: string,
+  subagentStop: string,
+];
+
+/** OpenCode's events, which Kilo, its fork, keeps. SessionStart runs on the first event naming a
+ * session; `session.created` marks a new one. */
+export const BRIDGE_NATIVES: BridgeNativeEvents = [
+  "session.created",
+  "tool.execute.after",
+  "session.idle",
+  "tool.execute.before",
+  "chat.message",
+  "tool.execute.after",
 ];
 
 /** A record of `BridgeEvent`, so an event missing here does not compile. */
@@ -117,6 +129,7 @@ function bridgedEvents([
   stop,
   preToolUse,
   userPromptSubmit,
+  subagentStop,
 ]: BridgeNativeEvents): Record<BridgeEvent, HookEventRoute> {
   const bridged = (native: string): HookEventRoute => ({ natives: [native], relay: "bridge" });
   return {
@@ -125,6 +138,7 @@ function bridgedEvents([
     Stop: bridged(stop),
     PreToolUse: bridged(preToolUse),
     UserPromptSubmit: bridged(userPromptSubmit),
+    SubagentStop: bridged(subagentStop),
   };
 }
 
