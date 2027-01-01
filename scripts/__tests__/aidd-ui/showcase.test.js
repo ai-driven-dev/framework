@@ -638,7 +638,7 @@ describe("aidd-ui showcase", () => {
       const files = filesUnder(path.join(tmp, SHOWCASE)).map((file) => path.relative(path.join(tmp, SHOWCASE), file)).sort();
       assert.deepEqual(files, [".gitignore", "index.html", ...PAGE_IDS.map(pageFile)].sort());
       assert.equal(read(`${SHOWCASE}/.gitignore`), "*\n");
-      assert.deepEqual(JSON.parse(run.out), { page: `${SHOWCASE}/index.html`, pages: PAGE_IDS.length + 1, lang: "en" });
+      assert.deepEqual(JSON.parse(run.out), { page: `${SHOWCASE}/index.html`, pages: PAGE_IDS.length + 1, lang: "en", toJudge: ["brand", "system"] });
     });
 
     it("leaves a design system that still validates", () => {
@@ -668,6 +668,29 @@ describe("aidd-ui showcase", () => {
       written();
       assert.ok(read(`${SHOWCASE}/home.html`).includes('src="../screens/home.default@1.png"'));
       assert.ok(!fs.existsSync(path.join(tmp, SHOWCASE, "home.default@1.png.html")));
+    });
+
+    describe("what it prints as left to judge", () => {
+      const toJudge = () => JSON.parse(written().out).toJudge;
+
+      it("names each proposed record, but a past review and the sketch a screen dresses", () => {
+        assert.deepEqual(toJudge(), ["brand", "system"]);
+      });
+
+      it("names a sketch no screen dresses", () => {
+        edit(tmp, `${UI}/screens/home.md`, "wireframe: search-flow\n", "");
+        assert.deepEqual(toJudge(), ["brand", "search-flow", "system"]);
+      });
+
+      it("names a journey, which the person agrees to in the conversation", () => {
+        edit(tmp, `${UI}/journeys/onboarding.md`, "status: validated", "status: proposed");
+        assert.deepEqual(toJudge(), ["brand", "onboarding", "system"]);
+      });
+
+      it("is empty once each record is validated", () => {
+        for (const name of ["brand", "system"]) edit(tmp, `${UI}/${name}.md`, "status: proposed", "status: validated");
+        assert.deepEqual(toJudge(), []);
+      });
     });
 
     it("refuses without a design system, and on an argument it does not know", () => {

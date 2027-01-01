@@ -1,5 +1,5 @@
 // Pure: the showcase draws from these, nothing here reads a file.
-const { fm, stateVerdict, reviewStatesOf } = require("./model.cjs");
+const { fm, stateVerdict, reviewStatesOf, REVIEW_KIND } = require("./model.cjs");
 
 // Display order: what a journey strings together comes last.
 const STEPS = ["identity", "foundations", "components", "screens", "journeys"];
@@ -41,4 +41,10 @@ const awaitingOf = (rows, record) => reviewStatesOf(record).filter((state) => {
   return !now || (now.Verdict !== "ok" && now.Verdict !== "revise");
 });
 
-module.exports = { STEPS, CATEGORIES, stepOf, categoryOf, setStepOf, awaitingOf };
+/** The ids still proposed, sorted: a review judges and is never judged, a sketch a screen dresses is judged with it. */
+function leftToJudge(records) {
+  const dressed = new Set(records.map((record) => fm(record).wireframe).filter(Boolean));
+  return records.map(fm).filter(({ id, kind, status }) => status === "proposed" && kind !== REVIEW_KIND && !dressed.has(id)).map(({ id }) => id).sort();
+}
+
+module.exports = { STEPS, CATEGORIES, stepOf, categoryOf, setStepOf, awaitingOf, leftToJudge };

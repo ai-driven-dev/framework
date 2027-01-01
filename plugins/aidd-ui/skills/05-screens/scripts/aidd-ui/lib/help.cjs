@@ -208,7 +208,9 @@ const HELP = {
       "`--lang` picks `en` or `fr`, `en` by default.",
     ],
     output: [
-      "Prints JSON `page`, `pages` and `lang`, then each set's problems.",
+      "Prints JSON `page`, `pages`, `lang` and `toJudge`, then each set's problems.",
+      "`toJudge` holds the id of each record still to judge.",
+      "All is published only once `toJudge` is empty.",
       "The copy of a set is JSON inside a json code fence.",
       'It reads {"set": "<set>", "variants": [<entry>…]}.',
       'An entry is {"name", "verdict", "comment"}.',

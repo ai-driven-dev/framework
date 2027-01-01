@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { Refusal, load, required, unreadable, walk, relative, UI_DIR, SHOWCASE_DIR, DRAFTS_DIR, WARNING, ERROR, ENGINE_REF } = require("./lib/project.cjs");
+const { placed } = require("./lib/model.cjs");
 const { formatFindings } = require("./lib/common-rules.cjs");
 const records = require("./lib/records.cjs");
 const history = require("./lib/history.cjs");
@@ -15,6 +16,7 @@ const { usages } = require("./lib/graph.cjs");
 const extraction = require("./lib/extract.cjs");
 const drafts = require("./lib/drafts.cjs");
 const { showcaseOf, languageOf } = require("./lib/showcase.cjs");
+const { leftToJudge } = require("./lib/steps.cjs");
 const { bump, publish, validate: validateElements } = require("./lib/bump.cjs");
 const { HELP, commandList, helpText } = require("./lib/help.cjs");
 const { ROOT_FLAG, FORCE_FLAG, TASK_FLAG, CHANGE_FLAG, BREAKING_FLAG, CREATED_FLAG, REMOVED_FLAG, LANG_FLAG, TIMEOUT_FLAG, ONLY_FLAG, VALIDATE_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, PUBLISH_USAGE, KEEP_USAGE, REVIEW_USAGE, LOOK_USAGE, COMPARE_USAGE, HANDOFF_USAGE, SHOWCASE_USAGE, HELP_USAGE } = require("./lib/cli.cjs");
@@ -287,7 +289,7 @@ function writeShowcase(args) {
     fs.writeFileSync(path.join(dir, ".gitignore"), "*\n");
     for (const [name, html] of Object.entries(pages)) fs.writeFileSync(path.join(dir, name), html);
     if (fs.existsSync(path.join(root, UI_DIR, DRAFTS_DIR))) fs.writeFileSync(path.join(root, UI_DIR, DRAFTS_DIR, drafts.IGNORE_FILE), drafts.IGNORE_ALL);
-    console.log(JSON.stringify({ page: `${UI_DIR}/${SHOWCASE_DIR}/index.html`, pages: Object.keys(pages).length, lang }, null, 2));
+    console.log(JSON.stringify({ page: `${UI_DIR}/${SHOWCASE_DIR}/index.html`, pages: Object.keys(pages).length, lang, toJudge: leftToJudge(placed(project)) }, null, 2));
     const refused = sets.flatMap((set) => set.problems);
     if (!refused.length) return EXIT_VALID;
     console.log(formatAll(refused));
