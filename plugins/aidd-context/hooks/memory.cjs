@@ -14,9 +14,9 @@ const MEMORY_DIR = `${DOCS_DIR}/${MEMORY_SUBDIR}`;
 const ON_DEMAND_GROUPS = { internal: "Internal, decided by the team:", external: "External, decided by others:" };
 // The folders other plugins write, each with what makes a task need it: listed while it holds a file or a folder of its own.
 const PROJECT_FOLDERS = {
-  ui: "[Design](aidd_docs/ui/): the design system and the screens, the reference for any interface work",
-  product: "[Product](aidd_docs/product/): the product briefs, for whom and why",
-  backlog: "[Backlog](aidd_docs/backlog/): the epics, stories, tasks, defects and spikes",
+  ui: { title: "Design", description: "the design system and the screens, the reference for any interface work" },
+  product: { title: "Product", description: "the product briefs, for whom and why" },
+  backlog: { title: "Backlog", description: "the epics, stories, tasks, defects and spikes" },
 };
 const PROJECT_FOLDERS_HEADING = "Project folders:";
 const EXCLUDED_FILES = new Set([".gitkeep", "README.md"]);
@@ -177,13 +177,19 @@ function otherFolders(root) {
     .map((entry) => `${DOCS_DIR}/${entry.name}/`);
 }
 
-/** A bank file as an index line: its first heading, else its name, then its description when it has one. */
-function indexLine(root, file, prefix) {
+const indexLine = (title, target, description) => `- [${title}](${target})${description === null ? "" : `: ${description}`}`;
+
+/** A bank file's index line: its first heading, else its name, then its description when it has one. */
+function bankLine(root, file, prefix) {
   const text = readTextOrNull(path.join(root, file)) ?? "";
   const heading = markdownLines(text).find(({ kind, text: line }) => kind === "text" && /^#\s/u.test(line));
   const title = heading?.text.replace(/^#\s+/u, "").replace(/[[\]]/gu, "").trim() || path.posix.basename(file, ".md");
-  const description = descriptionOf(text);
-  return `- [${title}](${prefix}${file})${description === null ? "" : `: ${description}`}`;
+  return indexLine(title, `${prefix}${file}`, descriptionOf(text));
+}
+
+function folderLine(name, prefix) {
+  const { title, description } = PROJECT_FOLDERS[name];
+  return indexLine(title, `${prefix}${DOCS_DIR}/${name}/`, description);
 }
 
 /** Blank lines around the imports, so no loader swallows them as an HTML block. */
@@ -192,12 +198,12 @@ function buildBlockLines(root, { rooted, onDemand, folders }, syntax, prefix = "
   const list = (heading, entries) => {
     if (entries.length > 0) lines.push("", heading, "", ...entries);
   };
-  const indexed = (files) => files.map((file) => indexLine(root, file, prefix));
+  const indexed = (files) => files.map((file) => bankLine(root, file, prefix));
   if (syntax === "at") lines.push(...rooted.map((file) => `@${file}`));
   else list(READ_ALL, indexed(rooted));
   if (onDemand.length + folders.length > 0) lines.push("", READ_NEEDED);
   for (const [dir, heading] of Object.entries(ON_DEMAND_GROUPS)) list(heading, indexed(onDemand.filter((file) => partsOf(file)[0] === dir)));
-  list(PROJECT_FOLDERS_HEADING, folders.map((name) => `- ${PROJECT_FOLDERS[name].replace("](", `](${prefix}`)}`));
+  list(PROJECT_FOLDERS_HEADING, folders.map((name) => folderLine(name, prefix)));
   if (lines[0] === "") lines.shift();
   return lines.length === 0 ? [] : ["", ...lines, ""];
 }
