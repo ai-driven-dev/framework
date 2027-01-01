@@ -17,6 +17,6 @@ flowchart LR
 ## Transversal rules
 
 - Speak only to ask or to give the final reply, and call tools otherwise.
-- Verdict from exit codes only: one non-zero exit is a FAIL.
+- Verdict from exit codes only: one non-zero exit, or one check not run, is a FAIL.
 - Change nothing but the report and what a check rewrites itself: no code, no test, no config.
 - Do not commit or push.

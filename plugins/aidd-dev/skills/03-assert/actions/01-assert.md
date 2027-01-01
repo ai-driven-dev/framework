@@ -17,6 +17,7 @@ The work, and its task folder if any.
    - each command exactly as written, its flags included;
    - each to its end, with the longest timeout;
    - each result read from its own run alone, its exit code unpiped;
+   - a result from an earlier head kept only when nothing that check covers changed since;
    - a failure recorded, never fixed.
 3. Fill a round from the [assert template](../assets/assert-template.md).
 4. Keep the round:

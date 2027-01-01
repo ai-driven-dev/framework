@@ -76,7 +76,9 @@ describe("assert contract", () => {
     .replace("## Round x", "## Round 1")
     .replace("- Head: `x`", "- Head: `abc1234`")
     .replace("- Uncommitted changes: x", "- Uncommitted changes: no")
-    .replace("- Verdict: x", "- Verdict: PASS");
+    .replace("- Verdict: x", "- Verdict: PASS")
+    .replace("| x | x |", "| 0 | |");
+  const exits = (cell) => filled.replace("| 0 | |", `| ${cell} | |`);
 
   it("flags the raw template", () => {
     const { code, out } = validate(validator, "assert.md", template);
@@ -115,6 +117,24 @@ describe("assert contract", () => {
     assert.match(out, /ASSERT-02 round 2 has no "- Head:" line/u);
     assert.doesNotMatch(out, /round 1/u);
   });
+
+  for (const cell of ["not run", "n/a", "not recorded", ""]) {
+    it(`refuses a PASS whose check exits "${cell}"`, () => {
+      const { code, out } = validate(validator, "assert.md", exits(cell));
+      assert.equal(code, 1);
+      assert.match(out, /ASSERT-02 round 1 says PASS but `x` has no exit code/u);
+    });
+  }
+
+  for (const [what, given] of [
+    ["a FAIL whose check did not run", exits("not run").replace("Verdict: PASS", "Verdict: FAIL")],
+    ["a PASS that proves a planted fault turns its test red", exits("1")],
+    ["a PASS that follows a round whose check did not run", `${exits("not run")}\n${filled.split("\n").slice(2).join("\n").replace("## Round 1", "## Round 2")}`],
+  ]) {
+    it(`accepts ${what}`, () => {
+      assert.deepEqual(validate(validator, "assert.md", given), { code: 0, out: "", err: "" });
+    });
+  }
 
   it("accepts a failing round with a full sha", () => {
     const given = filled.replace("`abc1234`", `\`${"a".repeat(40)}\``).replace("Verdict: PASS", "Verdict: FAIL").replace("Uncommitted changes: no", "Uncommitted changes: yes");
