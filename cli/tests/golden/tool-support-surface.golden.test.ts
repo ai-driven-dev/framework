@@ -1,6 +1,6 @@
 // `docs/COMPATIBILITY.md` is rendered from the stored file by `scripts/sync-generated-docs.mjs`.
 
-import { join, posix } from "node:path";
+import { join, posix, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AiToolProfile } from "../../src/contexts/tools/contract/tool-profile.js";
 import { foldsFlatMcp } from "../../src/contexts/translate/domain/rules/flat-mcp.js";
@@ -117,8 +117,8 @@ function capture(): ToolSupport[] {
 }
 
 const MODES = ["marketplace", "flat"] as const;
-const SOURCE = "/support-source";
-const OUT = "/support-out";
+const SOURCE = resolve("/support-source").replaceAll("\\", "/");
+const OUT = resolve("/support-out").replaceAll("\\", "/");
 const RULE_TEXT = "Indent with tabs.";
 const COMMAND_TEXT = "Greet the person.";
 
