@@ -882,6 +882,75 @@ test.describe("commits the session did not make", () => {
   });
 });
 
+test.describe("a project that has lived: the team committed artifacts today's contracts refuse", () => {
+  const OLD = {
+    "aidd-context": "aidd_docs/rules/x/old.md",
+    "aidd-dev": PLAN,
+    "aidd-pm": STORY,
+    "aidd-refine": "docs/old-shadow-report.md",
+  };
+  const PLUGINS = Object.keys(OLD);
+  const FILES = { [OLD["aidd-context"]]: "# Old\n", [PLAN]: HELD_PLAN, [PHASE]: GOOD_PHASE, [STORY]: OLD_STORY, [OLD["aidd-refine"]]: "# nope\n" };
+
+  /** One project, two commits that both hold the old artifacts, and one running session per plugin. */
+  function livedIn() {
+    const root = tempDir("artifact-lived-in-");
+    const sessions = PLUGINS.map((plugin) => session(plugin, "claude", {}, { root }));
+    const g = (...args) => fixtureGit(root, ...args);
+    for (const text of ["", "\nA later edit.\n"]) {
+      for (const [rel, content] of Object.entries(FILES)) sessions[0].put(rel, content + text);
+      g("add", "-A");
+      g("commit", "--quiet", "-m", "the team's work");
+    }
+    for (const s of sessions) s.start();
+    afterClockTick();
+    return { root, sessions, g };
+  }
+  const append = (root, text) => {
+    for (const rel of Object.keys(FILES)) fs.appendFileSync(path.join(root, rel), text);
+  };
+
+  const MOVES = {
+    "a reset to an older commit": ({ g }) => g("reset", "--quiet", "--hard", "HEAD~1"),
+    "a stash and its return": ({ root, g }) => {
+      append(root, "\n");
+      g("stash", "--quiet");
+      g("stash", "apply", "--quiet");
+    },
+    "a worktree added inside the project": ({ g }) => g("worktree", "add", "--quiet", "--detach", "wt", "HEAD~1"),
+    "a tool that only renews the dates": ({ root }) => {
+      for (const rel of Object.keys(FILES)) fs.utimesSync(path.join(root, rel), new Date(), new Date());
+    },
+    "a formatter that touches every artifact": ({ root }) => append(root, "\n"),
+  };
+
+  for (const [move, apply] of Object.entries(MOVES)) {
+    test(`after ${move}, no plugin answers what the team left`, () => {
+      const project = livedIn();
+
+      apply(project);
+      const answers = project.sessions.map((s) => {
+        s.shell("node move.cjs");
+        return lines(s.stop());
+      });
+
+      assert.deepEqual(answers, PLUGINS.map(() => null));
+    });
+  }
+
+  test("each of these artifacts is answered when the session itself makes it", () => {
+    for (const plugin of PLUGINS) {
+      const s = session(plugin, "claude", FILES);
+      s.start();
+      s.wrote(OLD[plugin]);
+
+      const found = lines(s.stop());
+
+      assert.ok(judged(found, OLD[plugin]), `${plugin}: ${found}`);
+    }
+  });
+});
+
 test.describe("where the project is", () => {
   test("a Stop from a folder below the repository root judges the shell-written files under it", () => {
     const s = session("aidd-pm", "claude");
