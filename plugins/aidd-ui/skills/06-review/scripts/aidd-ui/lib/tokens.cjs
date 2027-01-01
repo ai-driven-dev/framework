@@ -4,6 +4,7 @@ const nodePath = require("node:path");
 const { list } = require("./markdown.cjs");
 const { placed, systemOf, breakpointsOf, isElement, TOKENED_KINDS } = require("./model.cjs");
 const { text, checkOf, besideTokens, RESOLVER_FILE, CSS_FILE, ENGINE_REF } = require("./project.cjs");
+const { weakFocusOf, NON_TEXT_RATIO } = require("./charte.cjs");
 const { MODIFIERS, RESOLVER_VERSION, MEDIA_EXTENSION, MIN_THEMES_FOR_MODIFIER, orderRef, resolverOfProject } = require("./resolver.cjs");
 const { FONT_WEIGHTS, RAW_CSS_EXTENSION, VAR_REFERENCE, render, customProperty, citedBy, loopOf, declarationsOf, layered, contextsOf, resolved } = require("./css.cjs");
 
@@ -15,6 +16,8 @@ const [THEME_MODIFIER, PLATFORM_MODIFIER, BREAKPOINT_MODIFIER] = MODIFIERS;
 const MISSING = "missing";
 const QUERY = "Query";
 const NOT_JSON = "not JSON";
+const BASE_THEME = "base";
+const BASE_CONTEXT = ""; // the key of `resolvedValues` for the base
 const RUN_TOKENS = `run node ${ENGINE_REF} tokens`; // what rewrites the Resolver and the stylesheet
 
 const PRIMITIVE_TYPES = ["color", "dimension", "fontFamily", "fontWeight", "duration", "cubicBezier", "number"];
@@ -491,7 +494,23 @@ function coverageProblems(tree, project) {
   });
 }
 
-const RULES = { ...BASE_RULES, T10: stylesheetProblems, T11: coverageProblems };
+/** A border may be decoration, so the focus colour alone must show on the grounds. */
+function focusProblems(tree, project) {
+  if (blockers(project).length) return [];
+  const { themes, primitives } = systemOf(project)?.frontMatter ?? {};
+  const roles = catalog(project).filter(({ name, type }) => type === "color" && !isPrimitive(name, list(primitives)));
+  const valuesIn = resolvedValues(project);
+  return (list(themes).length ? list(themes) : [BASE_THEME]).flatMap((theme) =>
+    weakFocusOf(roles, valuesIn.get(`:root[data-theme="${theme}"]`) ?? valuesIn.get(BASE_CONTEXT) ?? new Map()).map(({ fg, bg, ratio }) => ({
+      file: project.tokensFile,
+      message: `${theme}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, below ${NON_TEXT_RATIO}`,
+      fix: `use a focus colour whose contrast reaches ${NON_TEXT_RATIO}:1, the WCAG 2.2 AA minimum for what is not text (1.4.11)`,
+      excerpt: fg,
+    }))
+  );
+}
+
+const RULES = { ...BASE_RULES, T10: stylesheetProblems, T11: coverageProblems, T12: focusProblems };
 
 /** Every broken token rule, in rule order. */
 const check = checkOf(RULES, run);

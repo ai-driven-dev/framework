@@ -43,6 +43,7 @@ const COLOUR_GROUP = /^color\./;
 const TEXT_ROLE = /^text([.-]|$)/;
 const TEXT_ON = /^text-on-(.+)$/;
 const NON_TEXT_ROLE = /^(border|focus)([.-]|$)/;
+const FOCUS_ROLE = /^focus([.-]|$)/;
 const GROUNDS = ["background", "surface"];
 const TEXT_RATIO = 4.5;
 const LARGE_TEXT_RATIO = 3;
@@ -82,4 +83,14 @@ function contrastOf(roles, values) {
   return { columns, rows };
 }
 
-module.exports = { charteOf, contrastOf, SECTIONS };
+/** The grounds no focus role shows on, each with the one that comes closest: a ring may hold several colours. */
+function weakFocusOf(roles, values) {
+  const { columns, rows } = contrastOf(roles, values);
+  const rings = rows.filter(({ fg }) => FOCUS_ROLE.test(keyOf(fg)));
+  return columns.flatMap((bg, at) => {
+    const [closest] = rings.flatMap(({ fg, cells }) => (cells[at] ? [{ fg, bg, ratio: cells[at].ratio }] : [])).sort((a, b) => b.ratio - a.ratio);
+    return closest && closest.ratio < NON_TEXT_RATIO ? [closest] : [];
+  });
+}
+
+module.exports = { charteOf, contrastOf, weakFocusOf, SECTIONS, NON_TEXT_RATIO };
