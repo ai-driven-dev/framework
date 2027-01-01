@@ -125,6 +125,16 @@ function readEvent() {
     ...(event === "SessionStart" && typeof raw.source === "string" ? { source: raw.source } : {}),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
+    // The subagent the event comes from; the main session's own events name none.
+    ...(typeof raw.agent_id === "string" ? { agentId: raw.agent_id } : {}),
+    // At a turn end, the background subagents the host lists as still at work.
+    ...(Array.isArray(raw.background_tasks)
+      ? {
+          runningAgents: raw.background_tasks
+            .filter((task) => task?.type === "subagent" && task.status === "running")
+            .map((task) => task.id),
+        }
+      : {}),
     cwd,
     raw,
   };
@@ -144,11 +154,13 @@ function showPerson(person) {
   if (hasPerson(person)) print({ systemMessage: person });
 }
 
+/** The events that end a turn: the session's, or a subagent's where the host reports it. */
+const TURN_ENDS = new Set(["Stop", "SubagentStop"]);
 /** Asks the model to go on before the turn ends, with `text` as what it must do, and shows the
  * person `person` where the host allows it. Asks once: a turn end that is already a continuation
  * is never continued again. */
 function continueTurn(text, person) {
-  if (current?.event !== "Stop" || typeof text !== "string" || text === "") return;
+  if (!TURN_ENDS.has(current?.event) || typeof text !== "string" || text === "") return;
   if (current.stopActive === true) return;
   print({
     decision: "block",

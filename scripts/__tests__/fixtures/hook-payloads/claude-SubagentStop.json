@@ -1,0 +1,61 @@
+{
+  "host": "claude",
+  "event": "SubagentStop",
+  "samples": [
+    {
+      "run": "level2",
+      "payload": {
+        "session_id": "00000000-0000-4000-8000-000000000000",
+        "transcript_path": "/Users/user/.claude/projects/-Users-user-project/00000000-0000-4000-8000-000000000000.jsonl",
+        "cwd": "/Users/user/project",
+        "prompt_id": "713a1bf5-231f-4dde-a76f-b2f9dea022b5",
+        "permission_mode": "bypassPermissions",
+        "agent_id": "a0000000000000001",
+        "agent_type": "writer",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "SubagentStop",
+        "stop_hook_active": false,
+        "agent_transcript_path": "/Users/user/.claude/projects/-Users-user-project/00000000-0000-4000-8000-000000000000/subagents/agent-a0000000000000001.jsonl",
+        "last_assistant_message": "Wrote /Users/user/project/notes.md",
+        "background_tasks": [],
+        "session_crons": []
+      },
+      "hookAnswer": {
+        "decision": "block",
+        "reason": "Append the line CHECKED to the file you wrote, then finish."
+      }
+    },
+    {
+      "run": "log",
+      "payload": {
+        "session_id": "00000000-0000-4000-8000-000000000000",
+        "transcript_path": "/Users/user/.claude/projects/-Users-user-project/00000000-0000-4000-8000-000000000000.jsonl",
+        "cwd": "/Users/user/project",
+        "prompt_id": "713a1bf5-231f-4dde-a76f-b2f9dea022b5",
+        "permission_mode": "bypassPermissions",
+        "agent_id": "a0000000000000001",
+        "agent_type": "writer",
+        "effort": {
+          "level": "medium"
+        },
+        "model": "claude-haiku-5-5",
+        "context_window": {
+          "context_window_size": 1000000
+        },
+        "hook_event_name": "SubagentStop",
+        "stop_hook_active": true,
+        "agent_transcript_path": "/Users/user/.claude/projects/-Users-user-project/00000000-0000-4000-8000-000000000000/subagents/agent-a0000000000000001.jsonl",
+        "last_assistant_message": "Appended CHECKED to /Users/user/project/notes.md as the hook requested.",
+        "background_tasks": [],
+        "session_crons": []
+      },
+      "hookAnswer": null
+    }
+  ]
+}

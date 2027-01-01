@@ -36,6 +36,18 @@
           }
         ]
       }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/artifacts.cjs\" check",
+            "timeout": 5,
+            "statusMessage": "AIDD Dev: check written artifacts"
+          }
+        ]
+      }
     ]
   }
 }

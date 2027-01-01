@@ -11,7 +11,7 @@ the event spelled as the host spells it. Read by the CLI converter tests and the
   `tool_response` in the type the host used (an object on most hosts, a string on Copilot's
   `Edit`).
 - `run` says what the hook answered: `log`, nothing; `level2`, `decision: "block"` once on the
-  first file write and once at the first Stop, to learn whether the host delivers them; `answer`,
+  first file write and once at the first Stop or SubagentStop, to learn whether the host delivers them; `answer`,
   a session token at SessionStart in the key the host's adapter prints, to learn whether the model
   reads it; `deny`, a refusal of the write to a locked spec at PreToolUse; `allow`, Antigravity's
   explicit allow of every other call; `continue`, Cursor's `followup_message` once at the first
@@ -60,7 +60,8 @@ Copilot, OpenCode and Kilo; Cursor's `sessionStart`, `postToolUse`, `stop` and a
 `transcript_path` carries a value. Copilot's file write arrives as `Edit` with a `*** Begin Patch`
 string. Copilot's camelCase `preToolUse`, from a `.github/hooks/*.json` file the hook generator wrote, in `copilot-camel-preToolUse.json`, since a case-insensitive disk cannot hold it beside `copilot-PreToolUse.json`: `toolName` is `bash`, and `toolArgs` an object holding `command`. Claude Code's `Edit` and its `PowerShell` tool, enabled by
 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`. Cursor's edit, sent as a `Write` carrying the whole file, and
-its `Delete`. OpenCode's and Kilo's `edit` and `apply_patch` arguments. Kiro's SessionStart, from
+its `Delete`. Claude Code's SubagentStop, whose `agent_id` is also on each of that subagent's PostToolUse, and a
+Stop sent while a background subagent still runs, which `background_tasks` lists by that id. OpenCode's and Kilo's `edit` and `apply_patch` arguments. Kiro's SessionStart, from
 its CLI on the V3 engine: the session id carries a `sess_` prefix, and the model was seen reading
 the hook's output between `<HOOK_INSTRUCTION>` tags, a JSON answer included as raw text. Kiro's
 PostToolUse (an `fs_write` creating a file, a `str_replace` edit, an `execute_bash` call and a

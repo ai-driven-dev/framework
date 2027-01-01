@@ -161,9 +161,12 @@ function session(plugin, host, files = {}, { env = {}, git = true, dir = hookFor
       return path.join(tmp, rel);
     },
     start: () => step("start", startPayload(host, root)),
-    wrote: (rel, { cwd } = {}) => step("mark", writePayload(host, root, rel, cwd)),
-    shell: (command) => step("mark", shellPayload(host, root, command)),
-    stop: ({ active, cwd = root } = {}) => step("check", stopPayload(host, cwd, { active })),
+    wrote: (rel, { cwd, agent } = {}) => step("mark", { ...writePayload(host, root, rel, cwd), ...(agent ? { agent_id: agent } : {}) }),
+    shell: (command, { agent } = {}) => step("mark", { ...shellPayload(host, root, command), ...(agent ? { agent_id: agent } : {}) }),
+    /** Claude Code's captured end of the subagent `agent`. */
+    subagentStop: (agent, { active = false } = {}) => step("check", { ...captured("claude-SubagentStop.json", active ? 1 : 0, root), agent_id: agent }),
+    /** `running`: the background subagents Claude Code lists as still at work. */
+    stop: ({ active, cwd = root, running } = {}) => step("check", { ...stopPayload(host, cwd, { active }), ...(running ? { background_tasks: running.map((id) => ({ id, type: "subagent", status: "running" })) } : {}) }),
   };
 }
 
@@ -264,6 +267,94 @@ test.describe("every host: the turn-end answer", () => {
       assert.equal(next, "");
     });
   }
+});
+
+test.describe("the end of a subagent", () => {
+  const A = "a0000000000000001";
+  const B = "a0000000000000002";
+  const started = () => {
+    const s = session("aidd-dev", "claude", { [REVIEW]: "# nope\n", [OTHER_REVIEW]: "# nope\n" });
+    s.start();
+    return s;
+  };
+
+  test("a subagent is told of the report it broke, and of no other agent's", () => {
+    const s = started();
+    s.wrote(REVIEW, { agent: A });
+    s.wrote(OTHER_REVIEW, { agent: B });
+
+    assert.ok(judgedAlone(lines(s.subagentStop(A)), REVIEW));
+    assert.ok(judgedAlone(lines(s.subagentStop(B)), OTHER_REVIEW));
+  });
+
+  test("a subagent is not told of a report the main session wrote", () => {
+    const s = started();
+    s.wrote(REVIEW);
+
+    assert.equal(s.subagentStop(A), "");
+  });
+
+  test("a report its subagent left broken is still told to the main session", () => {
+    const s = started();
+    s.wrote(REVIEW, { agent: A });
+    s.subagentStop(A);
+
+    assert.equal(s.subagentStop(A, { active: true }), "");
+    assert.ok(judgedAlone(lines(s.stop()), REVIEW));
+  });
+
+  test("a subagent's shell call is judged on the files its command names, never on another's", () => {
+    const s = started();
+    s.putAfterStart(REVIEW, "# nope\n");
+    s.putAfterStart(OTHER_REVIEW, "# nope\n");
+    s.shell(`node write.cjs ${REVIEW}`, { agent: A });
+
+    assert.ok(judgedAlone(lines(s.subagentStop(A)), REVIEW));
+  });
+
+  test("a subagent whose host names no agent is told nothing", () => {
+    const s = started();
+    s.wrote(REVIEW);
+
+    assert.equal(s.subagentStop(undefined), "");
+  });
+
+  for (const active of [false, true]) {
+    test(`the main session's ${active ? "continued " : ""}end leaves a running subagent's report to that subagent`, () => {
+      const s = started();
+      s.wrote(REVIEW, { agent: A });
+
+      assert.equal(s.stop({ active, running: [A] }), "");
+      assert.ok(judgedAlone(lines(s.subagentStop(A)), REVIEW));
+      assert.ok(judgedAlone(lines(s.stop()), REVIEW));
+    });
+  }
+
+  test("the main session's shell call does not bring it a running subagent's report", () => {
+    const s = started();
+    s.putAfterStart(REVIEW, "# nope\n");
+    s.wrote(REVIEW, { agent: A });
+    s.shell();
+
+    assert.equal(s.stop({ running: [A] }), "");
+  });
+
+  test("a file a running subagent's shell call wrote before the main session's end is still judged", () => {
+    const s = session("aidd-dev", "claude", {});
+    s.start();
+    afterClockTick();
+    s.put(REVIEW, "# nope\n");
+    s.shell(`node write.cjs ${REVIEW}`, { agent: A });
+    afterClockTick();
+    s.stop({ running: [A] });
+
+    assert.ok(judgedAlone(lines(s.subagentStop(A)), REVIEW));
+  });
+
+  test("aidd-dev checks the reports at a subagent's end", () => {
+    const { hooks } = JSON.parse(fs.readFileSync(path.join(REPO, "plugins/aidd-dev/hooks/hooks.json"), "utf8"));
+    assert.deepEqual(hooks.SubagentStop, hooks.Stop);
+  });
 });
 
 test.describe("answer format", () => {

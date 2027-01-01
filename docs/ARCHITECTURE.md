@@ -141,6 +141,7 @@ A check that needs judgment gets no hook: the skill's check and CI hold it.
 | Before the write | PreToolUse | refusing a write to a frozen file |
 | After the write | PostToolUse | an artifact final in one write: a memory file, a frontmatter |
 | Turn end | Stop, once per turn | an artifact final after several writes; asks once to fix the errors on the lines the turn changed |
+| Subagent end | SubagentStop, Claude Code only | the artifacts the subagent wrote itself; asks it once to fix them, and the first Stop after it ends still judges them |
 | Session end | none | unused: nothing is left to fix |
 
 ### Rules
