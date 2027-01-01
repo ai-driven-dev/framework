@@ -80,6 +80,7 @@ Each row: the surface, the host's limit, what it means for you, and its source (
 | Hooks | A Code Mode call was not seen reaching a hook | Do not rely on a hook for those calls | probed |
 | Hooks | OpenCode 2: a refusal reaches only write and edit | A refused shell command still runs | — |
 | Hooks | OpenCode: the person message is a server-plugin TUI toast | None on OpenCode 2, the V2 plugin or `opencode run` | probed |
+| Hooks | OpenCode 1: a `Stop` follow-up waits for the host to shut down, or 500 ms | A prompt sent within that wait has `Stop` judge a turn under way | probed |
 | Hooks | Kilo: no person channel | A script's message for the person is not shown | — |
 | Hooks | `kilo run`: a follow-up sent from `dispose` fails | A `Stop` follow-up does not continue a headless run | — |
 
