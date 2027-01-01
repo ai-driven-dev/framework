@@ -31,6 +31,8 @@ interface NeutralEvent {
   readonly command?: string;
   readonly stopActive: boolean;
   readonly sessionId: string | null;
+  readonly agentId?: string;
+  readonly runningAgents?: readonly string[];
   readonly cwd: string;
   readonly raw: unknown;
 }

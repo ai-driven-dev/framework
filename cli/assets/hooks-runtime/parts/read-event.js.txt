@@ -15,6 +15,16 @@ function readEvent() {
     ...(event === "SessionStart" && typeof raw.source === "string" ? { source: raw.source } : {}),
     stopActive: raw.stop_hook_active === true,
     sessionId: typeof raw.session_id === "string" ? raw.session_id : null,
+    // The subagent the event comes from; the main session's own events name none.
+    ...(typeof raw.agent_id === "string" ? { agentId: raw.agent_id } : {}),
+    // At a turn end, the background subagents the host lists as still at work.
+    ...(Array.isArray(raw.background_tasks)
+      ? {
+          runningAgents: raw.background_tasks
+            .filter((task) => task?.type === "subagent" && task.status === "running")
+            .map((task) => task.id),
+        }
+      : {}),
     cwd,
     raw,
   };

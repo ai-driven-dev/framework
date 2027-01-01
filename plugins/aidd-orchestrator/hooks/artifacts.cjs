@@ -211,17 +211,19 @@ function changedPaths(cwd, roots, base) {
  * @param {number} since
  * @param {string[]} commands
  * @param {string | null} base the commit the session started on
+ * @param {boolean} [onlyNamed] keep only the files a command names, whatever the contract
  * @returns {string[]}
  */
-function changedSince(cwd, entries, since, commands, base) {
+function changedSince(cwd, entries, since, commands, base, onlyNamed = false) {
   const usable = entries.filter((entry) => !entry.broken);
   // git looks only where a contract could claim a file: a project holding none of those folders runs no git
   const roots = existingRoots(cwd, usable);
   const paths = roots.length === 0 ? null : changedPaths(cwd, roots, base);
   if (paths === null) return [];
   const text = commands.join("\n").replaceAll("\\", "/");
-  const scanned = usable.filter((entry) => entry.contract.shell !== false);
-  const named = usable.filter((entry) => entry.contract.shell === false);
+  const isNamed = (entry) => onlyNamed || entry.contract.shell === false;
+  const scanned = usable.filter((entry) => !isNamed(entry));
+  const named = usable.filter(isNamed);
   /** @param {string} rel */
   const inScope = (rel) => scanned.some((entry) => claims(entry, rel)) || (text.includes(rel) && named.some((entry) => claims(entry, rel)));
   // scope first: a candidate no contract claims costs no file system call
@@ -278,22 +280,30 @@ function mark(event) {
   }
   if (files.length === 0 && !shell) return;
   const folder = stateFolder(true);
-  const mark = shell ? { files, shell, command: event.command } : { files, shell };
+  const mark = { files, shell, ...(shell ? { command: event.command } : {}), ...(event.agentId ? { agent: event.agentId } : {}) };
   if (folder) writeAtomic(path.join(folder, `${id}.${process.pid}-${crypto.randomBytes(MARK_ID_BYTES).toString("hex")}${MARK_SUFFIX}`), JSON.stringify(mark));
 }
 
-/** The session's marks, merged and removed: each one is read once and consumed. */
-function takeMarks(folder, id) {
-  const turn = { files: [], shell: false, commands: [] };
+/**
+ * The session's marks, merged and removed: each one is read once. With `agent`, that subagent's alone, and they stay
+ * for the session's own end. The marks of a `running` subagent stay too, their files listed as `held`.
+ */
+function takeMarks(folder, id, { agent = null, running = [] } = {}) {
+  const turn = { files: [], shell: false, commands: [], held: [] };
   let found = false;
   for (const name of listOf(folder)) {
     if (!name.startsWith(`${id}.`) || !name.endsWith(MARK_SUFFIX)) continue;
     const file = path.join(folder, name);
     const mark = readJson(file);
-    attempt(() => fs.rmSync(file, { force: true }));
-    if (mark === null) continue;
+    const files = Array.isArray(mark?.files) ? mark.files.filter((f) => typeof f === "string") : [];
+    if (agent === null && running.includes(mark?.agent)) {
+      turn.held.push(...files);
+      continue;
+    }
+    if (agent === null) attempt(() => fs.rmSync(file, { force: true }));
+    if (mark === null || (agent !== null && mark.agent !== agent)) continue;
     found = true;
-    if (Array.isArray(mark.files)) turn.files.push(...mark.files.filter((f) => typeof f === "string"));
+    turn.files.push(...files);
     if (mark.shell === true) turn.shell = true;
     if (typeof mark.command === "string") turn.commands.push(mark.command);
   }
@@ -454,32 +464,51 @@ function judge(cwd, entries, written, base = () => null) {
   return [say("fix"), ...shown, ...templateLines(shown, templates), ...(more > 0 ? [say("more", { count: more })] : [])];
 }
 
-/** Consumes the mark, never creates state, renews the reference time; a continued turn is mute. */
+/** The findings of a turn's marks; `onlyNamed` keeps, of what its shell calls changed, the files they name. */
+function findingsOf(event, folder, id, turn, onlyNamed = false) {
+  const entries = contracts();
+  const project = projectOf(event.cwd, entries);
+  const written = new Set(turn.files.map((f) => path.resolve(f)));
+  const since = Number(attempt(() => fs.readFileSync(path.join(folder, `${id}${REF_SUFFIX}`), "utf8"), Number.NaN));
+  // a shell scan that fails must not lose the files the model's own writes marked
+  if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands, startCommitOf(folder, id), onlyNamed), [])) written.add(file);
+  for (const file of turn.held) written.delete(path.resolve(file));
+  let commit;
+  const base = () => (commit === undefined ? (commit = attempt(() => baseOf(project, folder, id), null)) : commit);
+  return judge(project, entries, written, base);
+}
+
+/**
+ * Consumes the mark, never creates state, renews the reference time; a continued turn is mute. While a subagent still
+ * runs, its marks and the reference time stay: what it wrote so far is judged at its own end.
+ */
 function atStop(event) {
   const id = sessionOf(event);
   const folder = id && stateFolder(false);
   if (!folder) return [];
-  const refFile = path.join(folder, `${id}${REF_SUFFIX}`);
+  const running = event.runningAgents ?? [];
   try {
     sweepState(folder);
-    const turn = takeMarks(folder, id);
-    if (turn === null) return [];
-    const entries = contracts();
-    const project = projectOf(event.cwd, entries);
-    const written = new Set(turn.files.map((f) => path.resolve(f)));
-    const since = Number(attempt(() => fs.readFileSync(refFile, "utf8"), Number.NaN));
-    // a shell scan that fails must not lose the files the model's own writes marked
-    if (turn.shell && Number.isFinite(since)) for (const file of attempt(() => changedSince(project, entries, since, turn.commands, startCommitOf(folder, id)), [])) written.add(file);
-    let commit;
-    const base = () => (commit === undefined ? (commit = attempt(() => baseOf(project, folder, id), null)) : commit);
-    return judge(project, entries, written, base);
+    const turn = takeMarks(folder, id, { running });
+    return turn === null ? [] : findingsOf(event, folder, id, turn);
   } finally {
     try {
-      writeAtomic(refFile, String(Date.now()));
+      if (running.length === 0) writeAtomic(path.join(folder, `${id}${REF_SUFFIX}`), String(Date.now()));
     } catch {
       // the reference is only an optimisation of the next turn
     }
   }
+}
+
+/**
+ * Judges a subagent on what it wrote itself, since others may run beside it, and leaves the state as it is: the
+ * session's own end still judges every file. Limit: a file its shell changed without naming it waits for that end.
+ */
+function atSubagentStop(event) {
+  const id = sessionOf(event);
+  const folder = id && event.agentId && !event.stopActive ? stateFolder(false) : null;
+  const turn = folder ? takeMarks(folder, id, { agent: event.agentId }) : null;
+  return turn === null ? [] : findingsOf(event, folder, id, turn, true);
 }
 
 /** The verdict of one goal: start and mark keep the turn's state and answer nothing; check asks
@@ -488,6 +517,7 @@ function verdictOf(goal, event) {
   if (goal === "start" && event.event === "SessionStart") start(event);
   else if (goal === "mark" && event.event === "PostToolUse") mark(event);
   else if (goal === "check" && event.event === "Stop") return { kind: "continue", text: atStop(event) };
+  else if (goal === "check" && event.event === "SubagentStop") return { kind: "continue", text: atSubagentStop(event) };
   return undefined;
 }
 

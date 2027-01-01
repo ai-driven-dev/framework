@@ -104,6 +104,36 @@ describe("Claude Code", () => {
     ]);
   });
 
+  it("reads a SubagentStop with the agent that ends, and continues that agent once", () => {
+    const { payload, hookAnswer } = sample("claude-SubagentStop.json", 0);
+    const { adapter, event } = read("claude", payload);
+    adapter.continueTurn(String(hookAnswer?.reason));
+
+    expect([event?.event, event?.agentId, event?.stopActive]).toStrictEqual([
+      "SubagentStop",
+      payload.agent_id,
+      false,
+    ]);
+    expect(output()).toStrictEqual(hookAnswer);
+  });
+
+  it("reads which background subagents still run at a Stop", () => {
+    const { event } = read("claude", sample("claude-Stop.json", 3).payload);
+
+    expect([event?.runningAgents, event?.agentId]).toStrictEqual([
+      ["a0000000000000001"],
+      undefined,
+    ]);
+  });
+
+  it("never continues a subagent that is already going on", () => {
+    const { adapter } = read("claude", sample("claude-SubagentStop.json", 1).payload);
+    adapter.continueTurn("again");
+    adapter.answer({ text: "again" });
+
+    expect(printed).toStrictEqual([]);
+  });
+
   it("informs after a write through the hook's additional context", () => {
     const { adapter } = read("claude", sample("claude-PostToolUse.json", 0).payload);
     adapter.answer({ text: "fix it" });
