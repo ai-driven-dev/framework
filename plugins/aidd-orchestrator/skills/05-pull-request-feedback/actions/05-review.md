@@ -43,7 +43,7 @@ flowchart TD
 - The commit range is the one triage.md records, or after a fix only the fix's commits unless that pass finds a new reproduced finding.
 - Give as criteria that each fix group of triage.md is fixed and that no thread's answer is contradicted.
 - An unmet criterion goes back to deliver, and any other finding only with an input that reproduces it and that already exists in the request's source (the review threads, triage.md), the tests or the fixtures: mark it reproduced, with that input.
-- Mark any other finding a theoretical limit and keep it out of the findings, for publish to list in the pull request notes.
+- Set any other finding aside for publish to note, and show at the wait the questions only the user can settle.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the findings as the brief's Findings to answer, with the path of review.md.
 - Turn each objection of a refused outcome into a finding.
