@@ -170,6 +170,7 @@ flowchart TD
   decide -. "changed" .-> clarify
   decide -. "dropped" .-> dropped
   assess --> write
+  assess -. "dropped" .-> dropped
   write --> check
   check --> save
   check -. "findings" .-> write

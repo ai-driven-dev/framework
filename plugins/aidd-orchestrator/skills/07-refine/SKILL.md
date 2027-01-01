@@ -32,7 +32,7 @@ flowchart TD
   decide -->|dropped| dropped
   decide -->|stopped| stopped
   assess -->|settled| write
-  assess -->|stopped| stopped
+  assess -->|dropped| dropped
   write -->|written| check
   write -->|stopped| stopped
   check -->|approved| save

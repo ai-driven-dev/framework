@@ -11,18 +11,15 @@ flowchart TD
   assume["Answer each blocking question on its line of brainstorm.md: `Assumed: <answer>`"]
   record["Add each answer, or its deferral, to brainstorm.md"]
   settled(["Every question answered or deferred"])
-  stopped(["A view unavailable"])
+  dropped(["User dropped the subject"])
   entry --> product & delivery & quality
-  product -->|unavailable| stopped
-  delivery -->|unavailable| stopped
-  quality -->|unavailable| stopped
   product & delivery & quality --> reconcile
   reconcile -->|none-blocking| record
   reconcile -->|blocking| answer
-  reconcile -->|unavailable| stopped
   answer -->|auto| assume
   answer -->|approved| record
   answer -->|refused| reconcile
+  answer -->|dropped| dropped
   assume --> settled
   record --> settled
   subgraph reviewer-agent ["reviewer agent"]
@@ -43,7 +40,7 @@ flowchart TD
   class product,delivery,quality,reconcile agent
   class answer wait
   class assume,record step
-  class stopped stop
+  class dropped stop
 ```
 
 ## Rules
