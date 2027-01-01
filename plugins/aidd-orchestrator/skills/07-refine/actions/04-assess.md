@@ -11,7 +11,7 @@ flowchart TD
   assume["Answer each blocking question on its line of brainstorm.md: `Assumed: <answer>`"]
   record["Add each answer, or its deferral, to brainstorm.md"]
   settled(["Every question answered or deferred"])
-  stopped(["A view unavailable, or the need undecided in auto"])
+  stopped(["A view unavailable"])
   entry --> product & delivery & quality
   product -->|unavailable| stopped
   delivery -->|unavailable| stopped
@@ -23,8 +23,7 @@ flowchart TD
   answer -->|auto| assume
   answer -->|approved| record
   answer -->|refused| reconcile
-  assume -->|assumed| settled
-  assume -->|undecided| stopped
+  assume --> settled
   record --> settled
   subgraph reviewer-agent ["reviewer agent"]
     product
@@ -53,4 +52,3 @@ flowchart TD
 - Leave every other question, with its answer, to the final approval.
 - Take an answer the user changes as approved, and as refused only an answer that reopens a question.
 - Assume the least that lets the subject go on, and leave every other question open in brainstorm.md.
-- Call a question `undecided` only when no assumption leaves the need standing.
