@@ -483,6 +483,14 @@ describe("07-refine", () => {
     assert.match(run("route", "changed").stdout, /changed => clarify/u);
   });
 
+  test("the answers accepted at the final approval are written without another check", () => {
+    const { edges } = graphOf("check");
+    const accepted = edges.find((edge) => edge.from === "approve" && edge.outcome === "approved").to;
+
+    assert.equal(graphOf("check").nodes.get(accepted).kind, "step");
+    assert.deepEqual(edges.filter((edge) => edge.from === accepted).map((edge) => edge.to), ["approved"]);
+  });
+
   test("the three views run once: no later phase leads back to them", () => {
     const back = [...root.routes].filter(([phase, drawn]) => phase !== "decide" && [...drawn.values()].includes("assess")).map(([phase]) => phase);
 

@@ -53,4 +53,4 @@ flowchart TD
 - Ask every blocking and material question at the wait, each with the answer you would give, and ask again any the user left out.
 - Defer a question only when the user says so, and write who settles it and when.
 - Assume the least that lets the subject go on, and leave every other question open in brainstorm.md.
-- Leave a question `undecided` only when its answer would change the need itself.
+- Call a question `undecided` only when no assumption leaves the need standing.

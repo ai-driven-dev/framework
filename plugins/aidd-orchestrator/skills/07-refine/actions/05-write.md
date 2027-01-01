@@ -31,8 +31,8 @@ flowchart TD
 
 - Keep the form of a source that exists.
 - Write an idea in the form of the aidd-pm skill that owns it when it is a product, else as a short brief.
-- State the need, who it is for, what is out, the way chosen, the ways rejected with their reason, and how anyone will know it worked.
-- Give each Story its own acceptance criteria.
+- State, in the sections its form allows, the need, who it is for, what is out, the way chosen, the ways rejected with their reason, and how anyone will know it worked.
+- Give each Story its own acceptance criteria, and the Epic it belongs to when one exists.
 - List each assumption, and each question deferred or still open.
 - Add no detail nobody decided.
 - Correct each finding handed back where it sits, and change nothing else.

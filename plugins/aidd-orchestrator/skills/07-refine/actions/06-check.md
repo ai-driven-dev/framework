@@ -7,6 +7,7 @@ flowchart TD
   challenge[["reviewer agent runs /aidd-refine:02-challenge on refined.md against brainstorm.md into challenge.md"]]
   merge["Merge the open gaps and findings of both reports"]
   approve(("Wait for final approval"))
+  accept["Add each answer the user accepted to refined.md"]
   approved(["refined.md approved"])
   findings(["Defects to correct"])
   changed(["Need to change"])
@@ -19,7 +20,8 @@ flowchart TD
   merge -->|defect| findings
   merge -->|no-defect| approve
   approve -->|auto| proposed
-  approve -->|approved| approved
+  approve -->|approved| accept
+  accept --> approved
   approve -->|refused| findings
   approve -->|scope-changed| changed
   subgraph reviewer-agent ["reviewer agent"]
@@ -36,7 +38,7 @@ flowchart TD
   class entry input
   class approved,findings,changed success
   class shadow,challenge agent
-  class merge step
+  class merge,accept step
   class approve wait
   class proposed,stopped stop
 ```
@@ -46,6 +48,7 @@ flowchart TD
 - Count as a defect only what contradicts brainstorm.md or leaves out something it settles, and as a question any other gap or finding.
 - Count a deferred question as settled, and a defect back after its fix as no defect.
 - Show at the wait the whole result, each open question with the answer you would give, and any defect back after its fix.
-- Take an answer that changes the result as a refusal, the answer being the finding to correct.
+- Take as a refusal only a change beyond the answers shown, that change being the finding to correct.
 - Ask at the wait, for an idea only, whether to keep it as a ticket or a file, and where.
 - List in refined.md, on an `auto` route, each question still open.
+- Keep the challenge of the idea in challenge.md, this one added as its next round.

@@ -42,4 +42,4 @@ flowchart TD
 ## Rules
 
 - Show the deal breakers and every option with what it costs and gives, doing nothing included, then say which one you would take and why.
-- Record under Clear in brainstorm.md the option taken, and each option rejected with its reason.
+- Record in brainstorm.md the option taken, under Clear when the user chose it and under Assumed on an `auto` route, and each option rejected with its reason.
