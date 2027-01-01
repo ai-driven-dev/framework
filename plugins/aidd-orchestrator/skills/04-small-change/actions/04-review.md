@@ -43,7 +43,7 @@ flowchart TD
 - The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reproduced finding.
 - Give as criteria that the Done-when line of source.md is met and that nothing outside the change was touched.
 - An unmet criterion goes back to deliver, and any other finding only with an input that reproduces it and that already exists in the request's source (ticket.md, source.md), the tests or the fixtures: mark it reproduced, with that input.
-- Mark any other finding a theoretical limit and keep it out of the findings, for publish to list in the pull request notes.
+- Keep any other finding out of the findings, as a theoretical limit or as a question only the user can settle: show the questions at the wait, and leave both for publish to list in the pull request notes.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the findings as the brief's Findings to answer, with the path of review.md.
 - Turn each objection of a refused outcome into a finding.
