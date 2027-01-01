@@ -125,14 +125,15 @@ test("a nested fence does not close the example that documents the old shape", (
   assert.match(content, /@aidd_docs\/memory\/architecture\.md/u);
 });
 
-test("the block lists every aidd_docs/ folder other than the bank, read on demand, after the bank's own files", () => {
+test("the block lists the bank only: the other aidd_docs/ folders a former block held are gone", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "memory-sync-"));
   try {
     for (const dir of ["memory/internal", "ui", "pm", "tasks"]) fs.mkdirSync(path.join(root, "aidd_docs", dir), { recursive: true });
     fs.writeFileSync(path.join(root, "aidd_docs/memory/architecture.md"), "# x\n");
     fs.writeFileSync(path.join(root, "aidd_docs/memory/internal/d.md"), "# x\n");
     fs.writeFileSync(path.join(root, "aidd_docs/notes.md"), "# a file, not a folder\n");
-    fs.writeFileSync(path.join(root, "CLAUDE.md"), `${OPEN}\n${CLOSE}\n`);
+    const former = ["", "@aidd_docs/memory/architecture.md", "", "<!-- read on demand, not auto-loaded -->", "- aidd_docs/memory/internal/d.md", "", "<!-- folders other plugins own, read on demand -->", "- aidd_docs/pm/", "- aidd_docs/tasks/", "- aidd_docs/ui/", ""];
+    fs.writeFileSync(path.join(root, "CLAUDE.md"), [OPEN, ...former, CLOSE, ""].join("\n"));
     assert.deepEqual(sync(root), []);
     assert.equal(
       fs.readFileSync(path.join(root, "CLAUDE.md"), "utf8"),
@@ -141,13 +142,11 @@ test("the block lists every aidd_docs/ folder other than the bank, read on deman
         "",
         "@aidd_docs/memory/architecture.md",
         "",
-        "<!-- read on demand, not auto-loaded -->",
-        "- aidd_docs/memory/internal/d.md",
+        "Read one of these when the task needs it.",
         "",
-        "<!-- folders other plugins own, read on demand -->",
-        "- aidd_docs/pm/",
-        "- aidd_docs/tasks/",
-        "- aidd_docs/ui/",
+        "Internal, decided by the team:",
+        "",
+        "- [x](aidd_docs/memory/internal/d.md)",
         "",
         CLOSE,
         "",
@@ -200,7 +199,8 @@ test("sync leaves the memory README as it is: it no longer keeps a list of files
 });
 
 const TEAM = "# Team\n\n```md\n@README.md\n```\n\n- Answer in French.\n";
-const FILLED_LINK = `${OPEN}\n\n[aidd_docs/memory/architecture.md](aidd_docs/memory/architecture.md)\n\n${CLOSE}`;
+const READ_ALL = "Before any work, read every file of this list whose content you do not already have.";
+const FILLED_LINK = `${OPEN}\n\n${READ_ALL}\n\n- [x](aidd_docs/memory/architecture.md)\n\n${CLOSE}`;
 
 test("a session start, or any sync, never adds a block to a file holding none, and says nothing of it", () => {
   const root = sandbox({ "CLAUDE.md": TEAM, "AGENTS.md": TEAM });
@@ -237,7 +237,7 @@ test("a target that cannot be written is named, and the others still sync", (t) 
     // Windows refuses a write to a read-only file with EPERM, POSIX with EACCES.
     const code = process.platform === "win32" ? "EPERM" : "EACCES";
     assert.deepEqual(sync(root), [{ case: "not-written", values: { file: "CLAUDE.md", error: code } }]);
-    assert.match(read(root, "AGENTS.md"), /\[aidd_docs\/memory\/architecture\.md\]\(aidd_docs\/memory\/architecture\.md\)/u);
+    assert.match(read(root, "AGENTS.md"), /^- \[x\]\(aidd_docs\/memory\/architecture\.md\)$/mu);
     assert.equal(read(root, "CLAUDE.md"), EMPTY);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -316,7 +316,7 @@ test("a link climbs from the real file, not from the name that reaches it", () =
   const root = sandbox({ "docs/agents.md": EMPTY }, { "AGENTS.md": "docs/agents.md" });
   try {
     assert.deepEqual(sync(root), []);
-    assert.equal(read(root, "docs/agents.md"), `# P\n\n${OPEN}\n\n[aidd_docs/memory/architecture.md](../aidd_docs/memory/architecture.md)\n\n${CLOSE}\n`);
+    assert.equal(read(root, "docs/agents.md"), `# P\n\n${OPEN}\n\n${READ_ALL}\n\n- [x](../aidd_docs/memory/architecture.md)\n\n${CLOSE}\n`);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -420,6 +420,143 @@ test("a team line inside the old copilot block is held, never erased", () => {
     const notSynced = sync(root);
     assert.equal(read(root, COPILOT), team);
     assert.deepEqual(notSynced.map(({ case: name, values }) => [name, values.file]), [["foreign-line", COPILOT]]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// ---- index ----
+
+/** The lines between the markers of `file`, once synced. */
+function blockOf(files, file = "AGENTS.md") {
+  const root = sandbox({ [file]: EMPTY, ...files });
+  try {
+    assert.deepEqual(sync(root), []);
+    return read(root, file).split(OPEN)[1].split(CLOSE)[0].trim().split("\n");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+const described = (title, description) => `---\ndescription: ${description}\n---\n\n# ${title}\n`;
+
+test("AGENTS.md lists each root file by its title and its own description, under the order to read them all", () => {
+  assert.deepEqual(blockOf({ "aidd_docs/memory/architecture.md": described("Architecture", "stack, technical decisions") }), [
+    READ_ALL,
+    "",
+    "- [Architecture](aidd_docs/memory/architecture.md): stack, technical decisions",
+  ]);
+});
+
+test("CLAUDE.md imports the root files and lists the others by title and description", () => {
+  assert.deepEqual(blockOf({ "aidd_docs/memory/internal/mutation.md": described("Mutation", "mutation tests") }, "CLAUDE.md"), [
+    "@aidd_docs/memory/architecture.md",
+    "",
+    "Read one of these when the task needs it.",
+    "",
+    "Internal, decided by the team:",
+    "",
+    "- [Mutation](aidd_docs/memory/internal/mutation.md): mutation tests",
+  ]);
+});
+
+test("internal/ and external/ files are listed apart under one order, at any depth, markdown only", () => {
+  const block = blockOf({
+    "aidd_docs/memory/internal/a.md": "# A\n",
+    "aidd_docs/memory/internal/billing/eu/vat.md": described("VAT", "VAT rules"),
+    "aidd_docs/memory/external/README.md": "# Not listed\n",
+    "aidd_docs/memory/external/stripe/openapi.json": "{}\n",
+    "aidd_docs/memory/external/stripe/refunds.md": described("Stripe refunds", "Stripe refund rules"),
+    "aidd_docs/memory/other/x.md": "# Not listed\n",
+  });
+  assert.deepEqual(block.slice(block.indexOf("Read one of these when the task needs it.")), [
+    "Read one of these when the task needs it.",
+    "",
+    "Internal, decided by the team:",
+    "",
+    "- [A](aidd_docs/memory/internal/a.md)",
+    "- [VAT](aidd_docs/memory/internal/billing/eu/vat.md): VAT rules",
+    "",
+    "External, decided by others:",
+    "",
+    "- [Stripe refunds](aidd_docs/memory/external/stripe/refunds.md): Stripe refund rules",
+  ]);
+});
+
+test("a former block listing an external file is rewritten under its group, on a session start too", () => {
+  const former = `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\n<!-- read on demand, not auto-loaded -->\n- aidd_docs/memory/external/b.md\n\n${CLOSE}\n`;
+  const root = sandbox({ "CLAUDE.md": former, "aidd_docs/memory/external/b.md": "# B\n" });
+  try {
+    assert.deepEqual(sync(root, { onlyMissing: true }), []);
+    assert.equal(
+      read(root, "CLAUDE.md"),
+      `${OPEN}\n\n@aidd_docs/memory/architecture.md\n\nRead one of these when the task needs it.\n\nExternal, decided by others:\n\n- [B](aidd_docs/memory/external/b.md)\n\n${CLOSE}\n`
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a block held by a team line is reported at a session start only while it misses an external file", () => {
+  const held = (listed) => `${OPEN}\n\n@aidd_docs/memory/architecture.md\n${listed}\n@docs/team-glossary.md\n\n${CLOSE}\n`;
+  const root = sandbox({ "CLAUDE.md": held(""), "aidd_docs/memory/external/b.md": "# B\n" });
+  try {
+    assert.deepEqual(sync(root, { onlyMissing: true }), [{ case: "foreign-line", values: { file: "CLAUDE.md", line: "@docs/team-glossary.md" } }]);
+    fs.writeFileSync(path.join(root, "CLAUDE.md"), held("- [B](aidd_docs/memory/external/b.md)"));
+    assert.deepEqual(sync(root, { onlyMissing: true }), []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a description in quotes is listed without them, and a file with no title by its name", () => {
+  const last = (text) => blockOf({ "aidd_docs/memory/architecture.md": text }).at(-1);
+  assert.equal(last(described("A", '"stack: the parts"')), "- [A](aidd_docs/memory/architecture.md): stack: the parts");
+  assert.equal(last(described("A", "'the parts'")), "- [A](aidd_docs/memory/architecture.md): the parts");
+  assert.equal(last("no heading\n"), "- [architecture](aidd_docs/memory/architecture.md)");
+});
+
+test("a title holding brackets still makes one link", () => {
+  assert.equal(blockOf({ "aidd_docs/memory/architecture.md": "# The [new] shape\n" }).at(-1), "- [The new shape](aidd_docs/memory/architecture.md)");
+});
+
+test("a description that changed is copied again", () => {
+  const root = sandbox({ "AGENTS.md": EMPTY, "aidd_docs/memory/architecture.md": described("A", "before") });
+  try {
+    sync(root);
+    fs.writeFileSync(path.join(root, "aidd_docs/memory/architecture.md"), described("A", "after"));
+    assert.deepEqual(sync(root), []);
+    assert.match(read(root, "AGENTS.md"), /architecture\.md\): after$/mu);
+    assert.doesNotMatch(read(root, "AGENTS.md"), /before/u);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a block of the former shape is rewritten, and a team line in one is still held", () => {
+  const former = "[aidd_docs/memory/architecture.md](aidd_docs/memory/architecture.md)\n\n<!-- read on demand, not auto-loaded -->\n- aidd_docs/memory/internal/d.md";
+  const block = (inner) => `# P\n\n${OPEN}\n\n${inner}\n\n${CLOSE}\n`;
+  const files = { "aidd_docs/memory/internal/d.md": "# D\n" };
+  assert.equal(blockOf({ ...files, "AGENTS.md": block(former) }).at(-1), "- [D](aidd_docs/memory/internal/d.md)");
+  const root = sandbox({ ...files, "AGENTS.md": block(`${former}\n- ask Ana first`) });
+  try {
+    assert.deepEqual(sync(root), [{ case: "foreign-line", values: { file: "AGENTS.md", line: "- ask Ana first" } }]);
+    assert.equal(read(root, "AGENTS.md"), block(`${former}\n- ask Ana first`));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a group goes with its last file, and the order with the last group", () => {
+  const root = sandbox({ "AGENTS.md": EMPTY, "aidd_docs/memory/internal/a.md": "# A\n", "aidd_docs/memory/external/b.md": "# B\n" });
+  try {
+    sync(root);
+    fs.rmSync(path.join(root, "aidd_docs/memory/internal/a.md"));
+    assert.deepEqual(sync(root), []);
+    assert.doesNotMatch(read(root, "AGENTS.md"), /Internal,/u);
+    assert.match(read(root, "AGENTS.md"), /External, decided by others:/u);
+    fs.rmSync(path.join(root, "aidd_docs/memory/external/b.md"));
+    assert.deepEqual(sync(root), []);
+    assert.equal(read(root, "AGENTS.md"), `# P\n\n${FILLED_LINK}\n`);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

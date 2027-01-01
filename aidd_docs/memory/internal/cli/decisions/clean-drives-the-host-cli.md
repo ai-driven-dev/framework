@@ -1,3 +1,7 @@
+---
+description: decision on uninstalling
+---
+
 # `clean` drives the host's own CLI
 
 `clean` never writes a host registry by hand.

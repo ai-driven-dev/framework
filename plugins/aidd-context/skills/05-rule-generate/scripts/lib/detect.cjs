@@ -31,6 +31,18 @@ const CONTEXT_FILES = Object.freeze({
   antigravity: "AGENTS.md",
   copilot: "AGENTS.md",
 });
+
+// The configs whose "instructions" list a host loads whole into every session, and the one to create when none exists.
+const INSTRUCTION_CONFIGS = Object.freeze({
+  opencode: { files: ["opencode.json", "opencode.jsonc"] },
+  kilo: { files: [".kilo/kilo.json", ".kilo/kilo.jsonc", "kilo.jsonc", "kilo.json"], create: ".kilo/kilo.jsonc" },
+});
+// The entry that loads the bank's root files.
+const MEMORY_ENTRY = "aidd_docs/memory/*.md";
+
+/** The configs `id` reads, its own first: Kilo reads the OpenCode ones too. */
+const configsRead = (id) => (id === "kilo" ? [...INSTRUCTION_CONFIGS.kilo.files, ...INSTRUCTION_CONFIGS.opencode.files] : INSTRUCTION_CONFIGS[id]?.files ?? []);
+
 const BLOCK_OPEN = "<!-- aidd_project_memory:start -->";
 const BLOCK_CLOSE = "<!-- aidd_project_memory:end -->";
 const LEGACY_BLOCK_OPEN = "<aidd_project_memory>";
@@ -51,20 +63,25 @@ function detectHosts(project) {
   return Object.keys(SIGNALS).filter((id) => SIGNALS[id].some((signal) => exists(project, signal)));
 }
 
-/** A host is wired when its context file holds a marker of the memory block, the legacy tag included. */
-function wired(project, id) {
+function holds(project, file, texts) {
   try {
-    const text = fs.readFileSync(path.join(project, CONTEXT_FILES[id]), "utf8");
-    return MARKERS.some((marker) => text.includes(marker));
+    const content = fs.readFileSync(path.join(project, file), "utf8");
+    return texts.some((text) => content.includes(text));
   } catch {
     return false;
   }
 }
 
-/** The installed hosts, and those among them whose context file lacks the memory block. */
+/** Whether `id` reads no config, or one it reads names the memory. Limit: an entry in a comment counts. */
+const loadsMemory = (project, id) => !Object.hasOwn(INSTRUCTION_CONFIGS, id) || configsRead(id).some((file) => holds(project, file, [JSON.stringify(MEMORY_ENTRY)]));
+
+/** A host is wired when its context file holds a marker of the memory block, the legacy tag included, and its config loads the memory. */
+const wired = (project, id) => holds(project, CONTEXT_FILES[id], MARKERS) && loadsMemory(project, id);
+
+/** The installed hosts, and those among them not wired to the memory. */
 function hostsReport(project) {
   const hosts = detectHosts(project);
   return { hosts, unwired: hosts.filter((id) => !wired(project, id)) };
 }
 
-module.exports = { SIGNALS, CONTEXT_FILES, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, detectHosts, hostsReport };
+module.exports = { SIGNALS, CONTEXT_FILES, INSTRUCTION_CONFIGS, MEMORY_ENTRY, loadsMemory, BLOCK_OPEN, BLOCK_CLOSE, LEGACY_BLOCK_OPEN, LEGACY_BLOCK_CLOSE, MARKERS, detectHosts, hostsReport };

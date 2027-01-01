@@ -43,7 +43,7 @@ describe("memory contract", () => {
   it("MEMORY-03 flags a memory template with an error besides its questions, and one with no question", () => {
     edit("assets/templates/memory/api.md", (text) => `${text}\n- See \`aidd_docs/nothing-here.md\`.\n`);
     assert.deepEqual(ids(), ["MEMORY-03"]);
-    fs.writeFileSync(path.join(dir, "assets/templates/memory/api.md"), "# API\n\n## Surface\n\n- Plain.\n");
+    fs.writeFileSync(path.join(dir, "assets/templates/memory/api.md"), "---\ndescription: x\n---\n\n# API\n\n## Surface\n\n- Plain.\n");
     assert.deepEqual(ids(), ["MEMORY-03"]);
   });
 
@@ -52,6 +52,11 @@ describe("memory contract", () => {
     assert.deepEqual(ids(), ["MEMORY-05"]);
     edit("assets/templates/memory/api.md", (text) => text.replace("<!-- guidance -->", "TODO"));
     assert.deepEqual(ids(), ["MEMORY-05"]);
+  });
+
+  it("MEMORY-08 flags a memory template with no description", () => {
+    edit("assets/templates/memory/api.md", (text) => text.replace(/^description: .*$/mu, "title: x"));
+    assert.deepEqual(ids(), ["MEMORY-08"]);
   });
 
   it("MEMORY-06 flags a template no row names, and a name with no template", () => {

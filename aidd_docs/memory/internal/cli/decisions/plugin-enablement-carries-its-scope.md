@@ -1,3 +1,7 @@
+---
+description: decision on plugin scope
+---
+
 # Plugin enablement carries its own scope
 
 Read before touching `HostActions`, `plugin remove` or `clean`'s uninstall.

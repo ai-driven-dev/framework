@@ -24,19 +24,13 @@
 
 ### What it holds
 
-```text
-aidd_docs/
-└── memory/
-    ├── <topic>.md      one file per concern
-    ├── internal/       workflow notes
-    └── external/       outside references
-```
+Folders under `aidd_docs/`:
 
-| Part | Loaded |
-| --- | --- |
-| `memory/<topic>.md` | Every session |
-| `memory/internal/` | When a task needs it |
-| `memory/external/` | When you ask |
+| Folder | Holds | Loaded |
+| --- | --- | --- |
+| `memory/` | one file per concern | every session |
+| `memory/internal/` | what the team decides, in detail | when a task needs it |
+| `memory/external/` | what others decide: a service, a partner | when a task needs it |
 
 - Every project gets a brief, the architecture, a codebase map, coding assertions, testing, version control and its outside services.
 - Other files appear when found in the project: backlog, deployment, api, cli, package, auth, database, data, messaging, realtime, ui, mobile, desktop.

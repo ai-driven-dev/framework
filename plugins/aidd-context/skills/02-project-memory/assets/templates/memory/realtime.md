@@ -1,3 +1,7 @@
+---
+description: live updates pushed to clients, channels, reconnection
+---
+
 # Realtime
 
 ## Transport

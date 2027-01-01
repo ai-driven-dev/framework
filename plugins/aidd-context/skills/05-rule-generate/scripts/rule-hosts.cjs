@@ -1,6 +1,7 @@
 "use strict";
 // Where each host takes a rule and how its copy reads: a path, a frontmatter, or a line of the AGENTS.md index.
 const { refuse } = require("./lib/cli.cjs");
+const { INSTRUCTION_CONFIGS } = require("./lib/detect.cjs");
 const { nativeFieldsOf } = require("./lib/native-options.cjs");
 const { nativeYamlField } = require("./lib/yaml.cjs");
 
@@ -47,16 +48,12 @@ const HOSTS = {
   opencode: {
     path: (rule) => `${opencodeDir(isScoped(rule))}/${rule.category}/${rule.slug}.md`,
     legacyPath: (rule) => [`.opencode/rules/${rule.category}-${rule.slug}.md`, `${opencodeDir(!isScoped(rule))}/${rule.category}/${rule.slug}.md`],
-    config: { glob: ".opencode/rules/*/*.md", formerGlob: ".opencode/rules/**/*.md", files: ["opencode.json", "opencode.jsonc"] },
+    config: { glob: ".opencode/rules/*/*.md", formerGlob: ".opencode/rules/**/*.md", ...INSTRUCTION_CONFIGS.opencode },
   },
   kilo: {
     path: (rule) => `.kilo/rules/${rule.category}/${rule.slug}.md`,
     legacyPath: (rule) => `.kilo/rules/${rule.category}-${rule.slug}.md`,
-    config: {
-      glob: ".kilo/rules/**/*.md",
-      files: [".kilo/kilo.json", ".kilo/kilo.jsonc", "kilo.jsonc", "kilo.json"],
-      create: ".kilo/kilo.jsonc",
-    },
+    config: { glob: ".kilo/rules/**/*.md", ...INSTRUCTION_CONFIGS.kilo },
   },
   kiro: {
     path: (rule) => `.kiro/steering/${rule.category}-${rule.slug}.md`,

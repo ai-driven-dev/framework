@@ -24,7 +24,7 @@ const PLUGIN = "aidd-context";
 const PLUGIN_HOOKS = join(REPOSITORY_ROOT, "plugins", PLUGIN, "hooks");
 const OPEN = "<!-- aidd_project_memory:start -->";
 const CLOSE = "<!-- aidd_project_memory:end -->";
-const LINK = "[aidd_docs/memory/architecture.md](aidd_docs/memory/architecture.md)";
+const LINK = "- [Architecture](aidd_docs/memory/architecture.md)";
 
 const plugins = flatOf(kiro.plugins());
 

@@ -1,3 +1,7 @@
+---
+description: CLI authentication
+---
+
 # Auth
 
 The `auth` context keeps, finds, checks and removes the one GitHub token; it makes no business call itself.

@@ -1,3 +1,7 @@
+---
+description: which sites agents open, with which tool and sign-in
+---
+
 # Browsing
 
 | Site | Entry URL | Tool | Signed-in access |

@@ -15,6 +15,7 @@ Flag, with a reason and a location, when:
 - a count or named tool disagrees with the manifests or workspace file;
 - a claim is contradicted by the code or stale;
 - the code shows a decision, convention or gotcha the file omits;
+- its `description` no longer says what the file holds, or could name another file;
 - a fact belongs in another file, for write to dedup;
 - the reader rules of [memory-rules.md](memory-rules.md) are breached; the machine rules are the script's check, never yours.
 

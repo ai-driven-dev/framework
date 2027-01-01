@@ -1,3 +1,7 @@
+---
+description: data store, where the schema lives, migration rules
+---
+
 # Database
 
 ## Store

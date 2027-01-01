@@ -1,3 +1,7 @@
+---
+description: how users sign in, permissions, sessions
+---
+
 # Auth
 
 ## Authentication
