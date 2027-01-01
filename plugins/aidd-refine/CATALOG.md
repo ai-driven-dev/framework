@@ -15,6 +15,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/03-shadow-areas`](#skills03-shadow-areas)
   - [`skills/04-fact-check`](#skills04-fact-check)
   - [`skills/05-review-conversation`](#skills05-review-conversation)
+  - [`skills/06-three-amigos`](#skills06-three-amigos)
 
 ---
 
@@ -106,4 +107,14 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `assets` | [session-review-brief.md](skills/05-review-conversation/assets/session-review-brief.md) | - |
 | `references` | [conversation-sources.md](skills/05-review-conversation/references/conversation-sources.md) | - |
 | `-` | [SKILL.md](skills/05-review-conversation/SKILL.md) | `Reviews a finished conversation tree for wasted time, tokens or correctness and proposes remedies grounded in evidence. Use when the user wants to diagnose a run or choose an instruction to fix. Not for delivery review or automatic edits.` |
+
+#### `skills/06-three-amigos`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-assess.md](skills/06-three-amigos/actions/01-assess.md) | - |
+| `actions` | [02-reconcile.md](skills/06-three-amigos/actions/02-reconcile.md) | - |
+| `references` | [assessment.md](skills/06-three-amigos/references/assessment.md) | - |
+| `references` | [reconciliation.md](skills/06-three-amigos/references/reconciliation.md) | - |
+| `-` | [SKILL.md](skills/06-three-amigos/SKILL.md) | `Judges whether an idea, a need or a ticket is worth it, feasible and provable, before anyone commits to it, then merges the three views.` |
 

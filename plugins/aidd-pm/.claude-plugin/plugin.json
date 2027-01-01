@@ -15,7 +15,6 @@
     "./skills/05-spike",
     "./skills/06-product-brief",
     "./skills/07-epic",
-    "./skills/08-three-amigos",
     "./skills/09-defect",
     "./skills/10-task"
   ],
@@ -26,7 +25,6 @@
     "epics",
     "user-stories",
     "tasks",
-    "three-amigos",
     "prd",
     "specification",
     "spikes",
