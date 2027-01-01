@@ -32,6 +32,12 @@ describe("writing a portable agent's frontmatter", () => {
     ).toEqual(["Read", "Bash"]);
   });
 
+  it("reads a bracketed list without quotes as its tools", () => {
+    expect(
+      portableAgentFrontmatter({ description: "d", tools: "[Read, 'Grep']" }, "a").tools
+    ).toEqual(["Read", "Grep"]);
+  });
+
   it("emits no tools key when the source declares none", () => {
     expect(portableAgentFrontmatter({ description: "d" }, "a")).not.toHaveProperty("tools");
   });

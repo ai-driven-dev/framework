@@ -52,6 +52,23 @@ describe("an agent frontmatter declared as data", () => {
     expect(write(source)).toStrictEqual({ model: "m#high" });
   });
 
+  it("writes a bracketed tool list as a list, and any other value as it is", () => {
+    const write = agentFrontmatterOf({ keep: ["tools", "hint"], toolLists: ["tools"] });
+    expect([
+      write({ tools: "[Read, 'Bash(git *)']", hint: "[version]" }),
+      write({ tools: "Read, Agent(a, b)" }),
+      write({ tools: ["Read"] }),
+      write({ tools: "[]" }),
+      write({}),
+    ]).toStrictEqual([
+      { tools: ["Read", "Bash(git *)"], hint: "[version]" },
+      { tools: "Read, Agent(a, b)" },
+      { tools: ["Read"] },
+      { tools: [] },
+      {},
+    ]);
+  });
+
   it("appends every fixed value after the kept keys", () => {
     const write = agentFrontmatterOf({ keep: ["name"], set: { mode: "subagent" } });
     expect(Object.entries(write(source))).toStrictEqual([

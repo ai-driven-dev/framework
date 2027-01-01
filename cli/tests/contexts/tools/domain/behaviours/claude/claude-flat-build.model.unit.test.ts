@@ -85,6 +85,8 @@ describe("building Claude's flat contract", () => {
         "name: 'aidd-dev-planner'",
         "description: 'Plans the work'",
         "model: 'opus'",
+        "tools:",
+        "  - Read",
         "---",
         "Read [SKILL.md](../skills/aidd-dev-01-plan/SKILL.md)",
         "Ask [reviewer.md](./aidd-dev-reviewer.md)",

@@ -9,13 +9,22 @@ describe("writing a Claude agent's frontmatter", () => {
     expect(
       claudeAgentFrontmatter({
         color: "red",
+        permissionMode: "bypassPermissions",
+        disallowedTools: "Bash",
         effort: "high",
         model: "m",
         description: "d",
         name: "n",
         tools: ["Read"],
       })
-    ).toStrictEqual({ name: "n", description: "d", model: "m", effort: "high" });
+    ).toStrictEqual({
+      name: "n",
+      description: "d",
+      model: "m",
+      effort: "high",
+      tools: ["Read"],
+      disallowedTools: "Bash",
+    });
   });
 
   it("omits a key the source does not carry", () => {

@@ -64,7 +64,7 @@ describe("building Claude's marketplace contract", () => {
     });
   });
 
-  it("keeps only the frontmatter Claude reads, so an agent gets every tool, and links its plugin-root references from agents/", () => {
+  it("keeps an agent's tool limit and links its plugin-root references from agents/", () => {
     const transform = builtAgent(present(claude.buildContracts.marketplace)(), "marketplace");
 
     expect(transform?.(AGENT_SOURCE, "aidd-dev", "planner.md")).toBe(
@@ -73,6 +73,8 @@ describe("building Claude's marketplace contract", () => {
         "name: 'planner'",
         "description: 'Plans the work'",
         "model: 'opus'",
+        "tools:",
+        "  - Read",
         "---",
         "Read [SKILL.md](../skills/01-plan/SKILL.md)",
         "Ask [reviewer.md](./reviewer.md)",
