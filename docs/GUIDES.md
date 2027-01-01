@@ -126,7 +126,7 @@ flowchart TD
   end
   subgraph write ["5. Write"]
     direction LR
-    write-split["Split it into an Epic and its Stories"]:::step
+    write-split["Split it into Stories under their Epic, the existing one when there is one"]:::step
     write-write["Write the result"]:::step
     write-split --> write-write
   end

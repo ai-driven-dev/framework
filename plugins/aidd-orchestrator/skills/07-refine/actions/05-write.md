@@ -4,7 +4,7 @@
 flowchart TD
   entry(["brainstorm.md, amigos.md, and any finding"])
   size["Tell whether the subject fits one item"]
-  split["Split it into an Epic and its Stories"]
+  split["Split it into Stories under their Epic, the existing one when there is one"]
   write["Write the result into refined.md"]
   written(["refined.md ready"])
   stopped(["Result impossible to write from the answers"])
@@ -32,7 +32,7 @@ flowchart TD
 - Keep the form of a source that exists.
 - Write an idea in the form of the aidd-pm skill that owns it when it is a product, else as a short brief.
 - State, in the sections its form allows, the need, who it is for, what is out, the way chosen, the ways rejected with their reason, and how anyone will know it worked.
-- Give each Story its own acceptance criteria, and the Epic it belongs to when one exists.
+- Give each Story its own acceptance criteria.
 - List each assumption, and each question deferred or still open.
 - Add no detail nobody decided.
 - Correct each finding handed back where it sits, and change nothing else.
