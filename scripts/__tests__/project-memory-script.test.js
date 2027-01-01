@@ -85,6 +85,14 @@ test("changes names the bank's last commit and lists only the files changed sinc
   });
 });
 
+test("changes says that no changed file is no proof the bank is right", () => {
+  within({ [`${MEMORY}/architecture.md`]: "# A\n" }, (root) => {
+    git(root, "init", "-q");
+    commitAll(root, "bank");
+    assert.match(run(root, "changes").stdout, /^changed since: nothing, .*check its lines against the code$/mu);
+  });
+});
+
 test("changes lists a file added since the bank's commit and not yet committed, never an ignored one", () => {
   within({ [`${MEMORY}/architecture.md`]: "# A\n", ".gitignore": "build/\n" }, (root) => {
     git(root, "init", "-q");

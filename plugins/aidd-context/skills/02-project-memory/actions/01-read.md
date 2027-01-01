@@ -13,7 +13,9 @@ The project root, and the bank when one exists.
 3. Find its [capabilities](../references/capabilities.md), its [outside tools](../references/ecosystem-signals.md) and the [AI tools to wire](../references/tools.md).
 4. On a refresh, review the bank per the [review protocol](../references/review-protocol.md).
 5. List the file to create for each always or detected capability without one, the lines to add, and the bank lines to replace or remove with their reason.
-6. If the list is empty and no tool is to be wired, say the bank is current and stop.
+6. If the list is empty and no tool is to be wired:
+   - every bank line checked against the code: say the bank is current and stop
+   - else: check the lines left, even when `changes` lists nothing
 7. Send one message that fills the [changes template](../assets/templates/changes.md).
 
 ## Output
