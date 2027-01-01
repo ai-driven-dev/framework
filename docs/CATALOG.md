@@ -147,7 +147,7 @@ Version-control workflows: repo init, commit, pull/merge request, release tag, i
 
 ## 🎼 aidd-orchestrator
 
-Runs feature, bug and small-change delivery flows, and the product backlog.
+Runs feature, bug and small-change delivery flows, refinement, and the product backlog.
 
 | Skill            | Role                                                    | Protocols                   |
 | ---------------- | ------------------------------------------------------- | --------------------------- |
@@ -157,6 +157,7 @@ Runs feature, bug and small-change delivery flows, and the product backlog.
 | `04-small-change` | Deliver a small, clearly stated change into a draft pull request | `frame`, `deliver`, `assert`, `review`, `publish` |
 | `05-pull-request-feedback` | Handle the feedback received on a pull request: fix the code, answer each comment | `collect`, `plan`, `deliver`, `assert`, `review`, `publish` |
 | `06-refactor` | Pin a scope's behavior, refactor it on one axis, open a draft pull request | `frame`, `plan`, `pin`, `deliver`, `assert`, `review`, `publish` |
+| `07-refine` | Take one idea, need, ticket or file from vague to ready, or drop it with its reason | `frame`, `clarify`, `decide`, `assess`, `write`, `check`, `save` |
 
 <!--extras-aidd-orchestrator:start-->
 

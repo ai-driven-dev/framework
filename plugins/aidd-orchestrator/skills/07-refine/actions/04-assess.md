@@ -1,0 +1,53 @@
+# 04 - Assess
+
+```mermaid
+flowchart TD
+  entry(["brainstorm.md, challenge.md, and any open question"])
+  product[["reviewer agent runs /aidd-refine:06-three-amigos as product on brainstorm.md"]]
+  delivery[["reviewer agent runs /aidd-refine:06-three-amigos as delivery on brainstorm.md"]]
+  quality[["reviewer agent runs /aidd-refine:06-three-amigos as quality on brainstorm.md"]]
+  reconcile[["/aidd-refine:06-three-amigos with the three reports into amigos.md"]]
+  answer(("Wait for the answers"))
+  assume["Answer each open question on its line of brainstorm.md: `Assumed: <answer>`"]
+  record["Add each answer, or its deferral, to brainstorm.md"]
+  settled(["Every question answered or deferred"])
+  stopped(["A view unavailable, or the need undecided in auto"])
+  entry --> product & delivery & quality
+  product -->|unavailable| stopped
+  delivery -->|unavailable| stopped
+  quality -->|unavailable| stopped
+  product & delivery & quality --> reconcile
+  reconcile -->|none| settled
+  reconcile -->|questions| answer
+  answer -->|auto| assume
+  answer -->|approved| record
+  answer -->|refused| reconcile
+  assume -->|assumed| settled
+  assume -->|undecided| stopped
+  record --> settled
+  subgraph reviewer-agent ["reviewer agent"]
+    product
+    delivery
+    quality
+  end
+  classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A,stroke-width:2px
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef wait fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
+  class entry input
+  class settled success
+  class product,delivery,quality agent
+  class reconcile skill
+  class answer wait
+  class assume,record step
+  class stopped stop
+```
+
+## Rules
+
+- Ask every blocking and material question at the wait, each with the answer you would give, and ask again any the user left out.
+- Defer a question only when the user says so, and write who settles it and when.
+- Leave a question `undecided` only when its answer would change the need itself.

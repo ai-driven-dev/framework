@@ -17,6 +17,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/04-small-change`](#skills04-small-change)
   - [`skills/05-pull-request-feedback`](#skills05-pull-request-feedback)
   - [`skills/06-refactor`](#skills06-refactor)
+  - [`skills/07-refine`](#skills07-refine)
 
 ---
 
@@ -142,4 +143,20 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [flow-state.cjs](skills/06-refactor/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/06-refactor/scripts/messages.json) | - |
 | `-` | [SKILL.md](skills/06-refactor/SKILL.md) | `Refactors code under a pinned behavior into a draft pull request, on one axis; for a feature, a bug or a small change use its own flow.` |
+
+#### `skills/07-refine`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-frame.md](skills/07-refine/actions/01-frame.md) | - |
+| `actions` | [02-clarify.md](skills/07-refine/actions/02-clarify.md) | - |
+| `actions` | [03-decide.md](skills/07-refine/actions/03-decide.md) | - |
+| `actions` | [04-assess.md](skills/07-refine/actions/04-assess.md) | - |
+| `actions` | [05-write.md](skills/07-refine/actions/05-write.md) | - |
+| `actions` | [06-check.md](skills/07-refine/actions/06-check.md) | - |
+| `actions` | [07-save.md](skills/07-refine/actions/07-save.md) | - |
+| `assets` | [brief.md](skills/07-refine/assets/brief.md) | - |
+| `scripts` | [flow-state.cjs](skills/07-refine/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/07-refine/scripts/messages.json) | - |
+| `-` | [SKILL.md](skills/07-refine/SKILL.md) | `Takes one idea, need, ticket or file from vague to ready, settling every question with the user, or drops it with its reason; not for a whole backlog.` |
 

@@ -92,6 +92,7 @@ flowchart LR
 
 | I want to | Run |
 | --- | --- |
+| [Refine an idea, a ticket or a file](#refine-an-idea-a-ticket-or-a-file) | `/aidd-orchestrator:07-refine` |
 | [Deliver a request end to end](#deliver-a-request-end-to-end) | `/aidd-orchestrator:01-sdlc` |
 | [Fix a bug](#fix-a-bug) | `/aidd-orchestrator:03-fix-bug` |
 | [Deliver a small change](#deliver-a-small-change) | `/aidd-orchestrator:04-small-change` |
@@ -100,6 +101,100 @@ flowchart LR
 | [Put the backlog in order](#put-the-backlog-in-order) | `/aidd-orchestrator:02-backlog` |
 
 A flow stops for your approval. Start the request with `--auto` to skip the stops.
+
+### Refine an idea, a ticket or a file
+
+`/aidd-orchestrator:07-refine`: from vague to ready, for software or anything else. You approve the need, choose to keep, change or drop it, answer the questions, then approve the result.
+
+<!--flow:07-refine:start-->
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  entry(["Idea, ticket or file"]):::ends
+  subgraph save ["7. Save"]
+    direction LR
+    save-save["<b>executor agent</b><br/>saves refined.md over the source"]:::agent
+  end
+  subgraph check ["6. Check"]
+    direction LR
+    check-shadow["<b>reviewer agent</b><br/>/aidd-refine:03-shadow-areas"]:::agent
+    check-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
+    check-approve(["You approve the final"]):::you
+    check-shadow --> check-approve
+    check-challenge --> check-approve
+  end
+  subgraph write ["5. Write"]
+    direction LR
+    write-split["Split it into an Epic and its Stories"]:::step
+    write-write["Write the result"]:::step
+    write-split --> write-write
+  end
+  subgraph assess ["4. Assess"]
+    direction LR
+    assess-product["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as product"]:::agent
+    assess-delivery["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as delivery"]:::agent
+    assess-quality["<b>reviewer agent</b><br/>/aidd-refine:06-three-amigos<br/>as quality"]:::agent
+    assess-reconcile["/aidd-refine:06-three-amigos"]:::skill
+    assess-answer(["Wait for the answers"]):::you
+    assess-product --> assess-reconcile
+    assess-delivery --> assess-reconcile
+    assess-quality --> assess-reconcile
+    assess-reconcile --> assess-answer
+  end
+  subgraph decide ["3. Decide"]
+    direction LR
+    decide-challenge["<b>reviewer agent</b><br/>/aidd-refine:02-challenge"]:::agent
+    decide-choose(["Wait for the decision to keep, change or drop"]):::you
+    decide-challenge --> decide-choose
+  end
+  subgraph clarify ["2. Clarify"]
+    direction LR
+    clarify-brainstorm["/aidd-refine:01-brainstorm"]:::skill
+    clarify-approve(["You approve the need"]):::you
+    clarify-brainstorm --> clarify-approve
+  end
+  subgraph frame ["1. Frame"]
+    direction LR
+    frame-ticket["/aidd-pm:01-ticket-info"]:::skillOpt
+    frame-explore["<b>explorer agent</b><br/>reads what the project already holds on the subject"]:::agent
+    frame-ticket --> frame-explore
+  end
+  dropped(["Subject dropped, with its reason"]):::ends
+  proposed(["Refinement proposed"]):::ends
+  done(["Subject refined"]):::ends
+  entry --> frame
+  frame --> clarify
+  clarify --> decide
+  decide --> assess
+  decide -. "changed" .-> clarify
+  decide -. "dropped" .-> dropped
+  assess --> write
+  write --> check
+  check --> save
+  check -. "findings" .-> write
+  check -. "questions" .-> assess
+  check -. "changed" .-> clarify
+  check -. "proposed" .-> proposed
+  save --> done
+  save -. "refused" .-> check
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  style frame fill:none,stroke:#8c959f
+  style clarify fill:none,stroke:#8c959f
+  style decide fill:none,stroke:#8c959f
+  style assess fill:none,stroke:#8c959f
+  style write fill:none,stroke:#8c959f
+  style check fill:none,stroke:#8c959f
+  style save fill:none,stroke:#8c959f
+```
+
+<!--flow:07-refine:end-->
 
 ### Deliver a request end to end
 
