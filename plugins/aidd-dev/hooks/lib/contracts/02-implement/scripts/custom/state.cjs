@@ -52,4 +52,4 @@ function nextStep({ planStatus, phases }) {
   return "no phase is ready, stop and ask";
 }
 
-module.exports = { readState, nextStep, listNumbers };
+module.exports = { readState, nextStep };

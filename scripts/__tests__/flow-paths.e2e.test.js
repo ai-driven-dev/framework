@@ -59,13 +59,6 @@ const PUSH = /\bpush\b/iu;
 /** A node label that commits. */
 const COMMIT = /\/aidd-vcs:01-commit/u;
 
-/** Whether `target` can be reached from `from` along the edges of a phase graph. */
-function reachesAgain(graph, from, target) {
-  const seen = new Set([from]);
-  for (const id of seen) for (const edge of graph.edges) if (edge.from === id) seen.add(edge.to);
-  return seen.has(target);
-}
-
 /** Each route from the first phase to the success end that enters no phase more than twice and stops nowhere, as the phases it enters in order. */
 function successPaths(graphs, root) {
   const found = [];
@@ -230,10 +223,12 @@ for (const name of SHIPPED) {
     assert.deepEqual(wrong, []);
   });
 
-  test(`${name}: a group's build loops back to the build`, () => {
+  test(`${name}: a phase build reaches the reconciling executor only through the merge`, () => {
     for (const phase of root.phases) {
       const graph = graphs.readGraph(text(phase), graphs.PHASE_KINDS);
-      for (const edge of graph.edges.filter((edge) => edge.outcome === "next-group")) assert.ok(reachesAgain(graph, edge.to, edge.from), `${phase}: next-group leads back to ${edge.from}`);
+      if (!graph.nodes.has("join")) continue;
+      for (const edge of graph.edges.filter((edge) => edge.from === "build" && edge.outcome === "built")) assert.equal(edge.to, "join", `${phase}: a built phase goes to ${edge.to}`);
+      assert.ok(graph.edges.some((edge) => edge.from === "join" && edge.to === "finish"), `${phase}: the merge hands the phases to the reconciling executor`);
     }
   });
 

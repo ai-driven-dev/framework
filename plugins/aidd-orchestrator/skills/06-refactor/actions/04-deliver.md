@@ -3,17 +3,23 @@
 ```mermaid
 flowchart TD
   entry(["plan.md and pin.md, or the findings handed back"])
-  group["Group the plan phases, or take the findings handed back as one group"]
-  build[["executor agent runs /aidd-dev:02-implement on one plan group, or fixes the findings handed back, committing with /aidd-vcs:01-commit auto, into run.md"]]
+  launch["One worktree and branch per plan phase, or take the findings handed back"]
+  build[["executor agent runs /aidd-dev:02-implement on its own plan phase, all phases at once, committing with /aidd-vcs:01-commit auto"]]
+  join["Merge the phase branches in Depends on order"]
+  finish[["executor agent reconciles the merged phases, or fixes the findings handed back, with /aidd-dev:02-implement, committing with /aidd-vcs:01-commit auto, into run.md"]]
   delivered(["Refactor committed"])
   stopped(["Refactor blocked"])
-  entry --> group
-  group --> build
-  build -->|next-group| build
-  build -->|built| delivered
+  entry --> launch
+  launch -->|phases| build
+  launch -->|handed-back| finish
+  build -->|built| join
   build -->|blocked| stopped
+  join --> finish
+  finish -->|built| delivered
+  finish -->|blocked| stopped
   subgraph executor-agent ["executor agent"]
     build
+    finish
   end
   classDef input fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
   classDef success fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
@@ -22,13 +28,15 @@ flowchart TD
   classDef stop fill:#F8FAFC,stroke:#94A3B8,color:#334155
   class entry input
   class delivered success
-  class group step
-  class build agent
+  class launch,join step
+  class build,finish agent
   class stopped stop
 ```
 
 ## Rules
 
-- Group together the plan phases whose Architecture projection folders overlap or that depend on each other.
+- Launch every phase's executor at once, whatever its Depends on, each in its own worktree and branch, or one after another when the host cannot isolate a worktree.
+- Have each phase executor leave a test needing a phase not merged yet to the reconciling executor.
+- Merge the phase branches in Depends on order and remove their worktrees, handing a conflict unresolved to the reconciling executor with the phases that share the file.
 - Preserve behaviour, in small steps, tests green after each step.
 - Brief the executor with the findings, or the push hook's failure, as its Findings to answer.

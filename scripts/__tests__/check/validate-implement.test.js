@@ -98,17 +98,28 @@ describe("validate-implement", () => {
     assert.doesNotMatch(r.out, FINDING);
   });
 
+  it("accepts phases in progress together, one agent on each", () => {
+    const r = run(folder("in-progress", [{ status: "in-progress" }, { status: "in-progress" }, { status: "pending" }]));
+    assert.equal(r.code, 0);
+    assert.doesNotMatch(r.out, FINDING);
+  });
+
+  it("accepts a phase built or done before the phase it depends on, reconciled at the merge", () => {
+    for (const status of ["in-progress", "done"]) {
+      const r = run(folder("in-progress", [{ status: "in-progress" }, { status, deps: "1" }]));
+      assert.equal(r.code, 0);
+      assert.doesNotMatch(r.out, FINDING);
+    }
+  });
+
   /** Each refusal: its title, the plan status, its phases, the folder options, and the finding it prints. */
   const REFUSALS = [
     ["refuses a plan status outside the lifecycle", "done", [{ status: "pending" }], {}, /plan\.md:\d+ IMPLEMENT-01 .*"done"/],
     ["refuses a phase status outside the lifecycle", "in-progress", [{ status: "implemented" }], {}, /phase-1\.md:\d+ IMPLEMENT-02 .*"implemented"/],
     ["refuses a pending plan whose phase has moved", "pending", [{ status: "in-progress" }], {}, /plan\.md:1 IMPLEMENT-03 status pending but phase 1 is in-progress/],
     ["refuses an implemented plan with a phase not done", "implemented", [{ status: "done" }, { status: "in-progress", deps: "1" }], {}, /plan\.md:1 IMPLEMENT-03 status implemented but phase 2 is in-progress/],
-    ["refuses two phases in progress at once", "in-progress", [{ status: "in-progress" }, { status: "in-progress" }], {}, /phases 1, 2 are in-progress together/],
-    ["refuses a phase in progress together with the phase it depends on", "in-progress", [{ status: "in-progress" }, { status: "in-progress", deps: "1" }], {}, /phase 2 is in-progress but depends on phase 1 \(in-progress\)/],
     ["refuses an implemented plan with no run recorded", "implemented", [{ status: "done" }], { runs: null }, /run\.md:1 IMPLEMENT-05 no "## Run" recorded, append one/],
     ["refuses an implemented plan whose run file holds no run", "implemented", [{ status: "done" }], { runs: "# Run\n" }, /run\.md:1 IMPLEMENT-05 no "## Run" recorded/],
-    ["refuses a phase started before what it depends on is done", "in-progress", [{ status: "in-progress" }, { status: "pending", deps: "1" }, { status: "done", deps: "1, 2" }], {}, /phase 3 is done but depends on phase 2 \(pending\)/],
   ];
   for (const [title, plan, phases, options, finding] of REFUSALS) {
     it(title, () => {

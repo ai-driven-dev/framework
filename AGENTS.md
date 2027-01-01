@@ -35,7 +35,7 @@
 
 Archive each chat session you spawn after its work is complete and its result is collected. Verify the archive succeeded.
 
-When you own the overall flow, fan out genuinely independent subtasks to agents by responsibility when coordination costs less than serial work. You stay the caller: you own scope, delegation, and final acceptance.
+When you own the overall flow, fan out genuinely independent subtasks to agents by responsibility when coordination costs less than serial work. You stay the caller: you own scope, delegation, and final acceptance. Call an agent by the exact name the host lists: `aidd-orchestrator:<agent>` (plugin) or `aidd-orchestrator-<agent>` (installed files).
 
 | Responsibility | Agent |
 | --- | --- |
@@ -44,7 +44,7 @@ When you own the overall flow, fan out genuinely independent subtasks to agents 
 | Confirm the outcome meets its acceptance criteria | `validator` |
 | Review quality, coherence, and needless complexity | `reviewer` |
 
-Without the agent, give the same brief to the host's default subagent.
+Without the agent, give the same brief to the host's default subagent, and name the missing agent in your reply.
 
 ## Memory Management
 

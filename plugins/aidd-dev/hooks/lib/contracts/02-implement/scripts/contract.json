@@ -27,9 +27,7 @@
       "why": "the statuses of a plan and of its phases tell one possible story",
       "fix": {
         "pending-but-started": "status pending but phase {number} is {status}",
-        "implemented-but-unfinished": "status implemented but phase {number} is {state}",
-        "parallel-phases": "phases {numbers} are in-progress together",
-        "unmet-dependency": "phase {number} is {status} but depends on phase {need} ({state})"
+        "implemented-but-unfinished": "status implemented but phase {number} is {state}"
       }
     },
     "IMPLEMENT-04": {
