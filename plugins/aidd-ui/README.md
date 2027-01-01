@@ -49,6 +49,19 @@ Give a component or a screen the address of its page in Figma, Penpot, Storybook
 
 Your design stays the source: a page never changes it by itself. Ask for what differs, as any change.
 
+## Accessibility
+
+The thresholds are those of WCAG 2.2 level AA. An error names its criterion.
+
+| Checked in the design | Threshold | Criterion |
+| --- | --- | --- |
+| text on its background | 4.5:1, large text too, where the standard accepts 3:1 | 1.4.3 |
+| focus colour on the background and the surface | 3:1 | 1.4.11 |
+| height and width of a target, when the design sets them | 24px, or the floor your project raises | 2.5.8 |
+| name of a button or a link | present | 4.1.2 |
+
+This proves no conformity: the rest of the standard is not checked, and your app needs its own tests.
+
 ## Limits
 
 - Proven with Claude Code, partly with Codex, not measured on Cursor, Copilot or OpenCode.

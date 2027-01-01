@@ -1,13 +1,13 @@
-// A wireframe render shows every state and zone, no style; a screen's adds V11 and V12.
+// A wireframe render shows every state and zone, no style; a screen's adds V11 and V12, V14 reads a component's too.
 const path = require("node:path");
 const { list, blank, lineOf, escapeRegex, LINE_BREAK } = require("./markdown.cjs");
 const { placed, byId, tokensUsedBy, variantOf, systemOf, fm, TOKENED_KINDS } = require("./model.cjs");
 const { PATTERNS, findLiterals, styled, painted, declaresRightToLeft } = require("./literals.cjs");
 const { VAR_REFERENCE, customProperty, rulesOf } = require("./css.cjs");
-const { cssNames, resolvedValues, blockers } = require("./tokens.cjs");
+const { BASE_CONTEXT, cssNames, resolvedValues, blockers } = require("./tokens.cjs");
 const { parse, over, contrast } = require("./colour.cjs");
 const { platformsOf, platformEntries } = require("./code.cjs");
-const { text, checkOf, RENDER_EXTENSION, CSS_FILE, WARNING } = require("./project.cjs");
+const { text, checkOf, RENDER_EXTENSION, CSS_FILE, SYSTEM_FILE, WARNING } = require("./project.cjs");
 
 const STYLESHEET_HREF = `../${CSS_FILE}`; // renders sit one folder below the generated stylesheet
 const STYLESHEET_LINK = `<link rel="stylesheet" href="${STYLESHEET_HREF}">`;
@@ -18,7 +18,7 @@ const STYLE_BLOCK = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
 const NOT_MARKUP = /<!--[\s\S]*?-->|<(style|script)\b[\s\S]*?<\/\1\s*>/gi;
 const TAG = /<([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
 const TAG_OR_END = /<(\/?)([a-z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
-const VOID_TAGS = ["meta", "link", "input", "img"]; // the ones renders use: they close nothing
+const VOID_TAGS = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]; // they close nothing
 const PSEUDO_ELEMENT = "::";
 const STATE = /[[:]/; // a selector that holds only in a state
 const QUOTED_VALUE = /"[^"]*"|'[^']*'/g;
@@ -41,8 +41,15 @@ const TOUCH_FLOOR = 24; // px
 const TOUCH_KEY = "touch-target";
 const REM = 16; // px, the browser's default
 const DEFAULT_PLATFORM = "default";
-const BASE_CONTEXT = ""; // the key of `resolvedValues` for the base
-const SIZES = ["height", "min-height", "block-size", "min-block-size"];
+const HEIGHTS = ["height", "min-height", "block-size", "min-block-size"];
+const WIDTHS = ["width", "inline-size"];
+const MIN_WIDTHS = ["min-width", "min-inline-size"]; // widens a small width; alone it narrows nothing, as the content decides
+// A button or a link with what it holds: neither nests in itself.
+const CONTROL = /<(button|a)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/\1\s*>/gi;
+const HIDDEN_ATTRIBUTE = /\saria-hidden\s*=\s*["']?true\b/i;
+const HIDDEN_ELEMENT = /<([a-z][\w:-]*)\b(?=[^>]*\saria-hidden\s*=\s*["']?true\b)[^>]*>[\s\S]*?<\/\1\s*>/gi;
+const LINK_TARGET = /\shref\s*=/i;
+const NAMING_ATTRIBUTE = /\s(?:aria-label|aria-labelledby|title|alt)\s*=\s*(?:"\s*[^"\s]|'\s*[^'\s]|[^"'\s>])/i;
 const INTERACTIVE = ["button", "a", "input", "select", "textarea"];
 const STYLE_TAGS = /^<style\b[^>]*>|<\/style>$/gi;
 const DECLARATION = /([\w-]+)\s*:\s*([^;]+)/g;
@@ -51,7 +58,6 @@ const LENGTH = /^(-?\d*\.?\d+)(px|rem)?$/;
 const CLASS_ATTRIBUTE = /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
 const ROLE_ATTRIBUTE = /\srole\s*=\s*["']?([a-z]+)/i;
 const CONTROL_ROLES = ["link", "radio", "switch", "tab"];
-const SELECTOR_FILTERS = /\[[^\]]*\]|"[^"]*"/g; // an attribute filter restricts nothing here
 
 const renderOf = (record) => `${path.dirname(record.file)}/${record.frontMatter.id}${RENDER_EXTENSION}`;
 const shownBy = (kinds) => (project) => placed(project).filter((record) => kinds.includes(record.frontMatter.kind) && record.frontMatter.id === record.name);
@@ -193,9 +199,9 @@ function elementsIn(html) {
   for (const [, closing, tag, attributes] of html.replace(NOT_MARKUP, blank).matchAll(TAG_OR_END)) {
     if (closing) open.pop();
     else {
-      const element = { tag: tag.toLowerCase(), classes: classesOf(attributes), attributes: attributeNames(attributes), parent: open.at(-1) };
+      const element = { tag: tag.toLowerCase(), classes: classesOf(attributes), attributes: attributeNames(attributes), role: ROLE_ATTRIBUTE.exec(attributes)?.[1].toLowerCase(), parent: open.at(-1) };
       elements.push(element);
-      if (!VOID_TAGS.includes(element.tag)) open.push(element);
+      if (!VOID_TAGS.includes(element.tag) && !attributes.endsWith("/")) open.push(element);
     }
   }
   return elements;
@@ -269,7 +275,7 @@ function contrastProblems(project) {
     return (themes.length ? themes : [null]).flatMap((theme) => {
       const properties = propertiesIn(resolved, `:root[data-theme="${theme}"]`);
       const backdrop = backdropOf(rules, properties);
-      const found = (selector, said, ratio) => [{ file, message: `${theme ?? "base"}: ${selector}: ${said} is ${ratio.toFixed(2)}:1, below ${CONTRAST_MINIMUM}`, fix: `use tokens whose contrast reaches ${CONTRAST_MINIMUM}:1`, excerpt: selector }];
+      const found = (selector, said, ratio) => [{ file, message: `${theme ?? "base"}: ${selector}: ${said} is ${ratio.toFixed(2)}:1, below ${CONTRAST_MINIMUM}`, fix: `use tokens whose contrast reaches ${CONTRAST_MINIMUM}:1, the WCAG 2.2 AA minimum for normal text (1.4.3)`, excerpt: selector }];
       return rules.flatMap(({ selector, declarations }) => {
         const [written, behind] = [declarations.get("color"), backgroundOf(declarations)];
         if (written === undefined) return [];
@@ -294,17 +300,10 @@ function contrastProblems(project) {
   });
 }
 
-/** The interactive elements of a render, as `{tag, classes}`. */
-function interactiveIn(html) {
-  return [...html.replace(NOT_MARKUP, blank).matchAll(TAG)]
-    .map(({ 1: tag, 2: attributes }) => ({ tag: tag.toLowerCase(), classes: classesOf(attributes), role: CONTROL_ROLES.includes(ROLE_ATTRIBUTE.exec(attributes)?.[1].toLowerCase()) }))
-    .filter(({ tag, role }) => role || INTERACTIVE.includes(tag));
-}
+const isControl = ({ tag, role }) => CONTROL_ROLES.includes(role) || INTERACTIVE.includes(tag);
 
-/** Whether a selector names an element's tag or one of its classes. */
-function targets(selector, { tag, classes }) {
-  return selectorsOf(selector.replace(SELECTOR_FILTERS, "")).some((each) => new RegExp(`(?<![\\w.#:-])${escapeRegex(tag)}(?![\\w-])`).test(each) || classes.some((name) => new RegExp(`\\.${escapeRegex(name)}(?![\\w-])`).test(each)));
-}
+/** Whether a compound names an element: `*` or a lone pseudo-class names none. */
+const names = ({ tag, classes, attributes }) => tag !== undefined || classes.length > 0 || attributes.length > 0;
 
 /** A length in px; null for a unit or a notation it does not read. A bare number is px. */
 function pixels(value) {
@@ -320,19 +319,45 @@ function floorOf(project, record) {
   return floors.reduce((best, each) => (each[1] > best[1] ? each : best), floors[0] ?? [DEFAULT_PLATFORM, TOUCH_FLOOR]);
 }
 
-/** A target is read from its rule's declared height alone: an undeclared size is not checked. */
+/** The sides a rule declares, as pairs `[property, px]`: its largest height, and its width unless a minimum widens it. */
+function sidesOf(declarations, properties) {
+  const largest = (sizes) => sizes.filter((name) => declarations.has(name)).map((name) => [name, pixels(withValues(declarations.get(name), properties))]).filter(([, size]) => size !== null).sort(([, a], [, b]) => b - a)[0];
+  const [height, width, widest] = [largest(HEIGHTS), largest(WIDTHS), largest([...WIDTHS, ...MIN_WIDTHS])];
+  return [...(height ? [height] : []), ...(width ? [widest] : [])];
+}
+
+/** A target is read from its rule's declared sides alone: an undeclared one is not checked. */
 function targetProblems(project) {
   const properties = propertiesIn(resolvedOf(project), BASE_CONTEXT);
   return screenRenders(project).flatMap(({ record, file, html }) => {
     const [platform, floor] = floorOf(project, record);
-    const elements = interactiveIn(html);
+    const source = floor === TOUCH_FLOOR ? "the WCAG 2.2 AA minimum for a target (2.5.8)" : `the floor ${SYSTEM_FILE} sets`;
+    const controls = elementsIn(html).filter(isControl);
     return rulesIn(html).flatMap(({ selector, declarations }) => {
-      const sizes = SIZES.filter((name) => declarations.has(name)).map((name) => [name, pixels(withValues(declarations.get(name), properties))]).filter(([, size]) => size !== null);
-      const [name, size] = sizes.reduce((best, each) => (each[1] > best[1] ? each : best), sizes[0] ?? [null, Infinity]);
-      const element = elements.find((each) => targets(selector, each));
-      if (size >= floor || element === undefined) return [];
-      return [{ file, message: `${element.tag} (${selector}): ${name} ${size}px is below the ${floor}px floor of ${platform}`, fix: `give it at least ${floor}px`, excerpt: selector }];
+      if (selector.includes(PSEUDO_ELEMENT)) return [];
+      const chains = chainsOf(selector).filter((chain) => names(chain.at(-1)));
+      const element = controls.find((each) => chains.some((chain) => reaches(chain, each)));
+      if (element === undefined) return [];
+      return sidesOf(declarations, properties)
+        .filter(([, size]) => size < floor)
+        .map(([name, size]) => ({ file, message: `${element.tag} (${selector}): ${name} ${size}px is below the ${floor}px floor of ${platform}`, fix: `give it at least ${floor}px, ${source}`, excerpt: selector }));
     });
+  });
+}
+
+/** Whether a control's own attributes, or what it holds, give it a name a person can hear. */
+function isNamed(attributes, content) {
+  const heard = content.replace(HIDDEN_ELEMENT, "");
+  return NAMING_ATTRIBUTE.test(attributes) || NAMING_ATTRIBUTE.test(heard) || heard.replace(TAG_OR_END, "").trim() !== "";
+}
+
+/** A control holding an icon alone says nothing to a person who cannot see it. */
+function namelessProblems(project) {
+  return rendered(project).map(renderOf).filter((file) => project.renders.includes(file)).flatMap((file) => {
+    const markup = readRender(project, file).replace(NOT_MARKUP, blank);
+    return [...markup.matchAll(CONTROL)]
+      .filter(([, tag, attributes, content]) => !HIDDEN_ATTRIBUTE.test(attributes) && (tag.toLowerCase() !== "a" || LINK_TARGET.test(attributes)) && !isNamed(attributes, content))
+      .map(({ 1: tag, 2: attributes, index }) => ({ file, message: `line ${lineOf(markup, index)}: <${tag.toLowerCase()}> has no name a person can hear`, fix: "give it a text or an aria-label, as WCAG 2.2 asks (4.1.2)", excerpt: `<${tag}${attributes}>` }));
   });
 }
 
@@ -366,6 +391,7 @@ const RULES = {
   V11: contrastProblems,
   V12: targetProblems,
   V13: sameStateProblems,
+  V14: namelessProblems,
 };
 
 /** Every broken render rule, in rule order. */

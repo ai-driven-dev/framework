@@ -8,7 +8,7 @@ const { parseLink } = require("./code.cjs");
 const { designOf } = require("./design.cjs");
 const { text, UI_DIR } = require("./project.cjs");
 const { escaped, documentOf, inlined, otherStates } = require("./html.cjs");
-const { catalog, citations, resolvedValues } = require("./tokens.cjs");
+const { BASE_CONTEXT, catalog, citations, resolvedValues } = require("./tokens.cjs");
 const { charteOf } = require("./charte.cjs");
 const { charteSectionsOf, identitySectionsOf, columnsNamed, sectionsHtml, subNavigationOf, CHARTE_STYLE } = require("./charte-page.cjs");
 const variants = require("./variants.cjs");
@@ -20,7 +20,6 @@ const PERCENT = 100;
 
 const DEFAULT_LANGUAGE = "en";
 const UNRESOLVED = ["none", "pending"]; // a state still to review
-const BASE_CONTEXT = ""; // the key of `resolvedValues` for the base
 const FEW_ITEMS = 3; // a drawer holding this many records or fewer opens every group
 const SET_CURRENT = "set:"; // what a page of a set passes the navigation as its current page
 const AGREE_MARK = "\u25CF"; // the mark of a step that only awaits the agreement of the assistant
@@ -130,7 +129,7 @@ const LABELS = {
       "points-de-rupture": { title: "Breakpoints", lead: "The screen widths where the layout changes." },
       autres: { title: "Other settings", lead: "The remaining values: durations, shadows and whatever has no picture of its own." },
       notes: { title: "Notes", lead: "What the design system says besides its tokens." },
-      contrast: "Contrast of the text colours on their backgrounds",
+      contrast: "Contrast of the colours on their backgrounds, against WCAG 2.2 AA",
       aa: "AA",
       aaLarge: "AA large text",
       fail: "insufficient",
@@ -258,7 +257,7 @@ const LABELS = {
       "points-de-rupture": { title: "Points de rupture", lead: "Les largeurs d'écran où la mise en page change." },
       autres: { title: "Autres réglages", lead: "Les valeurs restantes : durées, ombres et tout ce qui n'a pas d'image propre." },
       notes: { title: "Notes", lead: "Ce que le design system dit en plus de ses tokens." },
-      contrast: "Contraste des couleurs de texte sur leurs fonds",
+      contrast: "Contraste des couleurs sur leurs fonds, selon WCAG 2.2 AA",
       aa: "AA",
       aaLarge: "AA gros texte",
       fail: "insuffisant",

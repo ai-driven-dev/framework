@@ -26,5 +26,7 @@
 | colour | state `color` and `background` together in one rule, each a token |
 | contrast | each text reaches 4.5:1 on what lies behind it, in every theme |
 | control size | give each button, link, field and select a `min-height` from a token |
-| touch target | at least 24px, and the platform's floor when `system.md` raises it |
+| touch target | at least 24px high and wide, and the platform's floor when `system.md` raises it |
+| meaning | never by colour alone: an error, a status or a selection also has a text, an icon or a shape |
+| field | a label that stays visible. A placeholder is not one |
 | component look | each component in `uses` drawn as its render in `components/` draws it: same markup, same style. Never a look of the screen's own |

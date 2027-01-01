@@ -15,4 +15,5 @@ When several design systems coexist, ask which is the norm. Follow that one.
 | what `extract` leaves: a component-scoped property, a script-written one, `color-scheme` | nothing: named to the user |
 | media query matching no breakpoint | a `## Breakpoints` row of `system.md`, settled, then `extract --force` |
 | file no record links: server, generated, domain, state, neither a component nor a route | `ignore`: narrowest folder, or `*.suffix` beside UI; literals named to the user |
+| focus colour below 3:1 | kept as the code has it. Named to the user |
 | colour literal in UI code | debt recorded by `bump --created system`. Never `ignore`. A literal never decides a root |
