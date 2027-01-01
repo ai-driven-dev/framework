@@ -24,6 +24,29 @@ What each AI tool receives from the framework.
 | ❌ | Not delivered, see [Limits](#limits) |
 | Some events | Through a generated bridge; events in [Hook events](#hook-events) |
 
+## Memory and scope
+
+<!--scope:start-->
+
+| Tool | Memory files | Every project |
+| --- | --- | --- |
+| Claude Code | `CLAUDE.md` | ✅ |
+| Cursor | `AGENTS.md` | No hooks |
+| GitHub Copilot | `.github/copilot-instructions.md`, `AGENTS.md` | ✅ |
+| OpenCode | `AGENTS.md`, `opencode.json` | Skills and agents only |
+| Kilo Code | `.kilo/kilo.jsonc`, `AGENTS.md` | Skills and agents only |
+| Codex | `AGENTS.md` | ✅ |
+| Antigravity CLI | `AGENTS.md` | ❌ |
+| Kiro | `AGENTS.md` | ❌ |
+| Kimi Code CLI | `AGENTS.md` | ✅ |
+
+<!--scope:end-->
+
+| Column | Meaning |
+| --- | --- |
+| Memory files | What the `aidd-context:02-project-memory` skill writes |
+| Every project | What `aidd setup --global` installs once for the whole machine |
+
 ## Hook events
 
 What the CLI delivers for a plugin's hooks per host. The event map is in `cli/src/composition/tool-profiles/`, the refusal in each adapter under `cli/assets/hooks-runtime/`.
@@ -59,6 +82,7 @@ Each row: the surface, the limit, what it means for you, and its source (a host 
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
+| Every project | No hooks: only a project hooks file fires | Run `aidd setup --ide cursor` in the project | — |
 | Rules | AIDD does not build them yet | Use `.cursor/rules/` | [plugins](https://cursor.com/docs/plugins) |
 | Install | A catalog needs a manual review; no command registers one | Install from the release ZIP, see [Install](INSTALL.md#cursor) | [plugins](https://cursor.com/docs/plugins) |
 | Hooks | Only a project `.cursor/hooks.json` fires | A plugin-scope hooks file does nothing | — |
@@ -78,6 +102,7 @@ Each row: the surface, the limit, what it means for you, and its source (a host 
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
+| Every project | AIDD copies skills and agents only | Run `aidd setup` in the project for the rest | — |
 | Install | `opencode plugin` and `kilo plugin` install only npm modules | Use flat files | probed |
 | Hooks | A subagent's child session runs neither `SessionStart` nor `Stop` | Its end runs `SubagentStop`, and its tool calls name it in `agent_id`; one sent to the background is checked at the next `Stop` only | probed |
 | Hooks | OpenCode 2: a `task` call was not seen naming its subagent | `SubagentStop` does not run there | unverified |
@@ -108,6 +133,7 @@ Each row: the surface, the limit, what it means for you, and its source (a host 
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
+| Every project | AIDD does not install it yet | Run `aidd setup` in the project | — |
 | Rules | Plugin directory: AIDD does not build them yet | Use flat files | [plugins](https://antigravity.google/docs/plugins) |
 | Install | No third-party marketplace or ref pinning; `plugin.json` sits at the repository root | Install from the release ZIP into `.agents/plugins/` | [marketplace](https://antigravity.google/docs/marketplace/), [build plugins](https://antigravity.google/docs/build-plugins/) |
 | Agents | A subagent's `tools` keeps only tools named on the host | A Claude tool with no host name is dropped | — |
@@ -121,6 +147,7 @@ Each row: the surface, the limit, what it means for you, and its source (a host 
 
 | Surface | Limit | What it means for you | Source |
 | --- | --- | --- | --- |
+| Every project | AIDD does not install it yet | Run `aidd setup` in the project | — |
 | Hooks | A subagent's `PostToolUse` does not name it, only its `SubagentStop` does | A subagent's files are checked at `Stop`, not at its own end | probed |
 | Install | A power installs from the curated marketplace or a GitHub URL only | Use flat files | [powers](https://kiro.dev/docs/powers/) |
 | Hooks | A matcher becomes tool tags, one hook per tag, `PostToolUse` only | `Write`, `Edit`, `Delete` map to `write`; shell tools to `shell` | — |

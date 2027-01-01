@@ -7,6 +7,10 @@
     "nativeCli": "claude",
     "pluginTree": null,
     "hostedCatalog": true,
+    "memoryFiles": [
+      "CLAUDE.md"
+    ],
+    "everyProject": "yes",
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -34,6 +38,10 @@
     "nativeCli": null,
     "pluginTree": null,
     "hostedCatalog": false,
+    "memoryFiles": [
+      "AGENTS.md"
+    ],
+    "everyProject": "no-hooks",
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -61,6 +69,11 @@
     "nativeCli": "copilot",
     "pluginTree": null,
     "hostedCatalog": true,
+    "memoryFiles": [
+      ".github/copilot-instructions.md",
+      "AGENTS.md"
+    ],
+    "everyProject": "yes",
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -88,6 +101,11 @@
     "nativeCli": null,
     "pluginTree": null,
     "hostedCatalog": false,
+    "memoryFiles": [
+      "AGENTS.md",
+      "opencode.json"
+    ],
+    "everyProject": "skills-agents",
     "builds": {
       "flat": {
         "skills": "yes",
@@ -107,6 +125,11 @@
     "nativeCli": null,
     "pluginTree": null,
     "hostedCatalog": false,
+    "memoryFiles": [
+      ".kilo/kilo.jsonc",
+      "AGENTS.md"
+    ],
+    "everyProject": "skills-agents",
     "builds": {
       "flat": {
         "skills": "yes",
@@ -126,6 +149,10 @@
     "nativeCli": "codex",
     "pluginTree": null,
     "hostedCatalog": true,
+    "memoryFiles": [
+      "AGENTS.md"
+    ],
+    "everyProject": "yes",
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -153,6 +180,10 @@
     "nativeCli": null,
     "pluginTree": ".agents/plugins/",
     "hostedCatalog": false,
+    "memoryFiles": [
+      "AGENTS.md"
+    ],
+    "everyProject": "no",
     "builds": {
       "marketplace": {
         "skills": "yes",
@@ -180,6 +211,10 @@
     "nativeCli": null,
     "pluginTree": null,
     "hostedCatalog": false,
+    "memoryFiles": [
+      "AGENTS.md"
+    ],
+    "everyProject": "no",
     "builds": {
       "flat": {
         "skills": "yes",
@@ -199,6 +234,10 @@
     "nativeCli": null,
     "pluginTree": null,
     "hostedCatalog": false,
+    "memoryFiles": [
+      "AGENTS.md"
+    ],
+    "everyProject": "yes",
     "builds": {
       "marketplace": {
         "skills": "yes",

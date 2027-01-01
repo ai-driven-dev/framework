@@ -1,5 +1,8 @@
 // `docs/COMPATIBILITY.md` is rendered from the stored file by `scripts/sync-generated-docs.mjs`.
 
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, posix, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AiToolProfile } from "../../src/contexts/tools/contract/tool-profile.js";
@@ -20,6 +23,7 @@ import { catalogOf, registeredAiConfig } from "../shared/testing/catalog-of.buil
 import { InMemoryFileAdapter } from "../shared/testing/in-memory-file-adapter.fake.js";
 import { mergingFiles } from "../shared/testing/merging-files.builder.js";
 import { registeredTools } from "../shared/testing/registered-tools.builder.js";
+import { removeTreeSync } from "../shared/testing/remove-tree.builder.js";
 import { REPOSITORY_ROOT } from "../shared/testing/repository-root.builder.js";
 import { expectGolden } from "./testing/expect-golden.builder.js";
 
@@ -31,6 +35,10 @@ type Surface = (typeof SURFACES)[number];
 /** `no` is a surface the build contract does not carry; `bridge` is a hooks surface a
  * tool reaches through a generated event bridge instead of a hooks file of its own. */
 type Support = "yes" | "bridge" | "no";
+
+/** What `aidd setup --global` gives the tool: whole plugins, plugins whose hooks stay a project's, the
+ * skills and agents it copies, or nothing. */
+type EveryProject = "yes" | "no-hooks" | "skills-agents" | "no";
 
 interface ToolSupport {
   id: string;
@@ -44,6 +52,9 @@ interface ToolSupport {
   pluginTree: string | null;
   /** Whether a host takes the tool's marketplace as a Git catalog with no login. */
   hostedCatalog: boolean;
+  /** The files `aidd-context:02-project-memory` wires for the tool. */
+  memoryFiles: string[];
+  everyProject: EveryProject;
   /** What the build carries per output layout the tool supports. */
   builds: Record<string, Record<Surface, Support>>;
 }
@@ -75,6 +86,38 @@ function supportOf(surface: Surface, build: ToolBuildContract): Support {
     return "bridge";
   }
   return "yes";
+}
+
+const MEMORY_SCRIPT = join(
+  REPOSITORY_ROOT,
+  "plugins/aidd-context/skills/02-project-memory/scripts/project-memory.cjs"
+);
+
+/** Read from the skill's own script, run in an empty project: a tool it does not know fails here. */
+function memoryFilesOf(id: string): string[] {
+  const project = mkdtempSync(join(tmpdir(), "aidd-memory-files-"));
+  try {
+    const run = spawnSync(process.execPath, [MEMORY_SCRIPT, "wire", id], {
+      cwd: project,
+      encoding: "utf8",
+    });
+    if (run.status !== 0) throw new Error(`no memory wiring for ${id}: ${run.stderr}`);
+    return readdirSync(project, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name).slice(project.length + 1))
+      .map((file) => file.replaceAll("\\", "/"))
+      .sort();
+  } finally {
+    removeTreeSync(project);
+  }
+}
+
+function everyProjectOf(tool: ReturnType<typeof registeredAiConfig>): EveryProject {
+  const plugins = tool.plugins();
+  if (plugins === null || !tool.supportsUserScopeActivation()) return "no";
+  if (tool.nativeActivation() !== undefined || tool.pluginServer() !== undefined) return "yes";
+  if (plugins.globalFiles() !== null) return "skills-agents";
+  return plugins.deliversHooksToProject() ? "no-hooks" : "yes";
 }
 
 function pluginTreeOf(plugins: ReturnType<AiToolProfile["plugins"]>): string | null {
@@ -110,6 +153,8 @@ function capture(): ToolSupport[] {
       nativeCli: tool.nativeActivation()?.hostBinary() ?? null,
       pluginTree: pluginTreeOf(plugins),
       hostedCatalog: hostedCatalogOf(tool) !== undefined,
+      memoryFiles: memoryFilesOf(id),
+      everyProject: everyProjectOf(tool),
       builds: buildsOf(tool),
     });
   }
