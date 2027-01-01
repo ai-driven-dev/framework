@@ -1337,18 +1337,17 @@ describe("aidd-ui showcase", () => {
       assert.equal(stepOf(pagesOf()["index.html"], "components").mark, "\u2713");
       edit(tmp, `${UI}/assets/icon-search.md`, "status: validated", "status: proposed");
       const index = pagesOf()["index.html"];
-      assert.equal(stepOf(index, "components").mark, "\u25CF", "awaiting agreement is a dot, not a count of states to review");
-      assert.match(index, /<li data-step="components">/);
-      assert.match(index, /<span class="state">1 awaiting your agreement<\/span>/);
-      assert.match(stepOf(index, "components").html, /aria-label="1 awaiting your agreement"/);
+      assert.equal(stepOf(index, "components").mark, "1");
+      assert.match(index, /<li data-step="components">[\s\S]*?<span class="state">1 to review<\/span>/);
     });
 
-    it("counts what the drawer reviews, not the proposed assets, in a step holding both", () => {
+    it("counts a proposed asset among what the drawer reviews, beside the components", () => {
       const before = stepOf(pagesOf()["index.html"], "components");
       edit(tmp, `${UI}/assets/icon-search.md`, "status: validated", "status: proposed");
       const index = pagesOf()["index.html"];
-      assert.deepEqual([stepOf(index, "components").todo, stepOf(index, "components").mark], [before.todo, before.todo]);
-      assert.match(index, new RegExp(`<li data-step="components">[\\s\\S]*?<span class="state">${before.todo} to review</span>`));
+      const after = String(Number(before.todo) + 1);
+      assert.deepEqual([stepOf(index, "components").todo, stepOf(index, "components").mark], [after, after]);
+      assert.match(index, new RegExp(`<li data-step="components">[\\s\\S]*?<span class="state">${after} to review</span>`));
     });
 
     it("does not mark a step done while a journey in it is still proposed, and leaves the drawer count alone", () => {

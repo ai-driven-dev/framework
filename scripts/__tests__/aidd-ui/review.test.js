@@ -116,7 +116,7 @@ describe("review", () => {
   });
 
   it("refuses a verdict entry that is no object", () => refused(copy({ record: "home", version: 1, verdicts: [null] }), /"home" has a verdict that is not a state with a verdict/));
-  it("refuses a record that yields no row", () => refused(copy({ record: "icon-search", version: 1, verdicts: [] }), /no verdict to write/));
+  it("refuses a record that yields no row", () => refused(copy({ record: "onboarding", version: 1, verdicts: [] }), /no verdict to write/));
   it("refuses to judge a review", () => refused(copy({ record: "first-pass", version: 1, verdicts: [{ state: "default", verdict: "ok", comment: "" }] }), /no record "first-pass"/));
   it("refuses a task folder written with a trailing separator, like bump", () => refused(copy(home(allOk)), /must be a folder under/, "--task", "aidd_docs/tasks/", "home-review"));
 
