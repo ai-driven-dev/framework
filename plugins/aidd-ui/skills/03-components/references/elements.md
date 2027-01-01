@@ -10,6 +10,8 @@
 | `platforms` | optional, a subset of `system.md`'s. Absent means all |
 | `code` | one link or a list. At most one link per platform |
 | `code` link | `path[#Export]@<version>` or `[platform=]package:<name>[#Export]@<version>`. `platform=` when `system.md` lists several platforms. `#Export` when the techno has one. `<version>` is the one the code implements, at most `version`. A path link sits on its code root's platform. |
+| `design` | the web address of its page in a design tool, as `<address>@<version>`, one or a list. Only when the person gives it |
+| `design` version | the version the page shows: the current one unless the person says otherwise. A page never decides the design: what differs in it is a change to ask for |
 | no link | an assembled molecule or organism whose used elements are all coded. An element coded nowhere yet |
 | render coverage | each variant value and each state at least once, on an element. No product of axes |
 | render attributes | `data-variant`, `data-<axis>`, `data-state` |

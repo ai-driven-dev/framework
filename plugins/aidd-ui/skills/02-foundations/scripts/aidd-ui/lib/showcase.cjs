@@ -5,6 +5,7 @@ const { placed, fm, BREAKPOINTS_SECTION, breakpointRows, STEPS_SECTION, PERSONA_
 const { renderOf } = require("./renders.cjs");
 const { cited } = require("./graph.cjs");
 const { parseLink } = require("./code.cjs");
+const { designsOf } = require("./design.cjs");
 const { text, UI_DIR } = require("./project.cjs");
 const { escaped, documentOf, inlined, otherStates } = require("./html.cjs");
 const { catalog, citations, resolvedValues } = require("./tokens.cjs");
@@ -88,6 +89,7 @@ const LABELS = {
     outdated: "outdated, v{version}",
     noCapture: "No capture of the app yet",
     noAssetFile: "No file yet",
+    openDesign: "Open the design",
     capture: "Capture of {state}",
     copy: "Finish and copy",
     copied: "Copied",
@@ -214,6 +216,7 @@ const LABELS = {
     outdated: "obsolète, v{version}",
     noCapture: "Pas encore de capture de l'app",
     noAssetFile: "Pas encore de fichier",
+    openDesign: "Ouvrir le design",
     capture: "Capture de {state}",
     copy: "Terminer et copier",
     copied: "Copié",
@@ -401,6 +404,7 @@ nav a[aria-current="page"] { color: var(--text); font-weight: 500; }
 .crumb { margin: 0; font-size: var(--t-sm); font-weight: 500; color: var(--faint); }
 .head h1, main > h1 { margin: 0; font-size: var(--t-2xl); line-height: var(--lh-tight); font-weight: 600; letter-spacing: -0.015em; }
 .lede { margin: 0; color: var(--text); font-size: var(--t-lg); max-width: 72ch; }
+.head .design { inline-size: fit-content; }
 .head .persona { margin: 0; color: var(--text-2); max-width: 72ch; }
 .version { color: var(--faint); font-size: var(--t-sm); font-weight: 500; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-pill); padding: 0 10px; line-height: 22px; font-size: var(--t-sm); color: var(--text); }
@@ -1742,7 +1746,10 @@ function assetImageOf({ project, record, labels }) {
 }
 
 /** Clear of the review button at the top right. */
-const headOf = ({ record, title, description, persona, labels }) => `<header class="head"><p class="crumb">${labels.stepNames[stepOf(record)]}</p><h1>${escaped(title)}</h1>${stampOf(record, labels)}${description ? `<p class="lede">${escaped(description)}</p>` : ""}${persona}</header>`;
+/** The pages of a design tool showing a record, each naming the version it shows once behind. */
+const designLinksOf = (record, labels) => designsOf(record).map(({ address, version, behind }) => `<a class="design" href="${escaped(address)}" target="_blank" rel="noopener noreferrer">${labels.openDesign}${behind ? `, v${version}` : ""}</a>`).join("");
+
+const headOf = ({ record, title, description, persona, labels }) => `<header class="head"><p class="crumb">${labels.stepNames[stepOf(record)]}</p><h1>${escaped(title)}</h1>${stampOf(record, labels)}${designLinksOf(record, labels)}${description ? `<p class="lede">${escaped(description)}</p>` : ""}${persona}</header>`;
 
 const PALETTE_SHOWN = 10;
 

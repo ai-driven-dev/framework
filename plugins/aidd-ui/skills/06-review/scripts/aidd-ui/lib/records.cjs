@@ -134,12 +134,12 @@ function stateProblems(project) {
   });
 }
 
-/** `code` and `platforms` belong to components and screens alone, assets being files. */
+/** `code`, `design` and `platforms` belong to components and screens alone, assets being files. */
 function implementationProblems(project) {
   const declared = list(systemOf(project) && fm(systemOf(project)).platforms);
   return placed(project).flatMap((record) => {
     const { kind } = fm(record);
-    const wrong = (isSystem(record) ? ["code"] : ["code", "platforms"]).filter((key) => key in fm(record) && !IMPLEMENTED_KINDS.includes(kind));
+    const wrong = (isSystem(record) ? ["code", "design"] : ["code", "design", "platforms"]).filter((key) => key in fm(record) && !IMPLEMENTED_KINDS.includes(kind));
     if (wrong.length) return wrong.map((key) => problem(record, `${key} is for components and screens, never ${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind}`, "remove it from the front matter", key));
     return list(fm(record).platforms)
       .filter((platform) => !declared.includes(platform))

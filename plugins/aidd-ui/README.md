@@ -43,6 +43,12 @@ Each skill writes under `aidd_docs/ui/`. The showcase is `aidd_docs/ui/showcase/
 - Designs and validates screens. It never writes your app's code: `07-handoff` writes the task's `ui.md`, which any implementer reads.
 - `06-review` judges the design, before the code: you decide. `08-audit` judges the coded app against it, captures included, with no one needed: it lists the gaps, and fixes none.
 
+## Design tools
+
+Give a component or a screen the address of its page in Figma, Penpot, Storybook or any tool with one: ask for it in your own words. The showcase opens it, and `validate` warns once the design has moved past it.
+
+Your design stays the source: a page never changes it by itself. Ask for what differs, as any change.
+
 ## Limits
 
 - Proven with Claude Code, partly with Codex, not measured on Cursor, Copilot or OpenCode.

@@ -10,6 +10,7 @@ The screens kept.
 
 1. Record in the history each screen kept, per [engine](../references/engine.md).
    - A screen sent back or changed is raised, not recorded.
+   - A screen only linked is neither.
    - A screen dropped is raised, then deprecated per [screens](../references/screens.md).
 2. Validate per [engine](../references/engine.md) until it passes.
 3. Look at every screen the change reached per [look](../references/look.md), and fix it.
@@ -23,6 +24,7 @@ The screens kept.
    - the screens you picked yourself
    - each screen left without `code`, and why
    - an error left, in plain words
+   - the page of a design tool linked, or now behind its screen, by screen title
    - that the code is untouched
    - that each screen awaits their verdict in the showcase
 

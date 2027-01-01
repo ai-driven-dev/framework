@@ -9,6 +9,7 @@ The case, the engine, the task folder and, for a change, its agreed impact.
 ## Process
 
 1. If the case starts from the code, read it per [extraction](../references/extraction.md).
+   - If it is a link, write it per [elements](../references/elements.md), then read [conclude](03-conclude.md).
 2. For a change, raise the versions per [versions](../references/versions.md), removals included.
 3. If the user asks for variants of an element, propose and choose.
    - Follow [variants](../references/variants.md).
