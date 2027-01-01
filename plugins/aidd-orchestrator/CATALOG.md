@@ -160,6 +160,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [flow-state.cjs](skills/07-refine/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/07-refine/scripts/messages.json) | - |
 | `-` | [SKILL.md](skills/07-refine/SKILL.md) | `Takes one idea, need, ticket or file from vague to ready, settling every question with the user, or drops it with its reason; not for a whole backlog.` |
+
 #### `skills/08-design-system`
 
 | Group | File | Description |
