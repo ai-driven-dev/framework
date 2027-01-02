@@ -5,7 +5,7 @@ flowchart TD
   entry(["SHA range and spec.md"])
   review[["reviewer agent runs /aidd-dev:05-review on the code axis over the SHA range into review.md"]]
   challenge[["reviewer agent runs /aidd-refine:02-challenge on the SHA range against spec.md into challenge.md"]]
-  merge["Merge and deduplicate the findings of review.md and challenge.md that go back"]
+  merge["Merge and deduplicate the findings to send back"]
   approve(("Wait for outcome approval"))
   verdict["Tell whether a finding came back after its fix"]
   cleared(["Cleared"])
@@ -46,8 +46,8 @@ flowchart TD
 ## Rules
 
 - The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reproduced finding.
-- Challenge by trying to break each Hard constraint and Done-when of spec.md, and check that no Non-goal is changed, hidden or removed, reporting nothing outside the ticket.
-- A broken Hard constraint or Done-when goes back to deliver, and any other finding only with an input that reproduces it and that already exists in the request's source (ticket.md, spec.md), the tests or the fixtures: mark it reproduced, with that input.
+- Challenge: try to break each line of spec.md, nothing outside the ticket.
+- Send back to deliver any broken line of spec.md, and any finding reproduced by an input already in the ticket, tests or fixtures.
 - Set any other finding aside for publish to note, and show at the wait the questions only the user can settle.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the merged findings as the brief's Findings to answer, with each report path.
