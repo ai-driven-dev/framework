@@ -18,6 +18,7 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
   - [`skills/05-pull-request-feedback`](#skills05-pull-request-feedback)
   - [`skills/06-refactor`](#skills06-refactor)
   - [`skills/07-refine`](#skills07-refine)
+  - [`skills/08-design-system`](#skills08-design-system)
 
 ---
 
@@ -159,4 +160,16 @@ Auto-generated index of skills, agents, references and assets shipped by the `ai
 | `scripts` | [flow-state.cjs](skills/07-refine/scripts/flow-state.cjs) | - |
 | `scripts` | [messages.json](skills/07-refine/scripts/messages.json) | - |
 | `-` | [SKILL.md](skills/07-refine/SKILL.md) | `Takes one idea, need, ticket or file from vague to ready, settling every question with the user, or drops it with its reason; not for a whole backlog.` |
+
+#### `skills/08-design-system`
+
+| Group | File | Description |
+|-------|------|---|
+| `actions` | [01-plan.md](skills/08-design-system/actions/01-plan.md) | - |
+| `actions` | [02-design.md](skills/08-design-system/actions/02-design.md) | - |
+| `actions` | [03-review.md](skills/08-design-system/actions/03-review.md) | - |
+| `assets` | [brief.md](skills/08-design-system/assets/brief.md) | - |
+| `scripts` | [flow-state.cjs](skills/08-design-system/scripts/flow-state.cjs) | - |
+| `scripts` | [messages.json](skills/08-design-system/scripts/messages.json) | - |
+| `-` | [SKILL.md](skills/08-design-system/SKILL.md) | `Designs a need from brand to published screens, the design system alone, or what a project's design lacks; for one element use aidd-ui.` |
 

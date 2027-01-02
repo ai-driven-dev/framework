@@ -93,6 +93,7 @@ flowchart LR
 | I want to | Run |
 | --- | --- |
 | [Refine an idea, a ticket or a file](#refine-an-idea-a-ticket-or-a-file) | `/aidd-orchestrator:07-refine` |
+| [Design the UI](#design-the-ui) | `/aidd-orchestrator:08-design-system` |
 | [Deliver a request end to end](#deliver-a-request-end-to-end) | `/aidd-orchestrator:01-sdlc` |
 | [Fix a bug](#fix-a-bug) | `/aidd-orchestrator:03-fix-bug` |
 | [Deliver a small change](#deliver-a-small-change) | `/aidd-orchestrator:04-small-change` |
@@ -195,6 +196,77 @@ flowchart TD
 ```
 
 <!--flow:07-refine:end-->
+
+### Design the UI
+
+`/aidd-orchestrator:08-design-system`: a need from brand to published screens, the design system alone, or whatever your design lacks. You approve the list of work, then judge what it designs. It needs the `aidd-ui` plugin and never touches your code.
+
+<!--flow:08-design-system:start-->
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 230, "rankSpacing": 34, "nodeSpacing": 22}}}%%
+flowchart TD
+  entry(["Design request"]):::ends
+  subgraph review ["3. Review"]
+    direction LR
+    review-judge["/aidd-ui:06-review"]:::skill
+    review-verdict(["Wait for the verdicts"]):::you
+    review-judge --> review-verdict
+  end
+  subgraph design ["2. Design"]
+    direction TB
+    design-brand["/aidd-ui:01-brand"]:::skillOpt
+    design-foundations["/aidd-ui:02-foundations"]:::skillOpt
+    design-journeys["/aidd-ui:04-journeys"]:::skillOpt
+    design-components["/aidd-ui:03-components"]:::skillOpt
+    design-screens["/aidd-ui:05-screens"]:::skillOpt
+    design-ask(["Wait for the answer the skill asks for"]):::you
+    design-brand --> design-foundations
+    design-brand --> design-journeys
+    design-brand --> design-components
+    design-brand --> design-screens
+    design-brand --> design-ask
+    design-foundations --> design-journeys
+    design-foundations --> design-components
+    design-foundations --> design-screens
+    design-foundations --> design-ask
+    design-journeys --> design-components
+    design-journeys --> design-screens
+    design-journeys --> design-ask
+    design-components --> design-screens
+    design-components --> design-ask
+    design-screens --> design-ask
+  end
+  subgraph plan ["1. Plan"]
+    direction LR
+    plan-survey["<b>explorer agent</b><br/>reads aidd_docs/ui/ and the UI code"]:::agent
+    plan-approve(["You approve the work list"]):::you
+    plan-survey --> plan-approve
+  end
+  proposed(["Work list proposed"]):::ends
+  done(["Design published"]):::ends
+  open(["Design published in part"]):::ends
+  entry --> plan
+  plan --> design
+  plan -. "auto" .-> proposed
+  plan -. "empty" .-> done
+  design --> review
+  review --> done
+  review -. "left" .-> design
+  review -. "open" .-> open
+  classDef skill fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+  classDef skillOpt fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-dasharray:5 4
+  classDef agent fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef agentOpt fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-dasharray:5 4
+  classDef you fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F1F5F9,stroke:#64748B,color:#0F172A
+  classDef ends fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px
+  style plan fill:none,stroke:#8c959f
+  style design fill:none,stroke:#8c959f
+  style review fill:none,stroke:#8c959f
+```
+
+<!--flow:08-design-system:end-->
 
 ### Deliver a request end to end
 
