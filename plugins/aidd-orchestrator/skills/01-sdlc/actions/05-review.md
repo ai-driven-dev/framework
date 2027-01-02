@@ -46,8 +46,8 @@ flowchart TD
 ## Rules
 
 - The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reproduced finding.
-- Challenge: try to break each line of spec.md, nothing outside the ticket.
-- Send back to deliver any broken line of spec.md, and any finding reproduced by an input already in the ticket, tests or fixtures.
+- Challenge: try to break the code on each Hard constraint, Non-goal and Done-when of spec.md, nothing outside the ticket.
+- Send back to deliver any of them broken, and any finding reproduced by an input already in the ticket, tests or fixtures.
 - Set any other finding aside for publish to note, and show at the wait the questions only the user can settle.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the merged findings as the brief's Findings to answer, with each report path.
