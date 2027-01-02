@@ -16,6 +16,7 @@ The review written, with the records ok and those sent back.
 6. Reply in a few short lines, never a recap of the verdicts:
    - what changed, by title
    - what to look at, ending with « la vitrine »
+   - each title `toJudge` names, as still to judge
    - an error left, in plain words
 
 ## Output
