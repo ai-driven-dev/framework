@@ -123,7 +123,7 @@ describe("flow state", () => {
   it("tells the caller once, on reaching the success end and not on a stop end", () =>
     withFlow(({ run, report }) => {
       const sentence = MESSAGES["run-ended"];
-      assert.doesNotMatch(sentence, /commit|push/u);
+      assert.doesNotMatch(sentence, /commit|push|report/u);
       run("start", "--auto");
       report("inspect.md", "summary.md");
       assert.equal(run("route", "ready").out.includes(sentence), false);

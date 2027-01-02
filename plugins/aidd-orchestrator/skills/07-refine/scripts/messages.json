@@ -23,7 +23,7 @@
   "run-refused": "Back to \"{step}\": revise there, then run wait again. A refusal is never a route.",
   "run-refused-end": "The refusal ends the phase: node \"{script}\" \"{task}\" route {outcome}",
   "run-refused-drop": "If the user dropped the request instead, end the run with: node \"{script}\" \"{task}\" {stop}",
-  "run-ended": "The run is over: list the pull request it opened or answered, if any, and each report written, by path.",
+  "run-ended": "The run is over: name once the pull request or items it opened, answered or changed, if any, and the task folder.",
   "phase-read": "Read {file}.",
   "phase-read-calls": "Read {file}, then run the calls on the route you take, each through what it names: a skill is loaded, an agent is handed the work, never done yourself, even for a small change. Brief each agent with {brief} filled and wait for its result:",
   "phase-call": "- {call}",
