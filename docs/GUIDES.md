@@ -199,7 +199,7 @@ flowchart TD
 
 ### Design the UI
 
-`/aidd-orchestrator:08-design-system`: a need from brand to published screens, the design system alone, or whatever your design lacks. You approve the list of work, then judge what it designs. It needs the `aidd-ui` plugin and never touches your code.
+`/aidd-orchestrator:08-design-system`: a need from brand to published screens, the design system alone, or whatever your design lacks. You approve the list of work, then judge what it designs. It needs the `aidd-ui` plugin and never touches your code. Use Sonnet or a larger model: smaller ones skip steps.
 
 <!--flow:08-design-system:start-->
 
