@@ -8,7 +8,7 @@ const { spawnSync } = require("node:child_process");
 // The engine documents its commands once: `help` is the only text a skill points at.
 const { COMMANDS } = require(ENGINE);
 const cli = require(path.join(LIB, "cli.cjs"));
-const { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE } = require(path.join(LIB, "help.cjs"));
+const { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE, REVIEW_COPY } = require(path.join(LIB, "help.cjs"));
 
 const MAX_WORDS = 12;
 const TASK = "aidd_docs/tasks/help";
@@ -131,6 +131,14 @@ describe("aidd-ui engine help", () => {
     assert.ok(output.includes('A verdict is "keep", "revise", "discard", or null if undecided.'));
     assert.ok(effects.includes("The review is remembered across reloads, until the set changes."));
     assert.doesNotMatch(engine("help", "showcase").stdout, /rating|discarded/);
+  });
+
+  it("shows the copy review reads: filled in, the engine takes it", () => {
+    const filled = REVIEW_COPY.replace("<id>", "brand").replace("<n>", "1").replace("<state>", "default").replace("<ok|revise>", "ok").replace("<change>", "");
+    assert.ok(engine("help", "review").stdout.includes(REVIEW_COPY));
+    const run = spawnSync(process.execPath, [ENGINE, "review", "--task", TASK, "brand-review", "--root", tmp], { encoding: "utf8", input: filled });
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(JSON.parse(run.stdout).ok, ["brand"]);
   });
 
   it("shows in its usage lines the flags the engine parses, and no other", () => {

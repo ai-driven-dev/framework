@@ -4,6 +4,8 @@ const { VALIDATE_USAGE, TOKENS_USAGE, IMPACT_USAGE, EXTRACT_USAGE, BUMP_USAGE, P
 const COUNT_LINE = "aidd-ui: <n> error(s), <m> warning(s)";
 const ERROR_LINE = '<file>[:<line>] <rule> ["<excerpt>"] => <fix>';
 const WARNING_LINE = "<file>[:<line>] <rule> warning <message> => <fix>";
+/** What `review` reads. */
+const REVIEW_COPY = '[{"record": "<id>", "version": <n>, "verdicts": [{"state": "<state>", "verdict": "<ok|revise>", "comment": "<change>"}]}]';
 
 const REFUSED = "2 a request refused with a message, nothing written.";
 
@@ -118,7 +120,8 @@ const HELP = {
     summary: "Write a review from the showcase's copy.",
     usage: [REVIEW_USAGE],
     effects: [
-      "Reads the copy on standard input, one or several, fenced or not.",
+      "Reads the copy on standard input, one or several, fenced or not:",
+      REVIEW_COPY,
       "A later copy of a record replaces an earlier one.",
       "A set of variants is left out.",
       "Writes `reviews/<id>.md`: a row per state of each record.",
@@ -249,4 +252,4 @@ function helpText(name) {
   return [`usage: ${usage.join("\n       ")}`, `Effects:\n${bullets(effects)}`, `Output:\n${bullets(output)}`, `Exit codes:\n${bullets(exits)}`].join("\n\n");
 }
 
-module.exports = { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE, commandList, helpText };
+module.exports = { HELP, COUNT_LINE, ERROR_LINE, WARNING_LINE, REVIEW_COPY, commandList, helpText };

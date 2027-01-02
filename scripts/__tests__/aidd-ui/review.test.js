@@ -148,4 +148,16 @@ describe("review", () => {
     assert.equal(review(copy(home(allOk)), "--task", TASK).code, 2);
     assert.equal(review(copy(home(allOk)), "home-review").code, 2);
   });
+
+  describe("a copy of the wrong shape", () => {
+    const WRONG = {
+      "a record with no list of verdicts": [{ record: "home", version: 1, states: [{ state: "default", verdict: "ok" }] }],
+      "an entry naming no record": [{ title: "Home", verdicts: [{ state: "default", verdict: "ok" }] }],
+    };
+    for (const [name, entries] of Object.entries(WRONG))
+      it(`is refused as a shape to fix, never as a verdict to ask for: ${name}`, () => {
+        refused(copy(...entries), /help review/);
+        assert.doesNotMatch(review(copy(...entries), "--task", TASK, "home-review").err, /ask/);
+      });
+  });
 });
