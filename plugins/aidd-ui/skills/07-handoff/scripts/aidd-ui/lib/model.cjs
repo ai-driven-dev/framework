@@ -96,8 +96,10 @@ const systemOf = (project) => readable(project).find((record) => fm(record).kind
 const isSystem = (record) => fm(record).kind === SYSTEM_ID;
 
 const DEFAULT_STATE = "default";
-/** The states a review judges for a record: one `default` for a brand or system, else its own. */
-const reviewStatesOf = (record) => (["brand", SYSTEM_ID].includes(fm(record).kind) ? [DEFAULT_STATE] : list(fm(record).states));
+/** A brand, system or asset has no states of its own: a review gives it one verdict. */
+const isJudgedWhole = (record) => ["brand", SYSTEM_ID, "asset"].includes(fm(record).kind);
+/** The states a review judges for a record: one `default` when judged whole, else its own. */
+const reviewStatesOf = (record) => (isJudgedWhole(record) ? [DEFAULT_STATE] : list(fm(record).states));
 
 /** A review with no row is older than any with one; of two equal, the one loaded later. */
 function newestOf(project, reviews) {
@@ -105,4 +107,4 @@ function newestOf(project, reviews) {
   return reviews.reduce((best, review) => (best === undefined || rank(review) >= rank(best) ? review : best), undefined);
 }
 
-module.exports = { BREAKPOINTS_SECTION, captureLoadsOf, breakpointRows, breakpointsOf, SYSTEM_ID, STEPS_SECTION, PERSONA_SECTION, REVIEW_KIND, VERDICTS_SECTION, verdictRows, stateVerdict, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, BREAKING_VALUES, AXIS_SEPARATOR, variantOf, COMPONENT_KINDS, IMPLEMENTED_KINDS, TOKENED_KINDS, LEVELS, INTEGER_VERSION, SEMVER, problem, fm, isElement, isComponent, isSystem, belongs, readable, placed, byId, systemOf, tokensUsedBy, reviewStatesOf, newestOf };
+module.exports = { BREAKPOINTS_SECTION, captureLoadsOf, breakpointRows, breakpointsOf, SYSTEM_ID, STEPS_SECTION, PERSONA_SECTION, REVIEW_KIND, VERDICTS_SECTION, verdictRows, stateVerdict, STATUS_DEPRECATED, BREAKING, NOT_BREAKING, BREAKING_VALUES, AXIS_SEPARATOR, variantOf, COMPONENT_KINDS, IMPLEMENTED_KINDS, TOKENED_KINDS, LEVELS, INTEGER_VERSION, SEMVER, problem, fm, isElement, isComponent, isSystem, belongs, isJudgedWhole, readable, placed, byId, systemOf, tokensUsedBy, reviewStatesOf, newestOf };

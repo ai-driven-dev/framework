@@ -1,7 +1,7 @@
 // Pure: the command reads the files and writes the pages; the engine's checks stay with validate.
 const path = require("node:path");
 const { list, table, frontMatterEnd, LINE_BREAK } = require("./markdown.cjs");
-const { placed, fm, BREAKPOINTS_SECTION, breakpointRows, STEPS_SECTION, PERSONA_SECTION, verdictRows, stateVerdict, reviewStatesOf, REVIEW_KIND, SYSTEM_ID, isElement } = require("./model.cjs");
+const { placed, fm, BREAKPOINTS_SECTION, breakpointRows, STEPS_SECTION, PERSONA_SECTION, verdictRows, stateVerdict, reviewStatesOf, isJudgedWhole, REVIEW_KIND, SYSTEM_ID, isElement } = require("./model.cjs");
 const { renderOf } = require("./renders.cjs");
 const { cited } = require("./graph.cjs");
 const { parseLink } = require("./code.cjs");
@@ -1299,11 +1299,11 @@ function verdictOf(rows, record, state) {
 /** Whether the record has a render to show state by state. */
 const hasRender = (project, record) => list(fm(record).states).length > 0 && project.renders.includes(renderOf(record)) && text(project, renderOf(record)) !== null;
 
-/** Whether the drawer reviews the record: a render, or a brand or system with a version. */
-const reviewable = (project, record) => hasRender(project, record) || (["brand", SYSTEM_ID].includes(fm(record).kind) && fm(record).version !== undefined);
-
-/** One the drawer cannot review (asset, journey) is validated elsewhere: its step is not done. */
+/** One the drawer cannot review (journey) is validated elsewhere: its step is not done. */
 const unvalidated = (record) => fm(record).status === "proposed";
+
+/** Whether the drawer reviews the record: a render, a brand or system with a version, or an asset still proposed. */
+const reviewable = (project, record) => hasRender(project, record) || (isJudgedWhole(record) && fm(record).version !== undefined && (fm(record).kind !== "asset" || unvalidated(record)));
 
 /** Whether a screen's code is at its version: its captures then show what the design asks. */
 const isCoded = (record) => fm(record).kind === "screen" && list(fm(record).code).some((link) => parseLink(link)?.version === fm(record).version);
@@ -1639,7 +1639,7 @@ function drawerOf({ project, held, here, rows, labels, current, order }) {
     const { id, version } = fm(record);
     const wanted = awaitingOf(rows, record);
     const states = orderedStates(rows, record).filter(({ state }) => wanted.includes(state));
-    const whole = Object.hasOwn(labels.kindNames, fm(record).kind);
+    const whole = isJudgedWhole(record);
     const row = ({ state, verdict }) => [
       `<li class="pstate" data-state="${escaped(state)}" data-current="${escaped(verdict.current)}">`,
       `<a class="pick" href="${escaped(pageNameOf(record))}${whole ? "" : `#${escaped(tabId(state))}`}">${escaped(whole ? labels.whole : stateNameOf(labels, state))}</a>`,
@@ -1656,7 +1656,7 @@ function drawerOf({ project, held, here, rows, labels, current, order }) {
     record: fm(record).id,
     version: String(fm(record).version),
     title: titleOf(project, record, labels),
-    states: orderedStates(rows, record).map(({ state, verdict }) => ({ state, name: Object.hasOwn(labels.kindNames, fm(record).kind) ? labels.whole : stateNameOf(labels, state), settled: !UNRESOLVED.includes(verdict.current) })),
+    states: orderedStates(rows, record).map(({ state, verdict }) => ({ state, name: isJudgedWhole(record) ? labels.whole : stateNameOf(labels, state), settled: !UNRESOLVED.includes(verdict.current) })),
   }));
   const vote = ([verdict, label]) => `<button type="button" class="vote" data-verdict="${verdict}" aria-pressed="false">${label}</button>`;
   const choice = (set) => {

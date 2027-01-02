@@ -1,8 +1,9 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 const { describe, it, beforeEach, afterEach } = require("node:test");
-const { UI, HISTORY, LIB, makeTmp, removeTmp, filesUnder, engine, validate, writeProject, addHistory, edit, editTokens, record } = require("../fixtures/aidd-ui/project.js");
+const { UI, HISTORY, LIB, ENGINE, makeTmp, removeTmp, filesUnder, engine, validate, writeProject, addHistory, edit, editTokens, record } = require("../fixtures/aidd-ui/project.js");
 const { load } = require(path.join(LIB, "project.cjs"));
 const { byId, reviewStatesOf } = require(path.join(LIB, "model.cjs"));
 const { isReviewed } = require(path.join(LIB, "history.cjs"));
@@ -130,10 +131,16 @@ describe("aidd-ui publish", () => {
       assert.ok(validate(tmp).out.some((line) => line.includes("brand.md H8")));
     });
 
-    it("validates an asset with no state given one ok verdict", () => {
-      unsealed();
-      reviewed(tmp, "icon-search");
-      assert.deepEqual(publish("icon-search").report.validated.map(({ id }) => id), ["icon-search"]);
+    it("validates a changed asset from the verdict the showcase's panel copies", () => {
+      assert.equal(engine("bump", "--root", tmp, "--task", RECOLOUR, "--change", "a handle", "icon-search").status, 0);
+      assert.equal(engine("showcase", "--root", tmp, "--lang", "en").status, 0);
+      const page = read(`${UI}/showcase/index.html`);
+      const shown = JSON.parse(page.match(/id="review-records">([^<]*)</)[1]).find((each) => each.record === "icon-search");
+      assert.deepEqual(shown?.states.map(({ state }) => state), ["default"]);
+      const copy = `\`\`\`json\n${JSON.stringify([{ record: "icon-search", version: 2, verdicts: [{ state: "default", verdict: "ok", comment: "" }] }])}\n\`\`\`\n`;
+      const written = spawnSync(process.execPath, [ENGINE, "review", "--root", tmp, "--task", RECOLOUR, "icons-review"], { input: copy, encoding: "utf8" });
+      assert.deepEqual([written.status, written.stderr], [0, ""]);
+      assert.deepEqual(publish("icon-search").report?.validated.map(({ id, version }) => [id, version]), [["icon-search", "2"]]);
     });
 
     it("validates a wireframe reviewed ok, writing its fingerprint", () => {
@@ -223,9 +230,9 @@ describe("aidd-ui publish", () => {
         refused(["button"], '"button" has no ok verdict for state default at version 2, review it first');
       });
 
-      it("names an asset with no state and no verdict row", () => {
+      it("names an asset with no verdict row", () => {
         unsealed();
-        refused(["icon-search"], '"icon-search" has no ok verdict at version 1, review it first');
+        refused(["icon-search"], '"icon-search" has no ok verdict for state default at version 1, review it first');
       });
 
       it("names a deprecated element, writing nothing", () => {
