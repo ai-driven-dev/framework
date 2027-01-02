@@ -70,6 +70,12 @@ describe("challenge contract", () => {
     assert.deepEqual(check(GOOD), { code: 0, out: "", err: "" });
   });
 
+  it("accepts a point the user keeps as it is, before what holds", () => {
+    const kept = ROUND_TWO.replace("### Holds", "### Accepted\n\n- a reservation never expires — the shop releases carts by hand every evening\n\n### Holds");
+    assert.notEqual(kept, ROUND_TWO);
+    assert.deepEqual(check(ROUND_ONE + kept), { code: 0, out: "", err: "" });
+  });
+
   it("CHALLENGE-01 refuses a round missing, renaming or reordering a section, a second title and a slot left", () => {
     refusedOnlyBy(GOOD.replace("### Holds\n\n- two checkouts", "### Verified\n\n- two checkouts"), "CHALLENGE-01");
     refusedOnlyBy(ROUND_ONE.replace(/### Suggestions\n\n- None\n\n/u, "") + ROUND_TWO, "CHALLENGE-01");

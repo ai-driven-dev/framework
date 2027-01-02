@@ -63,6 +63,12 @@ describe("review contract", () => {
     });
   }
 
+  it("accepts a round that keeps nothing the user accepted", () => {
+    const without = filled.replace(/^### Accepted\n[\s\S]*?(?=^### )/mu, "");
+    assert.notEqual(without, filled);
+    assert.deepEqual(validate(validator, "review.md", without), { code: 0, out: "", err: "" });
+  });
+
   it("accepts a round that gives its verdict", () => {
     const given = filled.replace("- Verdict: approve, because x", "- Verdict: changes-requested, because a finding is major");
     assert.deepEqual(validate(validator, "review.md", given), { code: 0, out: "", err: "" });

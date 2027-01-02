@@ -4,7 +4,7 @@ Attack the work and report what breaks its aim, so the caller knows whether it h
 
 ## Input
 
-The work, an idea or a need included, and what it was asked to do: a plan, a spec or a request, else the user's stated intent.
+The work, an idea or a need included, what it was asked to do: a plan, a spec or a request, else the user's stated intent, and what the user keeps.
 
 ## Process
 
@@ -12,13 +12,17 @@ The work, an idea or a need included, and what it was asked to do: a plan, a spe
 2. Run the work when it can run, and keep each command with its output as evidence.
 3. Apply each technique of [techniques.md](../references/techniques.md), or only those the caller named, to the work and to what it was asked to do.
 4. Classify each finding with the first question of [decision.md](../references/decision.md) that answers yes.
-5. Keep at most three items in To decide and three in Suggestions, those that matter most to the aim.
-6. Fill [report-template.md](../assets/report-template.md).
+5. Move to Accepted only what the user keeps, said now or listed under Accepted in an earlier round.
+   - Try it again: a harm the user did not name is a finding too.
+   - Its work changed: still accepted.
+6. Keep at most three items in To decide and three in Suggestions, those that matter most to the aim.
+7. Fill [report-template.md](../assets/report-template.md).
    - Any work but an idea or a need: delete Options.
-7. Write it to `challenge.md` in the folder under `aidd_docs/tasks/` that the work names or whose plan or spec it follows, else in a new `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, its slug naming the work.
+8. Write it to `challenge.md` in the folder under `aidd_docs/tasks/` that the work names or whose plan or spec it follows, else in a new `aidd_docs/tasks/<yyyy_mm>/<yyyy_mm_dd>_<slug>/`, its slug naming the work.
    - The file exists: append only its round after the last one.
-8. Run [validate-challenge.cjs](../scripts/validate-challenge.cjs) on `challenge.md`, fix, repeat until it passes.
-9. Answer with the report from `challenge.md` and its path.
+9. Run [validate-challenge.cjs](../scripts/validate-challenge.cjs) on `challenge.md`, fix, repeat until it passes.
+10. Answer with the report from `challenge.md` and its path.
+11. The user keeps a point: move only that one to Accepted in the last round.
 
 ## Output
 

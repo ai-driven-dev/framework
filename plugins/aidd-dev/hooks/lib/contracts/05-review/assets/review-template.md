@@ -22,6 +22,10 @@
 
 - `{{file:line}}` : {{issue}}, proof `{{file:line}}` → {{fix}} — {{🔴 critical | 🟡 major | 🟢 minor}}
 
+### Accepted
+
+- {{what the user keeps, in their words and no wider}}, at `{{file:line}}` — {{their reason}}
+
 ### Limits
 
 - {{the doubt}} — {{what would settle it}}
