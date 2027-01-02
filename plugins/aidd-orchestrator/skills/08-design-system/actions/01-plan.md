@@ -48,4 +48,3 @@ flowchart TD
 - Leave out what only the app's code would change.
 - Order the rows brand, foundations, journeys, components, screens.
 - Name what is only left to judge under the rows, never as a row.
-- Show the list by what the user will see, never by a file, an id or a skill.

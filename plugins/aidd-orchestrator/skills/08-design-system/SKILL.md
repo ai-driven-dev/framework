@@ -51,4 +51,5 @@ flowchart TD
 
 - Withhold any effect no phase draws that reverting cannot undo, such as a merge, a force-push, a deletion, a new charge or the pick of a paid provider or plan, and say what was withheld.
 - Start at once when nothing is named: the request is then all the design lacks.
+- Speak to the user by what they will see, never by a file, an id, a row or a skill.
 - Load each aidd-ui skill in this conversation, never through an agent: it asks the user.
