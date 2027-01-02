@@ -46,8 +46,8 @@ flowchart TD
 ## Rules
 
 - The SHA range is the whole branch, or after a fix only the fix's commits unless that pass finds a new reproduced finding.
-- Challenge that each Done-when of spec.md is met and no Non-goal changed, hidden or removed, reporting nothing outside the ticket.
-- An unmet Done-when goes back to deliver, and any other finding only with an input that reproduces it and that already exists in the request's source (ticket.md, spec.md), the tests or the fixtures: mark it reproduced, with that input.
+- Challenge by trying to break each Hard constraint and Done-when of spec.md, and check that no Non-goal is changed, hidden or removed, reporting nothing outside the ticket.
+- A broken Hard constraint or Done-when goes back to deliver, and any other finding only with an input that reproduces it and that already exists in the request's source (ticket.md, spec.md), the tests or the fixtures: mark it reproduced, with that input.
 - Set any other finding aside for publish to note, and show at the wait the questions only the user can settle.
 - A finding back after its fix is not new: route met, and let verdict tell it.
 - Hand deliver the merged findings as the brief's Findings to answer, with each report path.
