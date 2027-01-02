@@ -33,6 +33,6 @@ flowchart TD
 
 ## Rules
 
-- Search `status: proposed` under `aidd_docs/ui/` for what is left to judge, setting aside past reviews, sketches a screen dresses and what the user left out.
+- Take what is left to judge from `toJudge`, which the review's showcase command prints, except what the user left out.
 - Count as a verdict only what the user says of the pages they saw, never an earlier OK nor trust in your judgment.
 - Answer refused when one record is sent back.
