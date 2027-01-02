@@ -22,6 +22,10 @@ Aim: {{what the work serves, one line}}
 
 - {{what would be better}} → {{change}}
 
+### Accepted
+
+- {{what the user keeps, in their words and no wider}} — {{their reason}}
+
 ### Holds
 
 - {{attack tried that the work survived}}

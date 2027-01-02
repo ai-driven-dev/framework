@@ -14,6 +14,7 @@ flowchart LR
   prepare --> review["read actions/02-review.md"]
   review --> conclude["read actions/03-conclude.md"]
   conclude <-->|"no task folder or plan to hold the report"| user
+  conclude <-->|"the user keeps a finding as it is"| user
   conclude -->|"round misses the template"| conclude
   conclude -->|"approve"| approve([approve])
   conclude -->|"changes-requested"| changes([changes-requested])
@@ -25,4 +26,4 @@ flowchart LR
 - Speak only to ask or to give the final reply, and call tools otherwise.
 - Read only: never run the app or its checks, except `scripts/validate-review.cjs`.
 - Change nothing but the report: no code, no test, no config.
-- Judge this work alone, never an earlier round.
+- Judge this work alone: open an earlier round only to conclude, once the findings are made.
