@@ -25,8 +25,9 @@ function entriesOf(text) {
     }
     if (!Array.isArray(list)) throw new Refusal("the verdicts are not the showcase's copy: paste what its review panel copies");
     for (const entry of list) {
-      if (!entry || typeof entry.record !== "string") continue;
-      const verdicts = Array.isArray(entry.verdicts) ? entry.verdicts : [];
+      if (entry?.set) continue;
+      if (typeof entry?.record !== "string" || !Array.isArray(entry.verdicts)) throw new Refusal("the copy has the wrong shape: help review shows it");
+      const { verdicts } = entry;
       if (!verdicts.every((each) => each && typeof each === "object")) throw new Refusal(`"${entry.record}" has a verdict that is not a state with a verdict`);
       const before = byRecord.get(entry.record);
       const same = before && Number(before.version) === Number(entry.version);
