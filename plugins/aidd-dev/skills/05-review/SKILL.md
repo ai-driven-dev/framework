@@ -26,4 +26,4 @@ flowchart LR
 - Speak only to ask or to give the final reply, and call tools otherwise.
 - Read only: never run the app or its checks, except `scripts/validate-review.cjs`.
 - Change nothing but the report: no code, no test, no config.
-- Judge this work alone: open an earlier round only to conclude, once the findings are made.
+- Judge this work alone: open an earlier round only once the findings are made.
